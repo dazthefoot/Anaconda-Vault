@@ -757,6 +757,10 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .why-sub{font-size:12px;color:var(--text-secondary);margin-top:3px;line-height:1.35;text-transform:none;letter-spacing:0}
 .why-box{background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0 10px;font-size:13px;line-height:1.45;color:var(--text-primary)}
 .why-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:var(--text-muted);margin-bottom:3px}
+.exp-card{padding:16px}.exp-top{display:flex;gap:12px;align-items:flex-start}
+.exp-ic{flex:0 0 38px;height:38px;border-radius:10px;background:rgba(51,195,93,.14);color:#33C35D;display:flex;align-items:center;justify-content:center}.exp-ic svg{width:20px;height:20px}
+.exp-t{font-size:15px;font-weight:800;color:var(--text-primary)}.exp-s{font-size:12.5px;line-height:1.45;color:var(--text-secondary);margin-top:3px}
+.exp-btn{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}.exp-btn svg{width:18px;height:18px}
 .rx-hero{border-left:4px solid var(--c);padding:2px 0 2px 12px;margin:0 0 4px}
 .rx-main{font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-0.3px;color:#fff}
 .rx-main.long{font-size:21px;line-height:1.2}
@@ -4306,7 +4310,7 @@ function tplStrandProgress(id, tabs) {
   const ents = Object.entries(S.cardio).map(([k, e]) => { const m = k.match(CKEY_RE); return m && m[1] === id && cDone(e) ? {k, e, w: +m[2], n: +m[3]} : null; }).filter(Boolean)
     .sort((a, b) => (a.e.date || '').localeCompare(b.e.date || ''));
   const head = `<div class="page-header"><h1>Progress</h1><p>${h(plan.name)}</p></div>${tplProgTabs(tabs, id)}`;
-  const exportCard = `<div class="section-title">Data</div><div class="card" style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:14px;font-weight:700;color:var(--text-primary)">Export training data</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">Excel file for your coach: gym, water, erg and bodyweight</div></div><button class="btn btn-ghost btn-sm" onclick="doExport()">Excel</button></div>`;
+  const exportCard = `<div class="section-title">Data</div><div class="card exp-card"><div class="exp-top"><div class="exp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div><div class="exp-t">Export training data</div><div class="exp-s">A spreadsheet of your gym, paddle, erg and bodyweight logs to share with your coach.</div></div></div><button class="btn btn-primary exp-btn" onclick="doExport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Excel file</button></div>`;
   if (!ents.length) return `<div class="page">${head}<div class="card prog-empty" style="text-align:center;padding:24px;color:${plan.color}"><span class="sicon" style="--m:url(${STRAND_ICON_IMG[id] || STRAND_ICON_IMG.oc1});width:52px;height:52px;margin:0 auto"></span><p style="font-size:14px;color:var(--text-muted);margin-top:6px">Log your first ${h(plan.short)} session to see your progress here.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openStrand('${id}')">Open ${h(plan.short)} plan</button></div>${exportCard}</div>`;
   const mins = ents.reduce((a, x) => a + (+x.e.dur || 0), 0), km = ents.reduce((a, x) => a + (+x.e.dist || 0), 0) / 1000;
   const rpes = ents.map(x => x.e.rpe).filter(v => v !== '' && v !== undefined), avgRpe = rpes.length ? rpes.reduce((a, b) => a + +b, 0) / rpes.length : 0;
@@ -4618,13 +4622,7 @@ function tplProgress() {
 
     <!-- Export -->
     <div class="section-title">Data</div>
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between">
-      <div>
-        <div style="font-size:14px;font-weight:700;color:var(--text-primary)">Export training data</div>
-        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">Excel file for your coach: gym, water, erg and bodyweight</div>
-      </div>
-      <button class="btn btn-ghost btn-sm" onclick="doExport()">Excel</button>
-    </div>
+    <div class="card exp-card"><div class="exp-top"><div class="exp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div><div class="exp-t">Export training data</div><div class="exp-s">A spreadsheet of your gym, paddle, erg and bodyweight logs to share with your coach.</div></div></div><button class="btn btn-primary exp-btn" onclick="doExport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Excel file</button></div>
   </div>`;
 }
 
@@ -4893,7 +4891,7 @@ function tplProfile() {
         <div class="chevron">${I.chevron}</div>
       </label>
       <div class="list-row" onclick="doExport()" role="button">
-        <div><div class="lr-title">Excel file for your coach</div><div class="lr-sub">Gym, water, erg and bodyweight in one spreadsheet</div></div>
+        <div><div class="lr-title">Excel file for your coach</div><div class="lr-sub">Gym, paddle, erg and bodyweight in one spreadsheet</div></div>
         <span class="link-ext">${I.download}</span>
       </div>
     </div>
@@ -4908,7 +4906,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (21) · Anaconda Vault 1.5.10 · line-art icons instead of emojis';
+const APP_VERSION = '29 Nov 2026 (22) · Anaconda Vault 1.5.11 · tidier export card';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
