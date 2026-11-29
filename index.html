@@ -469,6 +469,8 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .pl-club b{color:#FF8A3D}
 .pl-grid{display:flex;flex-direction:column;gap:6px}
 .pl-row{display:grid;grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
+.pl-row.tall .pl-day{grid-row:span 2}
+.pl-more{display:flex;gap:4px;margin-top:5px}.pl-more button{width:20px;height:20px;border-radius:6px;border:1px solid var(--border-light);background:var(--surface-2);color:var(--text-primary);font:800 14px/1 inherit;padding:0;cursor:pointer}
 .pl-day{font-size:12px;font-weight:800;color:var(--text-secondary);display:flex;flex-direction:column;justify-content:center;line-height:1.15}
 .pl-day span{font-size:11px;font-weight:600;color:var(--text-muted)}
 .pl-row.today .pl-day{color:var(--accent)}
@@ -4891,7 +4893,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (18) · Anaconda Vault 1.5.7 · week planner lock';
+const APP_VERSION = '29 Nov 2026 (19) · Anaconda Vault 1.5.8 · up to 4 planner boxes a day';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6439,16 +6441,17 @@ const PL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PL_GYM_RE = /^(.+)_w(\d+)_p(\d+)_s(\d+)$/, PL_CAR_RE = CKEY_RE;
 const plInk = t => t === 'gym' ? '#04170C' : t === 'club' ? CLUB.ink : t === 'onemin' ? OM_INK : (TRAINING[t] && TRAINING[t].ink) || '#fff';
 function cleanPlanner(o) {
-  const out = {weeks: {}, early: {}, club: {}, om: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k));
+  const out = {weeks: {}, early: {}, club: {}, om: {}, more: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k));
   if (!isObj(o)) return out;
   const cut = addDays(mondayISO(), -7 * 16);
   if (isObj(o.weeks)) Object.entries(o.weeks).forEach(([m, a]) => {
     if (!isISODate(m) || m < cut || !Array.isArray(a)) return;
-    const seen = new Set(), arr = Array.from({length: 14}, (_, i) => { const k = ok(a[i]) && !seen.has(a[i]) ? a[i] : ''; if (k) seen.add(k); return k; });
+    const seen = new Set(), arr = Array.from({length: 28}, (_, i) => { const k = ok(a[i]) && !seen.has(a[i]) ? a[i] : ''; if (k) seen.add(k); return k; });
     if (arr.some(Boolean)) out.weeks[m] = arr;
   });
   if (isObj(o.early)) Object.keys(o.early).forEach(k => { if (ok(k) && !PL_CLUB_RE.test(k) && !PL_OM_RE.test(k)) out.early[k] = 1; });
   if (isObj(o.om)) Object.entries(o.om).forEach(([m, n]) => { if (isISODate(m) && Number.isInteger(n) && n >= 1 && n <= OM_MAX) out.om[m] = n; });
+  if (isObj(o.more)) Object.entries(o.more).forEach(([m, a]) => { if (isISODate(m) && m >= cut && Array.isArray(a) && a.length === 7 && a.every(n => n === 0 || n === 1 || n === 2) && a.some(Boolean)) out.more[m] = a.slice(); });
   if (isObj(o.club)) Object.entries(o.club).forEach(([m, n]) => { if (isISODate(m) && m >= cut && Number.isInteger(n) && n >= 0 && n <= CLUB.max) out.club[m] = n; });
   return out;
 }
@@ -6488,7 +6491,21 @@ function plWeekItems(next) {
   return out.map(plItem).filter(Boolean);
 }
 const plMon = () => mondayISO();
-function plSlots() { const a = S.planner.weeks[plMon()]; return Array.isArray(a) ? a : Array(14).fill(''); }
+function plSlots() { const a = S.planner.weeks[plMon()]; return Array.isArray(a) ? (a.length >= 28 ? a : [...a, ...Array(28 - a.length).fill('')]) : Array(28).fill(''); }
+const plDayIdx = d => [d * 2, d * 2 + 1, 14 + d * 2, 14 + d * 2 + 1];
+function plDayBoxes(d, slots) {   // 2 by default; 3 or 4 when opened or filled
+  const m = (S.planner.more || {})[plMon()] || [], s = slots || plSlots();
+  return Math.max(2 + (m[d] || 0), s[14 + d * 2 + 1] ? 4 : s[14 + d * 2] ? 3 : 2);
+}
+function plMore(d, delta) {
+  const mon = plMon(), slots = plSlots(), n = plDayBoxes(d, slots) + delta;
+  if (n < 2 || n > 4) return;
+  if (delta < 0 && slots[plDayIdx(d)[n]]) { showCopyToast('Empty that box first: drag its workout to another day or tap it and Remove'); return; }
+  S.planner.more = S.planner.more || {};
+  const m = (S.planner.more[mon] || [0, 0, 0, 0, 0, 0, 0]).slice(); m[d] = n - 2;
+  if (m.some(Boolean)) S.planner.more[mon] = m; else delete S.planner.more[mon];
+  save(); plRefresh();
+}
 function plShown(k) { const it = plItem(k); return it && (it.club || (it.onemin && strandOn('oc1')) || strandOn(it.type)) ? it : null; }
 // Next week's shelf: no tests, nothing already done; a type unlocks when this week's core sessions of it are done or planned
 function plShelf() {
@@ -6508,7 +6525,7 @@ function plSet(slots) {
 }
 function plUnpull(k) { const it = plItem(k); if (plEarly(k) && !(it && it.done)) delete S.planner.early[k]; }
 function plPlace(k, i) {
-  if (!plCanPlace(k) || i < 0 || i > 13) return;
+  if (!plCanPlace(k) || i < 0 || i > 27) return;
   const slots = plSlots().slice(), from = slots.indexOf(k);
   if (slots[i] === k) return;
   const bumped = slots[i];
@@ -6630,21 +6647,23 @@ function tplPlanner() {
   const tab = S.plTab === 'next' || (!S.plTab && !tray.length && anyShelfOpen) ? 'next' : 'this';
   const row = d => {
     const date = addDays(mon, d);
-    const box = j => {
-      const i = d * 2 + j, it = slots[i] && plShown(slots[i]);
+    const box = i => {
+      const it = slots[i] && plShown(slots[i]);
       if (it) return `<div class="pl-slot" data-slot="${i}">${plChip(it.type === 'gym' ? {...it, sub: String(it.sub || '').replace(/^Session\s*\d+\s*:\s*/i, '')} : it)}</div>`;
       const g = edit && sug[i];
       if (g) return `<div class="pl-slot" data-slot="${i}" data-sug="${g.key}" style="--c:${g.color}" aria-label="Suggested: ${h(g.title)}"><div class="pl-ghost-sug"><span>Usually</span><b>${h(g.title)}</b></div></div>`;
       return `<div class="pl-slot empty${sel ? ' sel-target' : ''}" data-slot="${i}" aria-label="Empty box">${edit ? '+' : ''}</div>`;
     };
-    return `<div class="pl-row${d === todayIdx ? ' today' : ''}"><div class="pl-day">${d === todayIdx ? 'Today' : PL_DAYS[d]}<span>${new Date(date + 'T00:00:00').getDate()} ${new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {month: 'short'})}</span></div>${box(0)}${box(1)}</div>`;
+    const n = plDayBoxes(d, slots), idx = plDayIdx(d).slice(0, n), canLess = n > 2 && !slots[idx[n - 1]];
+    const ctl = edit ? `<div class="pl-more">${n < 4 ? `<button type="button" onclick="plMore(${d},1)" aria-label="Add a box to ${PL_DAYS[d]}">+</button>` : ''}${canLess ? `<button type="button" onclick="plMore(${d},-1)" aria-label="Remove a box from ${PL_DAYS[d]}">−</button>` : ''}</div>` : '';
+    return `<div class="pl-row${d === todayIdx ? ' today' : ''}${n > 2 ? ' tall' : ''}"><div class="pl-day">${d === todayIdx ? 'Today' : PL_DAYS[d]}<span>${new Date(date + 'T00:00:00').getDate()} ${new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {month: 'short'})}</span>${ctl}</div>${idx.map(box).join('')}</div>`;
   };
   const bar = sel ? `<div class="pl-bar"><div class="t"><b style="color:var(--text-primary)">${h(sel.title)} · ${h(sel.sub)}</b><br>${selPlaced ? 'Tap another box to move it' : 'Tap a box to place it'}</div>
       ${sel.locked || sel.club ? '' : `<button class="btn btn-primary btn-sm" onclick="plOpen('${sel.key}')">${sel.done ? 'View' : sel.type === 'gym' || sel.onemin ? 'Start' : 'Log'}</button>`}
       ${selPlaced ? `<button class="btn btn-ghost btn-sm" onclick="plRemove('${sel.key}')">Remove</button>` : ''}
       <button class="btn btn-ghost btn-sm" onclick="S.plSel=null;plRefresh()" aria-label="Cancel">✕</button></div>` : '';
   if (isCollapsed('planner')) {
-    const planned = slots.filter(k => k && plShown(k)).length, todayIts = [slots[todayIdx * 2], slots[todayIdx * 2 + 1]].map(k => k && plShown(k)).filter(Boolean);
+    const planned = slots.filter(k => k && plShown(k)).length, todayIts = plDayIdx(todayIdx).map(i => slots[i]).map(k => k && plShown(k)).filter(Boolean);
     return `${secHead('planner', 'Week planner')}
   <div class="card" style="padding:0"><div class="sec-mini" onclick="toggleSection('planner')" role="button">
     <div class="t"><b>${planned} planned</b> this week${tray.length ? ` · ${tray.length} still to plan` : ''}${todayIts.length ? `<br>Today: ${todayIts.map(x => h(x.title)).join(' + ')}` : ''}</div>
@@ -6657,13 +6676,13 @@ function tplPlanner() {
     ${edit ? plTrayTabs(tab, tray, shelf, items, slots) : tray.length ? `<div class="pl-lockednote" onclick="plLock(false)" role="button">🔒 Plan locked · <b>${tray.length} session${tray.length === 1 ? '' : 's'} still to plan</b>. Tap <b>Edit plan</b> to place ${tray.length === 1 ? 'it' : 'them'}.</div>` : ''}
     <div class="pl-grid">${PL_DAYS.map((_, d) => row(d)).join('')}</div>
     ${bar}
-    <p class="pl-hint">${!edit ? 'Locked, so scrolling can\'t move anything. Tap a planned workout to start or log it. Tap <b>Edit plan</b> to drag, move or remove workouts.</p>' : ''}${edit ? `Drag a workout into a day, or tap it and then tap a box. Tap a planned workout to start it, move it or remove it.${sug.some(Boolean) ? ' Faded boxes show what you usually do: tap to use it.' : ''} Tap <b>Done editing</b> to lock it again.</p>` : ''}
+    <p class="pl-hint">${!edit ? 'Locked, so scrolling can\'t move anything. Tap a planned workout to start or log it. Tap <b>Edit plan</b> to drag, move or remove workouts.</p>' : ''}${edit ? `Drag a workout into a day, or tap it and then tap a box. Need more than 2 on a day? Tap <b>+</b> under the date (up to 4). Tap a planned workout to start it, move it or remove it.${sug.some(Boolean) ? ' Faded boxes show what you usually do: tap to use it.' : ''} Tap <b>Done editing</b> to lock it again.</p>` : ''}
   </div>`;
 }
 // Today's boxes as big cards at the top of Home
 function tplToday() {
   const slots = plSlots(), d = (new Date().getDay() + 6) % 7;
-  const its = [slots[d * 2], slots[d * 2 + 1]].map(k => k && plShown(k)).filter(Boolean);
+  const its = plDayIdx(d).map(i => slots[i]).map(k => k && plShown(k)).filter(Boolean);
   if (!its.length) return slots.some(Boolean) ? `<div class="backup-nudge" style="margin:0 16px 8px;text-align:left">Today · nothing planned. Rest, or pick something from the planner below.</div>` : '';
   return `<div class="section-title" style="margin-top:0">Today</div>` + its.map(it => `<div class="today-card${it.opt ? ' opt' : ''}" style="--c:${it.color};--t:${plInk(it.type)}" onclick="plOpen('${it.key}')" role="button">
       <div class="ic">${it.onemin ? '<span style="font-size:22px">⏱️</span>' : it.club ? '<span style="font-size:22px">🐉</span>' : strandIcon(it.type === 'gym' ? 'gym' : TRAINING[it.type].icon)}</div>
