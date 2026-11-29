@@ -735,6 +735,9 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .pl-ahead{font-size:12px;color:#F2D08A;background:rgba(242,184,75,0.12);border-radius:10px;padding:8px 10px;margin:0 0 6px;line-height:1.4}
 .pl-chip .pl-tag.nextwk{background:#F2B84B;color:#2B1C00}
 .rx-kind{font-size:13px;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px}
+.why-sub{font-size:12px;color:var(--text-secondary);margin-top:3px;line-height:1.35;text-transform:none;letter-spacing:0}
+.why-box{background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0 10px;font-size:13px;line-height:1.45;color:var(--text-primary)}
+.why-h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:var(--text-muted);margin-bottom:3px}
 .rx-hero{border-left:4px solid var(--c);padding:2px 0 2px 12px;margin:0 0 4px}
 .rx-main{font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-0.3px;color:#fff}
 .rx-main.long{font-size:21px;line-height:1.2}
@@ -4884,7 +4887,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (12) · Anaconda Vault 1.5.1 · Nottingham Legends trumps + demo switch';
+const APP_VERSION = '29 Nov 2026 (13) · Anaconda Vault 1.5.2 · plain-English purpose on every paddle and erg session';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5641,6 +5644,58 @@ function omPlItem(k) {
     rx: e ? `${e.m} m in 60 seconds` : 'As many metres as you can in 60 seconds', done: !!e, onemin: true};
 }
 
+/* Plain-English "why this session" (1.5.2) */
+const WHY = {
+  aerobic: "Builds your engine. Long, steady paddling at a pace you could chat at teaches your body to keep going for the whole race, and gives you time to work on a clean, long stroke.",
+  recovery: "Keeps you moving while your body soaks up the harder work. Keep it genuinely easy: you should finish feeling fresher than when you started.",
+  tempo: "Comfortably hard. Raises the pace you can hold before you start to fade, so a 2 km race or a pursuit feels more controlled.",
+  threshold: "Hard but steady blocks just below your limit. This is what pushes back the point where your arms and lungs start to burn, so you can hold race pace for longer.",
+  pursuit: "Long, strong pieces that copy the feel of a pursuit race. Teaches you to settle into a pace you can hold for 15 minutes or more without blowing up.",
+  race: "Short bursts at full race pace and rate. Gets you used to the speed, power and rhythm of a 200 m or 500 m sprint, with rest so each one is high quality.",
+  twok: "Hard pieces at the effort of a 2 km race. Builds the mix of speed and staying power you need for the middle distance.",
+  technical: "Quality over quantity. Easy paddling to groove good technique, plus practice race starts so the first strokes of a race feel sharp and together.",
+  raceprep: "A light session to stay sharp before race day. Short starts wake the body up without tiring you out, so you arrive fresh.",
+  easy: "Just paddle and enjoy it. Keeps you in the habit and keeps the boat feeling familiar without adding fatigue.",
+  cross: "Works your heart and lungs in a different way and gives your paddling muscles a break. Keep it easy.",
+  extra: "Optional. Only add this if you are feeling good; skipping it is fine. Keep it easy so it does not spoil your key sessions.",
+  test20: "Measures your fitness. Your average pace over 20 minutes sets your training zones and shows how far you have come. Start steady and keep it even.",
+  test500: "Measures your top-end speed over a sprint. Same course and conditions each time so you can compare fairly with your last result.",
+  test2k: "Measures your fitness on the erg. Aim for even splits, then compare with your earlier test to see your progress.",
+  learn2k: "A practice run of the 2 km test. Learn how the distance feels and find a pace you can hold, so the real test goes well.",
+  test500e: "Measures your flat-out speed on the erg. A short, all-out effort to compare with your earlier result.",
+  ut2: "Builds your base fitness. Low, steady effort at a low rate: you should be able to talk. It is the foundation everything else sits on.",
+  ut1: "A step up from base work. Firm, steady pieces that make your aerobic engine stronger without going into the red.",
+  at: "Hard, controlled pieces near your limit. Pushes back the point where you start to tire, so you can hold a stronger pace for longer.",
+  tr: "Short, very hard pieces at a high rate. Builds the power and tolerance you need for the toughest part of a race.",
+  hard: "Short, fast bursts at a high rate. Sharpens your speed and teaches you to stay strong when it hurts, with rest so each one counts.",
+  pace2k: "Pieces at your target 2 km pace. Teaches your body exactly what race pace feels like so you can judge it on the day.",
+  easyRow: "Easy rowing to recover and keep moving. Low effort, good technique, finish feeling better than you started.",
+  sharpen: "A light session with a few short, fast bursts. Keeps you sharp before a test or race without tiring you out."
+};
+const WHY_PADDLE = {'aerobic':'aerobic','recovery':'recovery','tempo':'tempo','threshold':'threshold','pursuit pace':'pursuit','race pace':'race','speed':'race','2 km pace':'twok','technical':'technical','race prep':'raceprep','easy':'easy','cross-train':'cross'};
+function sessionWhy(planId, s) {
+  if (!s) return '';
+  const rx = String(s.rx || '');
+  if (s.test === 'dist20') return WHY.test20;
+  if (s.test === 'time500') return planId === 'erg' ? WHY.test500e : WHY.test500;
+  if (s.test === 'test2k') return /learn|familiar/i.test(rx + ' ' + s.kind) ? WHY.learn2k : WHY.test2k;
+  if (s.optional) return WHY.extra;
+  if (planId === 'erg') {
+    if (/easy/i.test(rx.split('·')[0]) && /strokes|\d+ s hard/i.test(rx)) return WHY.sharpen;
+    if (/\bTR\b/.test(rx)) return WHY.tr;
+    if (/2k pace/i.test(rx)) return WHY.pace2k;
+    if (/\bAT\b/.test(rx)) return WHY.at;
+    if (/hard/i.test(rx)) return WHY.hard;
+    if (/\bUT1\b/.test(rx)) return WHY.ut1;
+    if (/\bUT2\b/.test(rx)) return WHY.ut2;
+    if (/easy/i.test(rx)) return WHY.easyRow;
+    return '';
+  }
+  const k = WHY_PADDLE[String(s.kind || '').toLowerCase()];
+  return k ? WHY[k] : '';
+}
+function whyShort(t) { const m = String(t).match(/^.*?[.!?](?=\s|$)/); return m ? m[0] : t; }
+
 function tplStrand() {
   const plan = STRANDS[S.strand], sw = squadWeekNow(), w = S.strandWeek, wk = plan.weeks[w - 1];
   const ses = strandSessions(plan, w), cur = blockOf(plan, w), nb = nextBlock(plan, w);
@@ -5659,7 +5714,7 @@ function tplStrand() {
       <div class="lr-left" style="min-width:0;align-items:flex-start">
         <div class="order-tag" style="${s.optional ? 'background:var(--surface-3);color:var(--text-muted)' : ''}">${s.optional ? 'Opt' : s.n}</div>
         <div style="min-width:0"><div style="font-size:13px;font-weight:800;color:var(--text-primary);text-transform:uppercase;letter-spacing:0.2px">${h(s.kind)}${s.test ? ' <span class="badge badge-amber" style="margin-left:4px">Test</span>' : ''}</div>
-        <div class="lr-sub">${h(s.rx)}</div>${plan.rateTarget && !s.test && !s.optional ? `<div class="rate-remind sm">🎯 ${h(plan.rateTarget)} spm</div>` : ''}
+        <div class="lr-sub">${h(s.rx)}</div>${sessionWhy(plan.id, s) ? `<div class="why-sub">💡 ${h(whyShort(sessionWhy(plan.id, s)))}</div>` : ''}${plan.rateTarget && !s.test && !s.optional ? `<div class="rate-remind sm">🎯 ${h(plan.rateTarget)} spm</div>` : ''}
         ${e && cDone(e) ? `<div class="lr-sub" style="color:var(--green)">${cardioSummary(plan.id, e)}</div>` : ''}
         ${plan.timer && !locked && !(e && cDone(e)) ? `<button class="pt-rowbtn" onclick="event.stopPropagation();openPaddle('${plan.id}',${w},${s.n})">🥁 Paddle timer</button>` : ''}</div>
       </div>
@@ -5848,7 +5903,7 @@ function tplCardioLog() {
     <div class="workout-header-card" style="border-bottom-color:${plan.color}">
       <div style="font-size:10px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px">${plan.short} · Week ${w} · ${s.optional ? (plan.optName ? h(plan.optName) + ' · optional' : 'Optional session') : `Session ${n}`}</div>
       <div class="rx-kind">${h(s.kind)}</div>
-      ${tplRxHero(s.rx, plan.color, plan.rateTarget && !s.optional && !s.test ? plan.rateTarget : '')}
+      ${tplRxHero(s.rx, plan.color, plan.rateTarget && !s.optional && !s.test ? plan.rateTarget : '')}${sessionWhy(plan.id, s) ? `<div class="why-box"><div class="why-h">💡 Why this session</div>${h(sessionWhy(plan.id, s))}</div>` : ''}
       ${plan.timer && !S.cLog.fromTimer && !cDone(cEntry(plan.id, S.cLog.w, S.cLog.n)) ? `<button type="button" class="pt-logbtn" onclick="openPaddle('${plan.id}',${S.cLog.w},${S.cLog.n})">🥁 ${S.pt && S.pt.phase !== 'done' ? 'Return to the paddle timer' : 'Start the paddle timer for this session'}</button>` : ''}
       ${S.cLog.fromTimer ? `<div class="pt-filled">✓ Filled in from the paddle timer · check and add the rest</div>` : ''}
     </div>
