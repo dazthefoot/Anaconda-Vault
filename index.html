@@ -813,17 +813,23 @@ body::before{content:'';position:fixed;inset:0;background-image:var(--scale-pat)
 .trk-seg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:var(--surface-2);border:1.5px solid var(--border);color:var(--text-secondary);font-family:inherit}
 .trk-seg button b{font-size:13px;color:var(--text-primary)}.trk-seg button small{font-size:11px;color:var(--text-muted)}.trk-seg .ti{font-size:20px}
 .trk-seg button.on{background:rgba(51,195,93,.14);border-color:#33C35D;box-shadow:0 0 0 3px rgba(51,195,93,.15)}.trk-seg button.on small{color:#F2E205}
-.om-k{font-size:10.5px;font-weight:800;color:#4CC9F0;text-transform:uppercase;letter-spacing:.6px}
-.om-done,.om-feed{margin-top:14px;font-size:13px;color:var(--text-secondary)}.om-done{color:#33C35D;font-weight:700}.om-done b{color:var(--text-primary)}
-.om-hero{text-align:center;padding:22px 16px}.om-big b{display:block;font-size:64px;font-weight:900;color:#F2E205;letter-spacing:-2px;line-height:1}
-.om-big span{display:block;font-size:12px;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-top:4px}.om-big small{display:block;color:var(--text-muted);font-size:12px;margin-top:4px}
-.om-go{width:100%;margin-top:18px;font-size:16px;padding:16px}
-.om-timer{text-align:center;padding:26px 16px}.om-timer.go{border-color:#4CC9F0;box-shadow:0 0 30px rgba(76,201,240,.25)}
-.om-lab{font-size:14px;font-weight:800;color:#4CC9F0;text-transform:uppercase;letter-spacing:.6px;min-height:20px}
-.om-clock{font-size:96px;font-weight:900;color:var(--text-primary);letter-spacing:-3px;line-height:1.05;font-variant-numeric:tabular-nums;margin:8px 0 14px}
-.om-track{height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin:0 0 14px}.om-track span{display:block;height:100%;background:linear-gradient(90deg,#33C35D,#4CC9F0);transition:width .1s linear}
-.om-hint{font-size:12px;color:var(--text-muted);margin:0 0 14px}.om-in{font-size:28px;font-weight:800;text-align:center}
-.om-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:10px}.om-stats b{display:block;font-size:20px;color:var(--text-primary)}.om-stats small{font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:700}
+.om-head{padding:0 16px 10px}.om-head h1{font-size:26px;margin:0;font-weight:900;letter-spacing:-.5px;text-transform:uppercase;color:var(--text-primary)}.om-head p{margin:2px 0 0;font-size:13px;color:var(--text-muted)}
+.om-main{text-align:center;padding:16px 16px 14px;border-color:rgba(242,226,5,.35)}.om-main.go{border-color:#4CC9F0;box-shadow:0 0 30px rgba(76,201,240,.25)}.om-main.fin{border-color:#33C35D;box-shadow:0 0 24px rgba(51,195,93,.25)}
+.om-lab{font-size:12px;font-weight:800;color:#F2E205;text-transform:uppercase;letter-spacing:.7px;min-height:16px}.om-main.go .om-lab{color:#4CC9F0}.om-main.fin .om-lab{color:#33C35D}
+.om-clock{font-size:84px;font-weight:900;color:var(--text-primary);letter-spacing:-3px;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 10px}
+.om-track{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin:0 0 14px}.om-track span{display:block;height:100%;background:linear-gradient(90deg,#33C35D,#4CC9F0);transition:width .1s linear}
+.om-btn{width:100%;padding:14px;font-size:15px}
+.om-score{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:14px 0 10px;text-align:left}
+.om-f label{display:block;font-size:10.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:5px}.om-f label small{text-transform:none;font-weight:600;letter-spacing:0}
+.om-f .input{padding:11px 12px;font-size:20px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}.om-fr .input{font-size:16px;font-weight:700}
+.om-feed{margin-top:10px;font-size:12px;color:var(--text-muted)}
+.om-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:12px 6px}.om-stats b{display:block;font-size:22px;color:var(--text-primary);font-weight:900}.om-stats div:first-child b{color:#F2E205}.om-stats small{font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
+.om-how{margin:0;padding-left:20px;font-size:13px;line-height:1.55;color:var(--text-secondary)}.om-how li{margin-bottom:4px}.om-how b{color:var(--text-primary)}
+.om-page{padding-bottom:110px}
+.om-main.line{border-color:#F2E205;background:rgba(242,226,5,.12);animation:omPulse .6s ease-in-out 4;box-shadow:0 0 36px rgba(242,226,5,.4)}.om-main.line .om-lab{color:#F2E205;font-size:15px}.om-main.line .om-clock{color:#F2E205}
+.om-main.line .om-track span{background:#F2E205}
+@keyframes omPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.om-f input::-webkit-outer-spin-button,.om-f input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.om-f input[type=number]{-moz-appearance:textfield}
 </style>
 </head>
 <body>
@@ -4853,7 +4859,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (4) · Anaconda Vault 1.3 · 1-min test in the week planner';
+const APP_VERSION = '29 Nov 2026 (5) · Anaconda Vault 1.3.1 · tidier 1-min test screen + line call';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5474,8 +5480,17 @@ function omHalt() { clearInterval(OM.t); OM.t = null; if (window.__omWake) { try
 function omStart() {
   omHalt(); OM.phase = 'count'; OM.end = Date.now() + 5000; OM.said = {};
   omTone(880, 0.01, 0.0002);   // unlocks sound on iPhone from the tap
+  try { if (window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {}   // and speech
   try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { window.__omWake = l; }).catch(() => {}); } catch (e) {}
   OM.t = setInterval(omTick, 100); render(); omTick();
+}
+// Line call: the final 15 seconds, like the caller driving the crew to the line
+function omLineCall() {
+  omTone(988, 0.12); setTimeout(() => omTone(1319, 0.12), 150); setTimeout(() => omTone(1760, 0.3), 300);
+  if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 300]);
+  try { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Fifteen seconds! Drive to the line!'); u.lang = 'en-GB'; u.rate = 1.1; u.volume = 1;
+    const v = speechSynthesis.getVoices().find(x => /en[-_]GB/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => speechSynthesis.speak(u), 650); } } catch (e) {}
+  const c = document.querySelector('.om-main'); if (c) c.classList.add('line');
 }
 function omStop() { omHalt(); OM.phase = ''; render(); }
 function omTick() {
@@ -5485,19 +5500,18 @@ function omTick() {
     if (left <= 0) { OM.phase = 'go'; OM.end = Date.now() + 60000; OM.said = {}; omTone(1320, 0.18); setTimeout(() => omTone(1760, 0.45), 200); render(); return; }
   } else if (OM.phase === 'go') {
     if (s === 30 && !OM.said.h) { OM.said.h = 1; omTone(1100, 0.25); }
+    if (s <= 15 && !OM.said.l) { OM.said.l = 1; omLineCall(); }
     if (s <= 5 && s >= 1 && !OM.said['e' + s]) { OM.said['e' + s] = 1; omTone(880, 0.12); }
     if (left <= 0) { omHalt(); OM.phase = 'done'; omTone(1760, 0.9, 0.25); if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
-      S.omEntry = {d: isoLocal(new Date()), m: '', r: ''}; render(); setTimeout(() => { const i = document.getElementById('omM'); if (i) i.focus(); }, 150); return; }
+      render(); setTimeout(() => { const i = document.getElementById('omM'); if (i) i.focus(); }, 150); return; }
   } else return;
   const el = document.getElementById('omClock'), lab = document.getElementById('omLab'), bar = document.getElementById('omBar');
   if (el) el.textContent = OM.phase === 'count' ? Math.max(1, s) : `0:${String(Math.max(0, s)).padStart(2, '0')}`;
-  if (lab) lab.textContent = OM.phase === 'count' ? 'Get ready' : s > 30 ? 'GO! As many metres as you can' : s > 10 ? 'Halfway · hold the rate' : 'Empty the tank!';
+  if (lab) lab.textContent = OM.phase === 'count' ? 'Get ready' : s > 30 ? 'GO! Max metres' : s > 15 ? 'Halfway · hold the rate' : 'Line call · drive to the line!';
   if (bar && OM.phase === 'go') bar.style.width = Math.max(0, Math.min(100, left / 60 * 100)) + '%';
 }
-function omLogNew() { omHalt(); OM.phase = ''; S.omEntry = {d: isoLocal(new Date()), m: '', r: ''}; render(); setTimeout(() => { const i = document.getElementById('omM'); if (i) i.focus(); }, 100); }
 function omSave() {
-  const E = S.omEntry; if (!E) return;
-  const m = Math.round(+String(document.getElementById('omM').value).replace(/[^\d.]/g, '')), r = Math.round(+document.getElementById('omR').value || 0), d = document.getElementById('omD').value;
+  const m = Math.round(+String(document.getElementById('omM').value).replace(/[^\d.]/g, '')), r = Math.round(+document.getElementById('omR').value || 0), old0 = S.omKey && omForKey(S.omKey), d = OM.phase !== 'done' && old0 ? old0.d : isoLocal(new Date());
   if (!(m >= 20 && m <= 1500)) { showCopyToast('Enter the metres from the erg screen (for example 285)'); return; }
   if (!isISODate(d)) { showCopyToast('Pick the date of the test'); return; }
   const prev = omBest(), w = (() => { const n = Math.floor((new Date(d + 'T00:00:00') - new Date(S.premsStart + 'T00:00:00')) / 6048e5) + 1; return n > 0 ? n : 0; })();
@@ -5526,38 +5540,41 @@ function tplOneMinChart() {
       <text x="${X(i)}" y="${H - 5}" text-anchor="middle" font-size="9" fill="#7FA294">${omDate(x.d)}</text>`).join('')}</svg>`;
 }
 function tplOneMin() {
-  const b = omBest(), E = S.omEntry, xs = S.onemin.slice().reverse(), mine = S.omKey && omForKey(S.omKey);
-  const running = OM.phase === 'count' || OM.phase === 'go', prev0 = !!b;
-  const avg = S.onemin.length ? Math.round(S.onemin.reduce((a, x) => a + x.m, 0) / S.onemin.length) : 0;
+  const b = omBest(), xs = S.onemin.slice().reverse(), mine = S.omKey && omForKey(S.omKey), last = S.onemin[S.onemin.length - 1];
+  const running = OM.phase === 'count' || OM.phase === 'go', done = OM.phase === 'done';
   const first = S.onemin[0];
   return `<div class="page om-page">
     <button class="back-btn" onclick="closeOneMin()">${I.back} Back</button>
-    <div class="page-header" style="padding-top:0"><h1>1-minute test</h1><p>Paddle erg · as many metres as you can in 60 seconds</p></div>
-    ${running ? `<div class="card om-timer${OM.phase === 'go' ? ' go' : ''}">
-        <div id="omLab" class="om-lab">${OM.phase === 'count' ? 'Get ready' : 'GO!'}</div>
-        <div id="omClock" class="om-clock">${OM.phase === 'count' ? '5' : '1:00'}</div>
-        <div class="om-track"><span id="omBar" style="width:100%"></span></div>
-        <p class="om-hint">Beeps at 3-2-1, a beep at halfway, a countdown over the last 5 seconds and a long tone at the end.</p>
-        <button class="btn btn-ghost" onclick="omStop()">Stop</button></div>`
-    : E ? `<div class="card">
-        <div class="om-k" style="margin-bottom:8px">${OM.phase === 'done' ? "Time! What's on the erg screen?" : 'Log a test'}</div>
-        <label class="input-label" for="omM">Metres in 1 minute</label>
-        <input id="omM" class="input om-in" type="number" inputmode="numeric" placeholder="e.g. 285" value="${h(E.m)}">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-          <div><label class="input-label" for="omR">Stroke rate (optional)</label><input id="omR" class="input" type="number" inputmode="numeric" placeholder="spm" value="${h(E.r)}"></div>
-          <div><label class="input-label" for="omD">Date</label><input id="omD" class="input" type="date" value="${h(E.d)}"></div></div>
-        <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="omSave()">Save result</button>
-        <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="S.omEntry=null;OM.phase='';render()">Cancel</button></div>`
-    : `<div class="card om-hero">
-        ${b ? `<div class="om-big"><b>${b.m}</b><span>metres · your best</span><small>${omDate(b.d)}${first && first !== b ? ` · ${b.m - first.m >= 0 ? '+' : ''}${b.m - first.m} m since your first test` : ''}</small></div>` : `<div class="om-big"><b>?</b><span>metres · no test yet</span><small>Set your first score to beat</small></div>`}
-        ${mine ? `<div class="om-done">✓ This week's test: <b>${mine.m} m</b>${mine.f ? ` · 🐉 ${mine.f} food` : ''}</div>` : `<div class="om-feed">🐉 Save a score to feed your dragon ${OMFOOD.base} food${prev0 ? `, or ${OMFOOD.base + OMFOOD.pb} for a new best` : ''}</div>`}
-        <button class="btn btn-primary om-go" onclick="omStart()">⏱️ ${mine ? 'Redo the 1-minute test' : 'Start 1-minute timer'}</button>
-        <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="omLogNew()">Log a result without the timer</button></div>`}
+    <div class="om-head"><h1>1-minute test</h1><p>Paddle erg · max metres in 60 seconds</p></div>
+    <div class="card om-main${OM.phase === 'go' ? ' go' : ''}${OM.phase === 'go' && OM.said.l ? ' line' : ''}${done ? ' fin' : ''}">
+      <div id="omLab" class="om-lab">${OM.phase === 'count' ? 'Get ready' : OM.phase === 'go' ? 'GO!' : done ? "Time! Enter your metres" : mine ? `✓ This week: ${mine.m} m` : 'Ready when you are'}</div>
+      <div id="omClock" class="om-clock">${OM.phase === 'count' ? '5' : done ? '0:00' : '1:00'}</div>
+      <div class="om-track"><span id="omBar" style="width:${done ? 0 : 100}%"></span></div>
+      ${running ? `<button class="btn btn-ghost om-btn" onclick="omStop()">Stop</button>`
+      : `${done ? '' : `<button class="btn btn-primary om-btn" onclick="omStart()">▶ ${mine ? 'Redo test' : 'Start timer'}</button>`}
+      <div class="om-score">
+        <div class="om-f om-fm"><label for="omM">Metres</label><input id="omM" class="input" type="number" inputmode="numeric" placeholder="0" value="${mine && !done ? mine.m : ''}"></div>
+        <div class="om-f om-fr"><label for="omR">Rate <small>optional</small></label><input id="omR" class="input" type="number" inputmode="numeric" placeholder="spm" value="${mine && mine.r && !done ? mine.r : ''}"></div>
+      </div>
+      <button class="btn ${done ? 'btn-primary' : 'btn-ghost'} om-btn" onclick="omSave()">${mine ? 'Update score' : 'Save score'}</button>
+      ${mine ? '' : `<div class="om-feed">🐉 Feeds your dragon ${OMFOOD.base} food${b ? ` · ${OMFOOD.base + OMFOOD.pb} for a new best` : ''}</div>`}`}
+    </div>
     ${!running ? `
-    ${S.onemin.length >= 2 ? `<div class="section-title">Your results</div><div class="card">${tplOneMinChart()}<div class="om-stats"><div><b>${S.onemin.length}</b><small>tests</small></div><div><b>${avg}</b><small>avg m</small></div><div><b>${b ? b.m : '–'}</b><small>best m</small></div></div></div>` : ''}
+    <div class="om-stats card">
+      <div><b>${b ? b.m : '–'}</b><small>Best m</small></div>
+      <div><b>${last ? last.m : '–'}</b><small>Last m</small></div>
+      <div><b>${b && first && b !== first ? (b.m - first.m >= 0 ? '+' : '') + (b.m - first.m) : '–'}</b><small>Since first</small></div>
+    </div>
+    ${S.onemin.length >= 2 ? `<div class="card">${tplOneMinChart()}</div>` : ''}
     ${xs.length ? `<div class="section-title">History</div><div class="card-flush">${xs.map(x => `<div class="list-row" style="cursor:default"><div style="min-width:0"><div class="lr-title">${x.m} m${b && x.id === b.id ? ' <span class="badge badge-amber">Best</span>' : ''}</div><div class="lr-sub">${omDate(x.d)}${x.w ? ` · squad week ${x.w}` : ''}${x.r ? ` · ${x.r} spm` : ''}</div></div><button class="link-btn" style="color:var(--text-muted)" onclick="omDelete('${x.id}')">Delete</button></div>`).join('')}</div>` : ''}
     <div class="section-title">How to do it</div>
-    <div class="card"><p class="om-hint" style="text-align:left;margin:0;line-height:1.55">Warm up for at least 10 minutes with 3 short bursts. Set the erg to show distance and reset it. Start the timer here, go on the beep, and keep the rate high and the stroke long. When the long tone sounds, stop and type in the metres. Use the same erg and damper setting each time so the results compare fairly. Juniors: technique before speed.</p></div>` : ''}
+    <div class="card"><ol class="om-how">
+      <li>Warm up for 10 minutes, including 3 short bursts.</li>
+      <li>Set the erg to show distance and reset it.</li>
+      <li>Tap <b>Start timer</b>. Go on the beep: high rate, long stroke.</li>
+      <li>At 15 seconds to go you'll hear the <b>line call</b> and the screen turns yellow: drive to the line.</li>
+      <li>Stop at the long tone and type in the metres.</li>
+      <li>Juniors: technique before speed.</li></ol></div>` : ''}
   </div>`;
 }
 // ── week planner hooks ──
