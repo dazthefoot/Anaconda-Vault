@@ -4863,7 +4863,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (5) · Anaconda Vault 1.3.1 · 1-min test: line call, erg + side';
+const APP_VERSION = '29 Nov 2026 (8) · Anaconda Vault 1.3.3 · 1-min test: line call, erg + side, extra tests';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5456,7 +5456,9 @@ function openStrand(id) { S.tab = 'train'; S.view = 'strand'; S.strand = id; S.s
 // The club test: as many metres as you can in one minute on the paddle erg. Saved in gv_onemin (in backup/restore).
 // It lives in the week planner: one "1-min test" card a week (key onemin_<Monday ISO>) to drop onto a day.
 // Opening it runs the 60-second timer; saving a score marks the card done and feeds the dragon.
-const PL_OM_RE = /^onemin_(\d{4}-\d{2}-\d{2})$/, OMFOOD = {base: 60, pb: 30}, OM_COLOR = '#F2E205', OM_INK = '#1F1D00';
+// Extra tests: + / − in the planner (S.planner.om['<Monday>'] = 1-7 cards; card 1 is onemin_<Monday>, the rest onemin_<Monday>_<n>).
+// Food, so it can't be farmed: first test of the week 60, then 20 for up to 2 more that week, one food test a day; +30 once a week for a new best on that side.
+const PL_OM_RE = /^onemin_(\d{4}-\d{2}-\d{2})(?:_(\d))?$/, OMFOOD = {base: 60, extra: 20, pb: 30, perWeek: 3}, OM_MAX = 7, OM_COLOR = '#F2E205', OM_INK = '#1F1D00';
 function cleanOneMin(a) {
   if (!Array.isArray(a)) return [];
   return a.filter(x => isObj(x) && isISODate(x.d) && Number.isFinite(+x.m) && +x.m >= 20 && +x.m <= 1500)
@@ -5467,6 +5469,23 @@ function cleanOneMin(a) {
 S.onemin = cleanOneMin(readJSON('gv_onemin', [], Array.isArray));
 const saveOneMin = () => store.set('gv_onemin', JSON.stringify(S.onemin));
 const omBest = () => S.onemin.reduce((b, x) => !b || x.m > b.m ? x : b, null);
+const omCount = mon => { const n = S.planner && S.planner.om && S.planner.om[mon]; return Number.isInteger(n) ? n : 1; };
+const omKeyN = (mon, n) => n === 1 ? `onemin_${mon}` : `onemin_${mon}_${n}`;
+function omAdd(k) {
+  const mon = plMon(), n = omCount(mon);
+  if (k < 0) { const key = omKeyN(mon, n); if (omForKey(key)) { showCopyToast('That test already has a score, so it stays'); return; }
+    const slots = plSlots().slice(), i = slots.indexOf(key); if (i >= 0) { slots[i] = ''; plSet(slots); } }
+  S.planner.om = S.planner.om || {}; S.planner.om[mon] = Math.max(1, Math.min(OM_MAX, n + k)); S.plSel = null; save(); plRefresh();
+  if (k > 0) showCopyToast('Another 1-min test added · drag it onto a day', 'ok');
+}
+// Food for a new score on card pk, done on date d
+function omFoodFor(pk, d, pb) {
+  if (!pk) return 0;
+  const mon = pk.match(PL_OM_RE)[1], fed = S.onemin.filter(x => x.pk && x.pk.match(PL_OM_RE)[1] === mon && x.f > 0);
+  if (fed.some(x => x.d === d) || fed.length >= OMFOOD.perWeek) return 0;
+  const bonus = pb && !fed.some(x => x.f === OMFOOD.base + OMFOOD.pb || x.f === OMFOOD.extra + OMFOOD.pb) ? OMFOOD.pb : 0;
+  return (fed.length ? OMFOOD.extra : OMFOOD.base) + bonus;
+}
 const omFoodEaten = () => S.onemin.reduce((a, x) => a + (x.f || 0), 0);
 const omForKey = k => S.onemin.find(x => x.pk === k);
 const omBestSide = sd => S.onemin.filter(x => x.sd === sd).reduce((b, x) => !b || x.m > b.m ? x : b, null);
@@ -5526,11 +5545,11 @@ function omSave() {
   const prev = omBest(), w = (() => { const n = Math.floor((new Date(d + 'T00:00:00') - new Date(S.premsStart + 'T00:00:00')) / 6048e5) + 1; return n > 0 ? n : 0; })();
   const sel = omSel(), sideBest = omBestSide(sel.sd);
   const pk = S.omKey || '', old = pk && omForKey(pk), pb = !!(sideBest && m > sideBest.m && (!old || sideBest.id !== old.id));
-  const f = old ? old.f : (pk ? OMFOOD.base + (pb ? OMFOOD.pb : 0) : 0);
+  const f = old ? old.f : omFoodFor(pk, d, pb);
   const entry = {id: old ? old.id : Date.now().toString(36), d, m, r: r >= 20 && r <= 150 ? r : 0, w, pk, f, e: sel.e, sd: sel.sd};
   S.onemin = cleanOneMin(old ? S.onemin.map(x => x.id === old.id ? entry : x) : S.onemin.concat(entry)); saveOneMin();
   S.omEntry = null; OM.phase = ''; render();
-  const food = !old && f ? ` · 🐉 +${f} dragon food` : '';
+  const food = !old && f ? ` · 🐉 +${f} dragon food` : !old && pk ? ' · no extra food today (one food test a day, 3 a week)' : '';
   const side = OM_SIDE[sel.sd].toLowerCase();
   if (old) showCopyToast(`Updated this week's test to ${m} m (${side} side)`, 'ok');
   else if (!sideBest) showCopyToast(`First ${side}-side test: ${m} m. That's your score to beat${food}`, 'ok');
@@ -5573,7 +5592,7 @@ function tplOneMin() {
         <div class="om-f om-fr"><label for="omR">Rate <small>optional</small></label><input id="omR" class="input" type="number" inputmode="numeric" placeholder="spm" value="${mine && mine.r && !done ? mine.r : ''}"></div>
       </div>
       <button class="btn ${done ? 'btn-primary' : 'btn-ghost'} om-btn" onclick="omSave()">${mine ? 'Update score' : 'Save score'}</button>
-      ${mine ? '' : `<div class="om-feed">🐉 Feeds your dragon ${OMFOOD.base} food${S.onemin.length ? ` · ${OMFOOD.base + OMFOOD.pb} for a new best on that side` : ''}</div>`}`}
+      ${mine || !S.omKey ? '' : (() => { const f0 = omFoodFor(S.omKey, isoLocal(new Date()), false), f1 = omFoodFor(S.omKey, isoLocal(new Date()), true); return `<div class="om-feed">${f0 ? `🐉 Feeds your dragon ${f0} food${f1 > f0 && S.onemin.length ? ` · ${f1} for a new best on that side` : ''}` : '🐉 Food already earned today: test again for fun and your bests'}</div>`; })()}`}
     </div>
     ${!running ? `
     <div class="om-stats card">
@@ -5596,8 +5615,8 @@ function tplOneMin() {
 // ── week planner hooks ──
 function omPlItem(k) {
   const c = k.match(PL_OM_RE); if (!c) return null;
-  const e = omForKey(k);
-  return {key: k, type: 'onemin', color: OM_COLOR, opt: false, test: false, desc: 'onemin', title: '1-min test', sub: e ? `${e.m} m` : 'Paddle erg', long: '1-minute paddle erg test',
+  const n = c[2] ? +c[2] : 1, e = omForKey(k);
+  return {key: k, type: 'onemin', n, color: OM_COLOR, opt: false, test: false, desc: 'onemin:' + n, title: `1-min test${n > 1 ? ' ' + n : ''}`, sub: e ? `${e.m} m` : 'Paddle erg', long: `1-minute paddle erg test${n > 1 ? ' · ' + n : ''}`,
     rx: e ? `${e.m} m in 60 seconds` : 'As many metres as you can in 60 seconds', done: !!e, onemin: true};
 }
 
@@ -6340,7 +6359,7 @@ const PL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PL_GYM_RE = /^(.+)_w(\d+)_p(\d+)_s(\d+)$/, PL_CAR_RE = CKEY_RE;
 const plInk = t => t === 'gym' ? '#04170C' : t === 'club' ? CLUB.ink : t === 'onemin' ? OM_INK : (TRAINING[t] && TRAINING[t].ink) || '#fff';
 function cleanPlanner(o) {
-  const out = {weeks: {}, early: {}, club: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k));
+  const out = {weeks: {}, early: {}, club: {}, om: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k));
   if (!isObj(o)) return out;
   const cut = addDays(mondayISO(), -7 * 16);
   if (isObj(o.weeks)) Object.entries(o.weeks).forEach(([m, a]) => {
@@ -6349,6 +6368,7 @@ function cleanPlanner(o) {
     if (arr.some(Boolean)) out.weeks[m] = arr;
   });
   if (isObj(o.early)) Object.keys(o.early).forEach(k => { if (ok(k) && !PL_CLUB_RE.test(k) && !PL_OM_RE.test(k)) out.early[k] = 1; });
+  if (isObj(o.om)) Object.entries(o.om).forEach(([m, n]) => { if (isISODate(m) && Number.isInteger(n) && n >= 1 && n <= OM_MAX) out.om[m] = n; });
   if (isObj(o.club)) Object.entries(o.club).forEach(([m, n]) => { if (isISODate(m) && m >= cut && Number.isInteger(n) && n >= 0 && n <= CLUB.max) out.club[m] = n; });
   return out;
 }
@@ -6383,7 +6403,7 @@ function plWeekItems(next) {
     if (w <= (p.weeks || 28)) { const pi = phaseForWeek(p, w); planSessions(p, pi).forEach((_, si) => out.push(wKey(p.id, w, pi, si))); }
   }
   STRAND_IDS.filter(strandOn).forEach(id => { const w = squadWeekNow() + (next ? 1 : 0); if (w >= 1) strandSessions(STRANDS[id], w).forEach(s => out.push(cKey(id, w, s.n))); });
-  if (!next && strandOn('oc1')) out.push(`onemin_${plMon()}`);
+  if (!next && strandOn('oc1')) for (let i = 1; i <= omCount(plMon()); i++) out.push(omKeyN(plMon(), i));
   if (!next) for (let i = 1; i <= clubCount(plMon()); i++) out.push(`club_${plMon()}_${i}`);
   return out.map(plItem).filter(Boolean);
 }
@@ -6497,7 +6517,7 @@ function plTrayTabs(tab, tray, shelf, items, slots) {
         : `<span class="pl-tnote">${all.every(x => x.done) ? 'All done ✓' : `All ${all.length} planned ✓`}</span>`}</div></div>`;
     });
     const omAll = items.filter(x => x.onemin), omLeft = tray.filter(x => x.onemin);
-    if (omAll.length) rows += `<div class="pl-trow"><div class="pl-tl" style="--c:${OM_COLOR}"><span></span>1-min</div><div class="pl-tchips">${omLeft.length ? omLeft.map(chip).join('') : `<span class="pl-tnote">${omAll[0].done ? `Done ✓ ${h(omAll[0].sub)}` : 'Planned ✓'}</span>`}</div></div>`;
+    if (omAll.length) rows += `<div class="pl-trow"><div class="pl-tl" style="--c:${OM_COLOR}"><span></span>1-min</div><div class="pl-tchips">${omLeft.map(chip).join('')}${!omLeft.length ? `<span class="pl-tnote">${omAll.every(x => x.done) ? `${omAll.length} done ✓` : `${omAll.length} planned ✓`}</span>` : ''}${omAll.length < OM_MAX ? `<button class="pl-mini" onclick="omAdd(1)" aria-label="Add another 1-minute test">+</button>` : ''}${omAll.length > 1 ? `<button class="pl-mini" onclick="omAdd(-1)" aria-label="Remove one 1-minute test">−</button>` : ''}</div></div>`;
     const mon = plMon(), n = clubCount(mon), clubLeft = tray.filter(x => x.club);
     rows += `<div class="pl-trow">${lbl('club', CLUB.color)}<div class="pl-tchips">${clubLeft.map(chip).join('')}${!clubLeft.length ? `<span class="pl-tnote">${n ? `${n} planned ✓` : 'None this week'}</span>` : ''}
       ${n < CLUB.max ? `<button class="pl-mini" onclick="clubAdd(1)" aria-label="Add a club session">+</button>` : ''}${n > 0 ? `<button class="pl-mini" onclick="clubAdd(-1)" aria-label="Remove one club session">−</button>` : ''}</div></div>`;
