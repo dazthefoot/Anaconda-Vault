@@ -770,6 +770,17 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .fb-sent{margin-left:16px!important;margin-right:16px!important;background:rgba(51,195,93,.12);border:1px solid rgba(51,195,93,.4);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--text-primary);margin:4px 0 8px}
 .fb-page{padding-bottom:110px}.fb-row .pg-t{display:block}
 .demo-tag{margin:0 16px 12px;padding:9px 12px;border-radius:12px;border:1px dashed #F2E205;background:rgba(242,226,5,.08);color:var(--text-secondary);font-size:12.5px;line-height:1.45}.demo-tag b{color:#F2E205;letter-spacing:.6px}.demo-tag .link-btn{color:#F2E205;font-weight:800}
+.su-page{padding-bottom:110px}.su-opt{padding:16px}.su-k{font-size:17px;font-weight:900;color:var(--text-primary);margin-bottom:6px}
+.su-p{font-size:13px;line-height:1.5;color:var(--text-secondary);margin:4px 0 8px}.su-list{margin:6px 0 10px;padding-left:20px;font-size:13px;line-height:1.6;color:var(--text-secondary)}.su-list b{color:var(--text-primary)}.su-list.big{font-size:15px}
+.su-total{background:rgba(242,226,5,.1);border:1px solid rgba(242,226,5,.35);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45;color:var(--text-primary)}.su-total b{color:#F2E205}
+.su-check{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:14px;font-weight:700;color:var(--text-primary)}.su-check input{width:22px;height:22px;accent-color:#33C35D}
+.su-btn{width:100%;margin-top:10px}.su-btn:disabled{opacity:.45}.su-skip{width:calc(100% - 32px);margin:4px 16px}
+.su-q{font-size:19px;font-weight:900;color:var(--text-primary);line-height:1.25}.su-q2{font-size:15px;font-weight:800;color:var(--text-primary);margin:16px 0 4px}
+.su-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px;margin-top:10px}.su-chips button{padding:14px 6px;border-radius:12px;border:1.5px solid var(--border-light);background:var(--surface-2);color:var(--text-primary);font:800 15px/1 inherit;cursor:pointer}
+.su-chips button.on{background:#33C35D;border-color:#33C35D;color:#04170C}.su-days{grid-template-columns:repeat(4,1fr)}
+.su-prog{height:6px;border-radius:3px;background:var(--surface-2);margin:0 16px 4px;overflow:hidden}.su-prog span{display:block;height:100%;background:#33C35D;border-radius:3px}.su-n{font-size:11px;color:var(--text-muted);margin:0 16px 10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.su-nav{padding:0 16px}.su-tag{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:var(--text-muted);border:1px dashed var(--border-light);border-radius:6px;padding:2px 6px}
+.su-tip{background:rgba(76,201,240,.1);border:1px solid rgba(76,201,240,.35);border-radius:10px;padding:9px 11px;margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--text-primary)}
 .rx-hero{border-left:4px solid var(--c);padding:2px 0 2px 12px;margin:0 0 4px}
 .rx-main{font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-0.3px;color:#fff}
 .rx-main.long{font-size:21px;line-height:1.2}
@@ -1945,7 +1956,7 @@ function fmtSet(eff, s, i) {
 
 function backupData() {
   const data = {app: 'Anaconda Vault', version: 1, savedAt: new Date().toISOString(),
-    workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, custom: S.custom, feedback: S.fb, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
+    workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, custom: S.custom, feedback: S.fb, commit: S.commit, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
     activePlanId: S.activePlanId, name: S.name, email: S.email, autoRest: S.autoRest, lockTimer: S.lockTimer, shareKg: S.shareKg, shareProg: S.shareProg, dragonName: S.dragonName, celebSound: S.celebSound, restSound: S.restSound, plannerOn: S.plannerOn, seenBlocks: S.seenBlocks, trumpsOn: S.trumpsOn, trumps: S.trumps, collapsed: S.collapsed, seasons: S.seasons, installSnooze: store.get('gv_install_snooze') || '', paddle: S.paddle, paddleRun: readJSON('gv_paddle_run', null, isObj)};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   // Share sheet on phones (Save to Files, Drive, email, WhatsApp): an iPhone home-screen app can get stuck on a plain download
@@ -1978,6 +1989,7 @@ function restoreData(input) {
     store.set('gv_onemin', JSON.stringify(cleanOneMin(d.onemin)));
     if (Array.isArray(d.custom)) store.set('gv_custom', JSON.stringify(cleanCustom(d.custom)));
     if (isObj(d.feedback)) store.set('gv_feedback', JSON.stringify(cleanFeedback(d.feedback)));
+    if (isObj(d.commit) && cleanCommit(d.commit)) store.set('gv_commit', JSON.stringify(cleanCommit(d.commit)));
     if (isObj(d.strands)) { store.set('gv_strands', JSON.stringify(cleanStrands(d.strands))); store.set('gv_strands_set', '1'); }
     if (typeof d.plannerOn === 'boolean') store.set('gv_planner_on', d.plannerOn ? 'on' : 'off');
     if (typeof d.trumpsOn === 'boolean') store.set('gv_trumps_on', d.trumpsOn ? 'on' : 'off');
@@ -2054,6 +2066,7 @@ function render() {
   if (S.view === 'paddle') { app.innerHTML = tplPaddle(); syncNav(); ptPaint(); ptPill(); return; }
   if (S.view === 'onemin') { app.innerHTML = tplOneMin(); syncNav(); return; }
   if (S.view === 'feedback') { app.innerHTML = tplFeedback(); syncNav(); return; }
+  if (S.view === 'setup') { app.innerHTML = tplSetup(); syncNav(); return; }
   switch (S.tab) {
     case 'home': app.innerHTML = tplHub(); break;
     case 'train': app.innerHTML = tplTrain(); break;
@@ -2100,6 +2113,7 @@ function startApp(guest) {
   }
   store.set('gv_seen', '1');
   S.tab = 'home'; S.view = 'tab';
+  if (!S.commit) { openSetup(true); return; }
   render();
 }
 
@@ -4641,6 +4655,7 @@ function tplProgress() {
 // ── Feedback for Darren. Draft kept in gv_feedback (in backup/restore) until sent, so switching to the mail app loses nothing.
 const FB_TO = 'Darren.lightfoot@hubergroup.com';
 const FB_AREAS = [
+  ['setup', 'Choosing your training plan', 'Full programme or build your own: which did you pick, were the questions clear, does the plan fit your time?'],
   ['planner', 'Week planner', 'Planning your week, the lock, extra boxes, custom training'],
   ['gym', 'Gym sessions', 'The strength programme, exercises, weights, rest timer'],
   ['plans', 'Paddle and erg plans', 'Sessions, targets, the "why this session" notes, logging'],
@@ -4669,7 +4684,7 @@ function fbText(el) { const [grp, k] = el.dataset.k.split('.'); if (grp === 'nam
 const fbStars = (k, v) => `<div class="fb-stars" data-fb="${k}" role="radiogroup">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="${i <= v ? 'on' : ''}" onclick="fbRate('${k}',${i})" aria-label="${i} out of 5">★</button>`).join('')}</div>`;
 function fbBody() {
   const F = S.fb, st = n => n ? `${'★'.repeat(n)}${'☆'.repeat(5 - n)} (${n}/5)` : 'not rated';
-  const L = [`Anaconda Vault feedback`, `From: ${F.name || 'not given'}`, `Training group: ${(TRACKS[S.track] || {}).name || S.track || '-'} · Training: ${['gym', ...STRAND_IDS].filter(strandOn).map(k => k === 'gym' ? 'Gym' : TRAINING[k].short).join(', ')}`,
+  const L = [`Anaconda Vault feedback`, `From: ${F.name || 'not given'}`, `Training group: ${(TRACKS[S.track] || {}).name || S.track || '-'} · Training: ${['gym', ...STRAND_IDS].filter(strandOn).map(k => k === 'gym' ? 'Gym' : TRAINING[k].short).join(', ')}`, `Training plan: ${commitSummary(S.commit)}`,
     `App version: ${APP_VERSION}`, `Phone: ${navigator.userAgent.replace(/\s+/g, ' ').slice(0, 160)}`, '', `OVERALL: ${st(F.overall)}`, ''];
   FB_AREAS.forEach(([k, t]) => { if (!F.r[k] && !F.c[k]) return; L.push(`${t.toUpperCase()}: ${st(F.r[k])}`); if (F.c[k]) L.push(F.c[k].trim()); L.push(''); });
   FB_FREE.forEach(([k, q]) => { if (F.f[k]) { L.push(q.toUpperCase()); L.push(F.f[k].trim()); L.push(''); } });
@@ -4701,6 +4716,112 @@ function tplFeedback() {
     <p class="fb-note">Goes to ${FB_TO}. Nothing is sent until you press send in your email app. Your answers are kept on this phone until you clear them.</p>
     ${fbFilled() ? `<button class="btn btn-ghost fb-alt" onclick="fbClear()">Clear the form</button>` : ''}
   </div>`;
+}
+
+
+// ── Your training plan. gv_commit (in backup/restore): {mode: 'full' | 'own', gym, oc1, erg (sessions a week), onemin (bool), mins, days: [0-6 Mon=0]}.
+// No gv_commit = the full programme (how the app always worked). "Own" keeps the same sessions, just fewer of them:
+// tests first, then in plan order; sessions not chosen show as "not in your plan" and can still be done for food.
+const COMMIT_MAX = {gym: 3, oc1: 2, erg: 2}, SU_MINS = [30, 45, 60, 75], SU_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+function cleanCommit(o) {
+  if (!isObj(o) || !['full', 'own'].includes(o.mode)) return null;
+  const n = (v, mx) => Number.isInteger(v) && v >= 0 && v <= mx ? v : mx;
+  return {mode: o.mode, gym: n(o.gym, 3), oc1: n(o.oc1, 2), erg: n(o.erg, 2), onemin: o.onemin !== false, mins: SU_MINS.includes(o.mins) ? o.mins : 60,
+    days: Array.isArray(o.days) ? [...new Set(o.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : []};
+}
+S.commit = cleanCommit(readJSON('gv_commit', null, isObj));
+const ownPlan = () => S.commit && S.commit.mode === 'own';
+const commitN = t => ownPlan() ? S.commit[t] : 99;
+// Which core sessions of a cardio week are in your plan (tests first, then in order)
+function pickCore(type, core) {
+  const n = commitN(type); if (n >= core.length) return core;
+  const pick = [...core.filter(x => x.test), ...core.filter(x => !x.test)].slice(0, n);
+  return core.filter(x => pick.includes(x));
+}
+const inPlanCardio = (type, w, s) => s.optional ? false : pickCore(type, strandSessions(STRANDS[type], w).filter(x => !x.optional)).some(x => x.n === s.n);
+const sessMins = rx => { try { const g = ptSegments(rx, 0); const t = g.length ? g[g.length - 1].at + g[g.length - 1].secs : 0; return t ? Math.round(t / 60) : 0; } catch (e) { return 0; } };
+function fullCommitment() {
+  const w = Math.max(1, squadWeekNow()), avg = id => { const c = strandSessions(STRANDS[id], w).filter(x => !x.optional), m = c.map(x => sessMins(x.rx)).filter(Boolean); return {n: c.length, mins: m.length ? Math.round(m.reduce((a, b) => a + b, 0) / m.length / 5) * 5 : 45}; };
+  const oc1 = avg('oc1'), erg = avg('erg'), gym = {n: 3, mins: 45}, main = RACES.find(r => r.main && daysUntil(r.end || r.d) >= 0), weeks = main ? Math.max(1, Math.ceil(daysUntil(main.d) / 7)) : STRANDS.oc1.weeks.length;
+  const total = gym.n + oc1.n + erg.n + 1, hrs = (gym.n * (gym.mins + 10) + oc1.n * (oc1.mins + 15) + erg.n * (erg.mins + 15) + 15) / 60;
+  return {gym, oc1, erg, weeks, total, hrs: Math.round(hrs * 2) / 2, end: main ? new Date(main.d + 'T00:00:00').toLocaleDateString('en-GB', {month: 'long', year: 'numeric'}) : ''};
+}
+function openSetup(first) {
+  const c = S.commit || {mode: '', gym: 2, oc1: 2, erg: 1, onemin: true, mins: 60, days: [1, 3, 5, 6]};
+  S.su = {step: 0, first: !!first, full: false, ...JSON.parse(JSON.stringify(c)), mode: ''};
+  S.view = 'setup'; render(); window.scrollTo(0, 0);
+}
+function suSet(k, v) { if (k === 'days') { const d = S.su.days; S.su.days = d.includes(v) ? d.filter(x => x !== v) : [...d, v].sort(); } else S.su[k] = v; const sc = window.scrollY; render(); window.scrollTo(0, sc); }
+function suGo(step) { S.su.step = step; render(); window.scrollTo(0, 0); }
+function suFinish(mode) {
+  const su = S.su, c = cleanCommit(mode === 'full' ? {mode: 'full'} : {mode: 'own', gym: su.gym, oc1: su.oc1, erg: su.erg, onemin: su.onemin, mins: su.mins, days: su.days});
+  if (mode === 'own' && !(c.gym + c.oc1 + c.erg)) { showCopyToast('Pick at least one session a week'); return; }
+  S.commit = c; store.set('gv_commit', JSON.stringify(c));
+  const next = mode === 'full' ? {gym: true, oc1: true, erg: true} : {gym: c.gym > 0, oc1: c.oc1 > 0, erg: c.erg > 0};
+  S.strands = cleanStrands(next); applyStrandTargets(); store.set('gv_strands_set', '1'); markBlocksSeen();
+  if (mode === 'own' && c.days.length) { S.plannerOn = true; store.set('gv_planner_on', 'on'); if (S.planner.auto) delete S.planner.auto[plMon()]; }
+  if (mode === 'full') { S.plannerOn = true; store.set('gv_planner_on', 'on'); }
+  save(); S.su = null; S.view = 'tab'; S.tab = 'home'; render(); window.scrollTo(0, 0);
+  showCopyToast(mode === 'full' ? 'Full programme on · good luck!' : `Your plan is set · ${c.gym + c.oc1 + c.erg} sessions a week${c.days.length ? ', placed in your week planner' : ''}`, 'ok');
+}
+function commitSummary(c) {
+  if (!c) return 'Not set up yet · full programme';
+  if (c.mode === 'full') return 'Full Anaconda programme';
+  return [c.gym ? `Gym ${c.gym}` : '', c.oc1 ? `Paddle ${c.oc1}` : '', c.erg ? `Erg ${c.erg}` : ''].filter(Boolean).join(' · ') + ` a week · ${c.mins} min`;
+}
+// Auto-place this week's sessions on your training days (once a week, only into an empty planner)
+function plAutoFill() {
+  if (!ownPlan() || !S.commit.days.length) return;
+  const mon = plMon(); S.planner.auto = S.planner.auto || {};
+  if (S.planner.auto[mon] || plSlots().some(Boolean)) return;
+  const items = plWeekItems(false).filter(x => !x.done && !x.club && !x.custom);
+  const byType = ['gym', 'oc1', 'erg', 'onemin'].map(t => items.filter(x => (x.onemin ? 'onemin' : x.type) === t)), order = [];
+  while (byType.some(a => a.length)) byType.forEach(a => { if (a.length) order.push(a.shift()); });
+  const days = S.commit.days, slots = Array(28).fill(''), more = [0, 0, 0, 0, 0, 0, 0];
+  order.forEach((it, i) => {
+    const d = days[i % days.length], idx = plDayIdx(d), j = idx.findIndex(k => !slots[k]); if (j < 0) return;
+    slots[idx[j]] = it.key; if (j >= 2) more[d] = Math.max(more[d], j - 1);
+  });
+  S.planner.auto[mon] = 1;
+  if (slots.some(Boolean)) { S.planner.weeks[mon] = slots; if (more.some(Boolean)) { S.planner.more = S.planner.more || {}; S.planner.more[mon] = more; } }
+  save();
+}
+const suChips = (k, opts, cur) => `<div class="su-chips">${opts.map(([v, l]) => `<button type="button" class="${cur === v ? 'on' : ''}" onclick="suSet('${k}',${JSON.stringify(v)})">${l}</button>`).join('')}</div>`;
+function tplSetup() {
+  const su = S.su || (S.su = {step: 0}), F = fullCommitment(), demo = DEMO ? `<div class="demo-tag"><b>DEMO VERSION</b> · for your approval</div>` : '';
+  const head = (t, sub) => `<div class="page-header" style="padding-top:4px"><h1>${t}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${demo}`;
+  const back = su.first && su.step === 0 ? '' : `<button class="back-btn" onclick="${su.step ? `suGo(${su.step === 9 ? 0 : su.step - 1})` : 'S.su=null;S.view=\'tab\';render()'}">${I.back} Back</button>`;
+  if (su.step === 0) return `<div class="page su-page">${back}${head('Your training plan', 'How much do you want to take on this season?')}
+    <div class="card su-opt">
+      <div class="su-k">🐉 Full Anaconda programme</div>
+      <p class="su-p">Everything the squad does, building to the National Finals${F.end ? ` in ${F.end}` : ''}. Make sure you can commit to this before you choose it:</p>
+      <ul class="su-list"><li><b>Gym:</b> ${F.gym.n} sessions a week, about ${F.gym.mins} min each</li><li><b>Paddle:</b> ${F.oc1.n} sessions a week, about ${F.oc1.mins} min each, plus optional extras</li>
+        <li><b>Rowing erg:</b> ${F.erg.n} sessions a week, about ${F.erg.mins} min each</li><li><b>1-minute paddle erg test</b> once a week</li>
+        <li>Plus club dragon boat sessions</li></ul>
+      <div class="su-total">About <b>${F.total} sessions</b> and <b>${F.hrs} hours</b> a week, for <b>${F.weeks} weeks</b> until the Finals. Lighter weeks are built in, and there are fitness tests along the way.</div>
+      <label class="su-check"><input type="checkbox" ${su.full ? 'checked' : ''} onchange="S.su.full=this.checked;render()"> I can commit to this</label>
+      <button class="btn btn-primary su-btn" ${su.full ? '' : 'disabled'} onclick="suFinish('full')">Choose the full programme</button></div>
+    <div class="card su-opt">
+      <div class="su-k">✏️ Build my own</div>
+      <p class="su-p">Answer 5 quick questions about how often you can train and how long you have. You get the same squad sessions, just the right amount for you. You can change it any time in Profile.</p>
+      <button class="btn btn-primary su-btn" onclick="suGo(1)">Build my plan</button></div>
+    ${su.first ? `<button class="btn btn-ghost su-skip" onclick="S.su=null;S.view='tab';render()">Decide later</button>` : ''}</div>`;
+  const steps = 5, prog = `<div class="su-prog"><span style="width:${Math.min(su.step, steps) / steps * 100}%"></span></div><div class="su-n">Question ${Math.min(su.step, steps)} of ${steps}</div>`;
+  const nav = (ok = true) => `<div class="su-nav"><button class="btn btn-primary su-btn" ${ok ? '' : 'disabled'} onclick="suGo(${su.step + 1 > steps ? 6 : su.step + 1})">${su.step >= steps ? 'See my plan' : 'Next'}</button></div>`;
+  const Q = (t, sub, body, ok) => `<div class="page su-page">${back}${head('Build my plan')}${prog}<div class="card"><div class="su-q">${t}</div>${sub ? `<p class="su-p">${sub}</p>` : ''}${body}</div>${nav(ok)}</div>`;
+  if (su.step === 1) return Q('How many gym sessions a week?', 'The Anaconda strength programme: Drive, Pull and Rotate, about 45 min each.', suChips('gym', [[0, 'None'], [1, '1'], [2, '2'], [3, '3']], su.gym));
+  if (su.step === 2) return Q('How many paddle sessions a week?', 'On the water (OC1, K1) or on the paddle erg.', suChips('oc1', [[0, 'None'], [1, '1'], [2, '2']], su.oc1)
+    + (su.oc1 ? `<div class="su-q2">Do the 1-minute paddle erg test each week?</div>${suChips('onemin', [[true, 'Yes'], [false, 'No']], su.onemin)}` : ''));
+  if (su.step === 3) return Q('How many rowing erg sessions a week?', 'Concept2-style rowing machine sessions.', suChips('erg', [[0, 'None'], [1, '1'], [2, '2']], su.erg), true);
+  if (su.step === 4) return Q('How long do you usually have for a session?', 'Including warm-up. Longer sessions show a tip on what to trim.', suChips('mins', SU_MINS.map(m => [m, m === 75 ? '75+ min' : m + ' min']), su.mins));
+  if (su.step === 5) return Q('Which days can you usually train?', 'Your sessions are spread across these days in your week planner each week. You can move them any time.', `<div class="su-chips su-days">${SU_DAYS.map((d, i) => `<button type="button" class="${su.days.includes(i) ? 'on' : ''}" onclick="suSet('days',${i})">${d}</button>`).join('')}</div>`);
+  // step 6: summary
+  const n = su.gym + su.oc1 + su.erg, mins = n * su.mins + (su.oc1 && su.onemin ? 15 : 0);
+  return `<div class="page su-page">${back.replace(`suGo(${su.step - 1})`, 'suGo(5)')}${head('Your plan')}
+    <div class="card"><ul class="su-list big">${su.gym ? `<li><b>Gym</b> · ${su.gym} a week</li>` : ''}${su.oc1 ? `<li><b>Paddle</b> · ${su.oc1} a week${su.onemin ? ' + the 1-minute test' : ''}</li>` : ''}${su.erg ? `<li><b>Rowing erg</b> · ${su.erg} a week</li>` : ''}</ul>
+      <div class="su-total">${n ? `About <b>${n} session${n === 1 ? '' : 's'}</b> and <b>${Math.round(mins / 30) / 2} hours</b> a week, ${su.mins} min a session${su.days.length ? `, on ${su.days.map(d => SU_DAYS[d]).join(', ')}` : ''}.` : 'Pick at least one session a week.'}</div>
+      <p class="su-p">You get the squad's sessions for each week, tests first, so you can still compare your results with the crew. Anything left over shows as "not in your plan": do it if you have time and it still feeds your dragon.</p></div>
+    <div class="su-nav"><button class="btn btn-primary su-btn" ${n ? '' : 'disabled'} onclick="suFinish('own')">Start my plan</button><button class="btn btn-ghost su-btn" onclick="suGo(1)">Change my answers</button></div></div>`;
 }
 
 // ═══════════════ PROFILE ═══════════════
@@ -4973,6 +5094,7 @@ function tplProfile() {
       </div>
     </div>
     `, backupDue())}
+    <button class="pgroup fb-row" onclick="openSetup()"><span class="pg-t">🎯 Your training plan</span><span class="pg-s">${h(commitSummary(S.commit))} · change</span>${I.chevron}</button>
     <button class="pgroup fb-row" onclick="openFeedback()"><span class="pg-t">💬 Send feedback</span><span class="pg-s">Tell Darren what works and what doesn't</span>${I.chevron}</button>
     ${group('help', 'Help', 'User guide · useful links', `${tplUsefulLinks()}`)}
     <input type="file" id="restoreInput" accept=".json,application/json" style="display:none" onchange="restoreData(this)">
@@ -4984,7 +5106,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (29) · Anaconda Vault 1.5.18 · demo version label';
+const APP_VERSION = '29 Nov 2026 (30) · Anaconda Vault 1.6 · choose your training plan';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5350,9 +5472,9 @@ function squadWeekDone(monISO) {
   if (w < 1) return false;
   // A gym session pulled forward from next week (planner) counts towards next week, not the week it was done in
   const gym = Object.entries(S.workouts).filter(([k, x]) => x.completed && x.completedDate && (plEarly(k) ? addDays(mondayOf(x.completedDate), 7) : mondayOf(x.completedDate)) === monISO).length;
-  const core = s => STRANDS[s].weeks[w - 1] ? strandSessions(STRANDS[s], w).filter(x => !x.optional).every(x => cDone(cEntry(s, w, x.n))) : true;
+  const core = s => STRANDS[s].weeks[w - 1] ? pickCore(s, strandSessions(STRANDS[s], w).filter(x => !x.optional)).every(x => cDone(cEntry(s, w, x.n))) : true;
   const on = strandsOnList(), cardioOn = on.filter(k => k !== 'gym');
-  return on.length >= 2 && (!strandOn('gym') || gym >= 3) && cardioOn.every(core) && cardioOn.some(k => !!STRANDS[k].weeks[w - 1]);
+  return on.length >= 2 && (!strandOn('gym') || gym >= Math.min(3, commitN('gym'))) && cardioOn.every(core) && cardioOn.some(k => !!STRANDS[k].weeks[w - 1]);
 }
 function cardioFoodEaten() {
   return Object.entries(S.cardio).reduce((a, [k, e]) => a + (strandOn(strandOf(k)) && e.fed === true && typeof e.food === 'number' ? e.food : 0), 0);
@@ -5445,9 +5567,9 @@ function trainingWeek() {
   const sw = squadWeekNow(), w = Math.max(1, sw), out = [];
   if (strandOn('gym')) {
     const gp = activePlan(), gw = curWeek(), gpi = phaseForWeek(gp, gw), gses = planSessions(gp, gpi);
-    const done = gses.filter((_, si) => getWkt(gp.id, gw, gpi, si).completed).length, nx = gses.findIndex((_, si) => !getWkt(gp.id, gw, gpi, si).completed);
+    const gn = Math.min(gses.length, commitN('gym')), done = Math.min(gn, gses.filter((_, si) => getWkt(gp.id, gw, gpi, si).completed).length), nx = done >= gn ? -1 : gses.findIndex((_, si) => !getWkt(gp.id, gw, gpi, si).completed);
     const ph = gp.type === 'featured' ? gp.phases[gpi] : {name: 'Training'}, wt = weekType(gp, gw);
-    out.push({id: 'gym', color: '#33C35D', name: 'Gym', label: 'Gym', done, total: gses.length, open: 'openGym()',
+    out.push({id: 'gym', color: '#33C35D', name: 'Gym', label: 'Gym', done, total: gn, open: 'openGym()',
       kicker: gp.id === 'anaconda' && seasonNow() > 1 ? `Gym · Season ${seasonNow()}` : 'Gym', title: gp.id === 'anaconda' ? PREMS_PLAN.name : gp.name,
       meta: `Week ${gw} of ${gp.weeks} · ${ph.name}`, notes: [wt === 'deload' ? 'Deload week · about 60% of your normal weights' : wt === 'test' ? 'Retest week' : weekType(gp, gw + 1) === 'deload' ? 'Deload next week' : ''].filter(Boolean),
       next: nx >= 0 ? {kicker: `Gym · Week ${gw} · Session ${nx + 1}`, title: gses[nx].name, sub: `${ph.name} · ${(gses[nx].exercises || []).length} exercises`,
@@ -5455,7 +5577,7 @@ function trainingWeek() {
       nextLine: nx >= 0 ? (/^session\s*\d/i.test(gses[nx].name) ? gses[nx].name : `Session ${nx + 1} · ${gses[nx].name}`) : 'All done this week ✓'});
   }
   STRAND_IDS.filter(strandOn).forEach(id => {
-    const plan = TRAINING[id], ses = strandSessions(plan, w), core = ses.filter(x => !x.optional), opt = ses.filter(x => x.optional);
+    const plan = TRAINING[id], ses = strandSessions(plan, w), core = pickCore(id, ses.filter(x => !x.optional)), opt = ses.filter(x => x.optional);
     const cur = blockOf(plan, w), nb = nextBlock(plan, w), wk = plan.weeks[w - 1];
     const done = core.filter(x => cDone(cEntry(plan.id, w, x.n))).length, nxs = core.find(x => !cDone(cEntry(plan.id, w, x.n)) && strandOpen(plan.id, w, x.n));
     const optDone = opt.filter(x => cDone(cEntry(plan.id, w, x.n))).length, test = core.find(x => x.test && !cEntry(plan.id, w, x.n));
@@ -5812,7 +5934,7 @@ function tplStrand() {
       <div class="lr-left" style="min-width:0;align-items:flex-start">
         <div class="order-tag" style="${s.optional ? 'background:var(--surface-3);color:var(--text-muted)' : ''}">${s.optional ? 'Opt' : s.n}</div>
         <div style="min-width:0"><div style="font-size:13px;font-weight:800;color:var(--text-primary);text-transform:uppercase;letter-spacing:0.2px">${h(s.kind)}${s.test ? ' <span class="badge badge-amber" style="margin-left:4px">Test</span>' : ''}</div>
-        <div class="lr-sub">${h(s.rx)}</div>${sessionWhy(plan.id, s) ? `<div class="why-sub">💡 ${h(whyShort(sessionWhy(plan.id, s)))}</div>` : ''}${plan.rateTarget && !s.test && !s.optional ? `<div class="rate-remind sm">🎯 ${h(plan.rateTarget)} spm</div>` : ''}
+        <div class="lr-sub">${h(s.rx)}</div>${ownPlan() && !s.optional && !inPlanCardio(plan.id, w, s) ? `<div class="su-tag">Not in your plan · extra if you have time</div>` : ''}${sessionWhy(plan.id, s) ? `<div class="why-sub">💡 ${h(whyShort(sessionWhy(plan.id, s)))}</div>` : ''}${plan.rateTarget && !s.test && !s.optional ? `<div class="rate-remind sm">🎯 ${h(plan.rateTarget)} spm</div>` : ''}
         ${e && cDone(e) ? `<div class="lr-sub" style="color:var(--green)">${cardioSummary(plan.id, e)}</div>` : ''}
         ${plan.timer && !locked && !(e && cDone(e)) ? `<button class="pt-rowbtn" onclick="event.stopPropagation();openPaddle('${plan.id}',${w},${s.n})">🥁 Paddle timer</button>` : ''}</div>
       </div>
@@ -6001,7 +6123,7 @@ function tplCardioLog() {
     <div class="workout-header-card" style="border-bottom-color:${plan.color}">
       <div style="font-size:10px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px">${plan.short} · Week ${w} · ${s.optional ? (plan.optName ? h(plan.optName) + ' · optional' : 'Optional session') : `Session ${n}`}</div>
       <div class="rx-kind">${h(s.kind)}</div>
-      ${tplRxHero(s.rx, plan.color, plan.rateTarget && !s.optional && !s.test ? plan.rateTarget : '')}${sessionWhy(plan.id, s) ? `<div class="why-box"><div class="why-h">💡 Why this session</div>${h(sessionWhy(plan.id, s))}</div>` : ''}
+      ${tplRxHero(s.rx, plan.color, plan.rateTarget && !s.optional && !s.test ? plan.rateTarget : '')}${ownPlan() && sessMins(s.rx) > S.commit.mins + 5 && S.commit.mins < 75 ? `<div class="su-tip">⏱ This session is about ${sessMins(s.rx)} min. You said you usually have ${S.commit.mins} min: keep the main set and trim the easy parts.</div>` : ''}${sessionWhy(plan.id, s) ? `<div class="why-box"><div class="why-h">💡 Why this session</div>${h(sessionWhy(plan.id, s))}</div>` : ''}
       ${plan.timer && !S.cLog.fromTimer && !cDone(cEntry(plan.id, S.cLog.w, S.cLog.n)) ? `<button type="button" class="pt-logbtn" onclick="openPaddle('${plan.id}',${S.cLog.w},${S.cLog.n})">🥁 ${S.pt && S.pt.phase !== 'done' ? 'Return to the paddle timer' : 'Start the paddle timer for this session'}</button>` : ''}
       ${S.cLog.fromTimer ? `<div class="pt-filled">✓ Filled in from the paddle timer · check and add the rest</div>` : ''}
     </div>
@@ -6533,7 +6655,7 @@ const PL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PL_GYM_RE = /^(.+)_w(\d+)_p(\d+)_s(\d+)$/, PL_CAR_RE = CKEY_RE;
 const plInk = t => t === 'gym' ? '#04170C' : t === 'club' ? CLUB.ink : t === 'onemin' ? OM_INK : t === 'custom' ? CU_INK : (TRAINING[t] && TRAINING[t].ink) || '#fff';
 function cleanPlanner(o) {
-  const out = {weeks: {}, early: {}, club: {}, om: {}, more: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k) || /^custom_[a-z0-9]{3,16}$/.test(k));
+  const out = {weeks: {}, early: {}, club: {}, om: {}, more: {}, auto: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k) || /^custom_[a-z0-9]{3,16}$/.test(k));
   if (!isObj(o)) return out;
   const cut = addDays(mondayISO(), -7 * 16);
   if (isObj(o.weeks)) Object.entries(o.weeks).forEach(([m, a]) => {
@@ -6543,6 +6665,7 @@ function cleanPlanner(o) {
   });
   if (isObj(o.early)) Object.keys(o.early).forEach(k => { if (ok(k) && !PL_CLUB_RE.test(k) && !PL_OM_RE.test(k)) out.early[k] = 1; });
   if (isObj(o.om)) Object.entries(o.om).forEach(([m, n]) => { if (isISODate(m) && Number.isInteger(n) && n >= 1 && n <= OM_MAX) out.om[m] = n; });
+  if (isObj(o.auto)) Object.keys(o.auto).forEach(m => { if (isISODate(m) && m >= cut) out.auto[m] = 1; });
   if (isObj(o.more)) Object.entries(o.more).forEach(([m, a]) => { if (isISODate(m) && m >= cut && Array.isArray(a) && a.length === 7 && a.every(n => n === 0 || n === 1 || n === 2) && a.some(Boolean)) out.more[m] = a.slice(); });
   if (isObj(o.club)) Object.entries(o.club).forEach(([m, n]) => { if (isISODate(m) && m >= cut && Number.isInteger(n) && n >= 0 && n <= CLUB.max) out.club[m] = n; });
   return out;
@@ -6576,10 +6699,10 @@ function plWeekItems(next) {
   const out = [];
   if (strandOn('gym')) {
     const p = activePlan(), w = curWeek() + (next ? 1 : 0);
-    if (w <= (p.weeks || 28)) { const pi = phaseForWeek(p, w); planSessions(p, pi).forEach((_, si) => out.push(wKey(p.id, w, pi, si))); }
+    if (w <= (p.weeks || 28)) { const pi = phaseForWeek(p, w); planSessions(p, pi).slice(0, commitN('gym')).forEach((_, si) => out.push(wKey(p.id, w, pi, si))); }
   }
-  STRAND_IDS.filter(strandOn).forEach(id => { const w = squadWeekNow() + (next ? 1 : 0); if (w >= 1) strandSessions(STRANDS[id], w).forEach(s => out.push(cKey(id, w, s.n))); });
-  if (!next && strandOn('oc1')) for (let i = 1; i <= omCount(plMon()); i++) out.push(omKeyN(plMon(), i));
+  STRAND_IDS.filter(strandOn).forEach(id => { const w = squadWeekNow() + (next ? 1 : 0); if (w >= 1) { const ss = strandSessions(STRANDS[id], w), core = pickCore(id, ss.filter(x => !x.optional)); ss.filter(x => x.optional || core.includes(x)).forEach(s => out.push(cKey(id, w, s.n))); } });
+  if (!next && strandOn('oc1') && !(ownPlan() && !S.commit.onemin)) for (let i = 1; i <= omCount(plMon()); i++) out.push(omKeyN(plMon(), i));
   if (!next) for (let i = 1; i <= clubCount(plMon()); i++) out.push(`club_${plMon()}_${i}`);
   if (!next) S.custom.filter(x => x.mon === plMon()).forEach(x => out.push('custom_' + x.id));
   return out.map(plItem).filter(x => x && !x.opt);   // optional extras stay on the plan pages, not in the planner
@@ -6733,6 +6856,7 @@ function plTrayTabs(tab, tray, shelf, items, slots) {
     <p class="pl-hint" style="margin:6px 0 10px">Tests stay in their own week. Sessions pulled forward show a <b style="color:#F2B84B">NEXT WK</b> tag.</p>`;
 }
 function tplPlanner() {
+  plAutoFill();
   const mon = plMon(), slots = plSlots(), items = plWeekItems(false), todayIdx = (new Date().getDay() + 6) % 7;
   if (!items.length && !slots.some(Boolean) && !plWeekItems(true).length) return '';
   const tray = items.filter(x => !x.done && !slots.includes(x.key)), edit = !!S.plEdit;
@@ -7938,6 +8062,7 @@ window.addEventListener('storage', e => {
   S.cardio = cleanCardio(readJSON('gv_cardio', {}, isObj));
   S.onemin = cleanOneMin(readJSON('gv_onemin', [], Array.isArray));
   if (typeof cleanCustom === 'function') S.custom = cleanCustom(readJSON('gv_custom', [], Array.isArray));
+  if (typeof cleanCommit === 'function') S.commit = cleanCommit(readJSON('gv_commit', null, isObj));
   if (typeof cleanFeedback === 'function') S.fb = cleanFeedback(readJSON('gv_feedback', {}, isObj));
   S.planner = cleanPlanner(readJSON('gv_planner', {}, isObj)); S.plSel = null;
   S.seenBlocks = cleanSeenBlocks(readJSON('gv_seen_blocks', {}, isObj));
