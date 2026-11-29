@@ -703,11 +703,10 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .tc-card.fit .tc-name{font-size:15px;padding:0 4px 6px}
 .tc-card.fit .tc-img{margin:0 auto;height:var(--tc-h);max-width:100%;aspect-ratio:3/4}
 .tc-card.fit .tc-line{font-size:11.5px;padding:6px 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tc-card.fit .tc-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.tc-card.fit .tc-stat{padding:5px 8px;font-size:11.5px}.tc-card.fit .tc-stat b{font-size:14px}.tc-card.fit .tc-stat small{font-size:9.5px}
-.tc-card.fit .tc-stat:last-child{grid-column:1 / -1}
-.tc-card.fit-play{--tc-h:clamp(120px,calc(100dvh - 440px),420px)}
-.tc-card.fit-view{--tc-h:clamp(130px,calc(90dvh - 372px),440px)}
+.tc-card.fit .tc-stats{display:grid;grid-template-columns:1fr;gap:3px}
+.tc-card.fit .tc-stat{padding:4px 10px;font-size:11.5px}.tc-card.fit .tc-stat b{font-size:14px}.tc-card.fit .tc-stat small{font-size:9.5px}
+.tc-card.fit-play{--tc-h:clamp(90px,calc(100dvh - 530px),220px)}
+.tc-card.fit-view{--tc-h:clamp(100px,calc(90dvh - 450px),260px)}
 .tc-playbox{margin-top:10px;text-align:center;padding:12px}.tc-playbox .tc-how{margin-bottom:8px}.tc-playbox .tc-rule{margin-top:8px;font-size:11.5px;line-height:1.4}
 .page .tc-play-head{margin:0 0 6px}
 .tc-car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -20px}.tc-car::-webkit-scrollbar{display:none}
@@ -4887,7 +4886,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (13) · Anaconda Vault 1.5.2 · plain-English purpose on every paddle and erg session';
+const APP_VERSION = '29 Nov 2026 (14) · Anaconda Vault 1.5.3 · smaller trumps picture, stats one per row';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
