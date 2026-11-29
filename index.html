@@ -501,6 +501,9 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .hub-row{display:flex;align-items:center;gap:12px}
 .hub-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .hub-ic svg{width:24px;height:24px}
+.prog-empty p{text-align:center}.prog-empty .btn{display:inline-flex;margin-left:auto;margin-right:auto}
+.emo-ic{display:inline-block;vertical-align:middle;width:1.25em;height:1.25em;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.gc-icon .emo-ic{width:34px;height:34px}
 .sicon{display:block;width:34px;height:34px;flex-shrink:0;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .today-card .ic .sicon{width:30px;height:30px}
 .sicon.big{width:46px;height:46px}
@@ -3607,7 +3610,7 @@ function showCopyToast(msg, kind) {
 
 // ═══════════════ PLAN BUILDER ═══════════════
 const GOALS = [
-  {id:'strength',label:'Strength',sub:'Heavy loads, low reps',icon:'🏋️'},
+  {id:'strength',label:'Strength',sub:'Heavy loads, low reps',icon:'@gym'},
   {id:'hypertrophy',label:'Hypertrophy',sub:'8–12 reps, moderate load',icon:'💪'},
   {id:'performance',label:'Sport performance',sub:'Power & conditioning',icon:'⚡'},
   {id:'fitness',label:'General fitness',sub:'Balanced training',icon:'🎯'},
@@ -3638,11 +3641,12 @@ function tplBuilder() {
   </div>`;
 }
 
+const emoIc = v => typeof v === 'string' && v[0] === '@' && typeof STRAND_ICON_IMG !== 'undefined' && STRAND_ICON_IMG[v.slice(1)] ? `<span class="emo-ic" style="--m:url(${STRAND_ICON_IMG[v.slice(1)]})" aria-hidden="true"></span>` : v;
 function bldGoal() {
   const d = S.builderDraft;
   return `<div class="goal-grid">
     ${GOALS.map(g => `<div class="goal-card ${d.goal === g.id ? 'sel' : ''}" onclick="S.builderDraft.goal='${g.id}';render()">
-      <div class="gc-icon">${g.icon}</div>
+      <div class="gc-icon">${emoIc(g.icon)}</div>
       <div class="gc-title">${g.label}</div>
       <div class="gc-sub">${g.sub}</div>
     </div>`).join('')}
@@ -3769,10 +3773,10 @@ const AB_QUESTIONS = [
     multi: false,
     options: [
       {id:'sport-perf', label:'Sport performance', icon:'🏅'},
-      {id:'strength', label:'Get stronger', icon:'🏋️'},
+      {id:'strength', label:'Get stronger', icon:'@gym'},
       {id:'muscle', label:'Build muscle', icon:'💪'},
       {id:'fat-loss', label:'Fat loss & fitness', icon:'🔥'},
-      {id:'endurance', label:'Endurance & conditioning', icon:'🚣'},
+      {id:'endurance', label:'Endurance & conditioning', icon:'@erg'},
       {id:'general', label:'General health', icon:'❤️'},
     ]
   },
@@ -3808,7 +3812,7 @@ const AB_QUESTIONS = [
     sub: 'Select all that apply.',
     multi: true,
     options: [
-      {id:'full-gym', label:'Full commercial gym', icon:'🏋️'},
+      {id:'full-gym', label:'Full commercial gym', icon:'@gym'},
       {id:'cables', label:'Cables & machines', icon:'⚙️'},
       {id:'free-weights', label:'Free weights', icon:'🔩'},
       {id:'bodyweight', label:'Bodyweight only', icon:'🤸'},
@@ -3832,7 +3836,7 @@ const AB_QUESTIONS = [
     sub: 'Select all that apply — we\'ll weight these exercises more heavily.',
     multi: true,
     options: [
-      {id:'upper-body', label:'Upper body pull', icon:'🚣'},
+      {id:'upper-body', label:'Upper body pull', icon:'@erg'},
       {id:'lower-body', label:'Lower body power', icon:'🦵'},
       {id:'core', label:'Core & rotation', icon:'🌀'},
       {id:'shoulders', label:'Shoulders & arms', icon:'💪'},
@@ -3880,7 +3884,7 @@ function tplAutoBuild() {
             ? (Array.isArray(ans) && ans.includes(o.id))
             : ans === o.id;
           return `<button class="ab-chip${q.multi?' multi':''} ${isSelected ? 'sel' : ''}" onclick="abSelect('${q.id}','${o.id}',${q.multi})">
-            ${o.icon} ${o.label}
+            ${emoIc(o.icon)} ${o.label}
           </button>`;
         }).join('')}
       </div>
@@ -4303,7 +4307,7 @@ function tplStrandProgress(id, tabs) {
     .sort((a, b) => (a.e.date || '').localeCompare(b.e.date || ''));
   const head = `<div class="page-header"><h1>Progress</h1><p>${h(plan.name)}</p></div>${tplProgTabs(tabs, id)}`;
   const exportCard = `<div class="section-title">Data</div><div class="card" style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:14px;font-weight:700;color:var(--text-primary)">Export training data</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">Excel file for your coach: gym, water, erg and bodyweight</div></div><button class="btn btn-ghost btn-sm" onclick="doExport()">Excel</button></div>`;
-  if (!ents.length) return `<div class="page">${head}<div class="card" style="text-align:center;padding:24px"><div style="font-size:30px">${id === 'erg' ? '🚣' : '🛶'}</div><p style="font-size:14px;color:var(--text-muted);margin-top:6px">Log your first ${h(plan.short)} session to see your progress here.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openStrand('${id}')">Open ${h(plan.short)} plan</button></div>${exportCard}</div>`;
+  if (!ents.length) return `<div class="page">${head}<div class="card prog-empty" style="text-align:center;padding:24px;color:${plan.color}"><span class="sicon" style="--m:url(${STRAND_ICON_IMG[id] || STRAND_ICON_IMG.oc1});width:52px;height:52px;margin:0 auto"></span><p style="font-size:14px;color:var(--text-muted);margin-top:6px">Log your first ${h(plan.short)} session to see your progress here.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openStrand('${id}')">Open ${h(plan.short)} plan</button></div>${exportCard}</div>`;
   const mins = ents.reduce((a, x) => a + (+x.e.dur || 0), 0), km = ents.reduce((a, x) => a + (+x.e.dist || 0), 0) / 1000;
   const rpes = ents.map(x => x.e.rpe).filter(v => v !== '' && v !== undefined), avgRpe = rpes.length ? rpes.reduce((a, b) => a + +b, 0) / rpes.length : 0;
   const stat = (v, l, c) => `<div style="background:var(--surface);padding:14px 6px;text-align:center"><div style="font-size:${String(v).length > 4 ? 17 : 22}px;font-weight:800;color:${c || 'var(--text-primary)'};letter-spacing:-1px">${v}</div><div style="font-size:9px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:3px">${l}</div></div>`;
@@ -4904,7 +4908,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (20) · Anaconda Vault 1.5.9 · custom training, tidier planner tray';
+const APP_VERSION = '29 Nov 2026 (21) · Anaconda Vault 1.5.10 · line-art icons instead of emojis';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
