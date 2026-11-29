@@ -4886,7 +4886,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (14) · Anaconda Vault 1.5.3 · smaller trumps picture, stats one per row';
+const APP_VERSION = '29 Nov 2026 (15) · Anaconda Vault 1.5.4 · paddle timer: beat on/off, phone voice fills gaps';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -7015,7 +7015,7 @@ const PT_WARM = [0, 5, 10, 15];
 const PT_ALERTS = [200, 500, 1000, 2000];
 const PT_TC = [5, 10, 15, 20, 30, 45, 60];
 function cleanPaddle(o) {
-  const d = {rate: 52, sw: 0, snd: 'wood', vol: 80, wake: true, gps: true, prep: 60, warm: 0, restBeat: false, alerts: [500, 1000], extra: [], rep: false, speak: true, voice: 'rec', ms: false, msVoice: true, tcOn: true, tcMins: [5, 10, 20, 30], tcHalf: true};
+  const d = {rate: 52, sw: 0, snd: 'wood', vol: 80, wake: true, gps: true, prep: 60, warm: 0, restBeat: false, beat: true, alerts: [500, 1000], extra: [], rep: false, speak: true, voice: 'rec', ms: false, msVoice: true, tcOn: true, tcMins: [5, 10, 20, 30], tcHalf: true};
   if (!isObj(o)) return d;
   const int = (v, a, b) => Number.isInteger(+v) && +v >= a && +v <= b ? +v : null;
   if (int(o.rate, 20, 120) !== null) d.rate = +o.rate;
@@ -7024,7 +7024,7 @@ function cleanPaddle(o) {
   if (int(o.vol, 5, 100) !== null) d.vol = +o.vol;
   if (PT_PREP.some(x => x[0] === +o.prep)) d.prep = +o.prep;
   if (PT_WARM.includes(+o.warm)) d.warm = +o.warm;
-  ['wake', 'gps', 'restBeat', 'rep', 'speak'].forEach(k => { if (typeof o[k] === 'boolean') d[k] = o[k]; });
+  ['wake', 'gps', 'restBeat', 'rep', 'speak', 'beat'].forEach(k => { if (typeof o[k] === 'boolean') d[k] = o[k]; });
   d.voice = ['rec', 'phone', 'off'].includes(o.voice) ? o.voice : (o.speak === false ? 'off' : 'rec');
   d.speak = d.voice !== 'off';
   const dist = a => Array.isArray(a) ? [...new Set(a.map(Number).filter(v => Number.isInteger(v) && v >= 10 && v <= 100000))].slice(0, 12) : [];
@@ -7296,9 +7296,9 @@ const PT_GO = [[0, 784], [0.16, 988], [0.32, 1319]], PT_EASE = [[0, 988], [0.2, 
 function ptSchedule(fromSec) {
   PT.cues.forEach(s => { try { s.stop(); } catch (e) {} }); PT.cues = []; PT.busy = [];
   const ctx = PT.ctx, G = ctx.currentTime - fromSec, P = S.paddle, R = S.pt, at = x => G + x;
-  const g = PT.beatGain.gain; g.cancelScheduledValues(0); g.setValueAtTime(fromSec < 0 ? 0 : P.vol / 100, ctx.currentTime);
+  const g = PT.beatGain.gain; g.cancelScheduledValues(0); g.setValueAtTime(fromSec < 0 ? 0 : ptBeatVol(), ctx.currentTime);
   if (fromSec < 0) {
-    g.setValueAtTime(P.vol / 100, at(0));
+    g.setValueAtTime(ptBeatVol(), at(0));
     [-60, -30].forEach(x => { if (x > fromSec + 0.5 && R.prepLen > -x) ptTone(at(x), PT_PIP, 0.35, 0.4); });
     [-3, -2, -1].forEach(x => { if (x > fromSec) ptTone(at(x), PT_PIP, 0.45, 0.3); });
     ptTone(at(0), PT_GO, 0.55);
@@ -7312,7 +7312,7 @@ function ptSchedule(fromSec) {
   }
   (R.segs || []).forEach((s, i) => {
     if (s.at + s.secs <= fromSec) return;
-    if (s.type === 'rest' && !P.restBeat) { if (s.at >= fromSec) g.setValueAtTime(0, at(s.at)); else g.setValueAtTime(0, ctx.currentTime); g.setValueAtTime(P.vol / 100, at(s.at + s.secs)); }
+    if (s.type === 'rest' && !P.restBeat) { if (s.at >= fromSec) g.setValueAtTime(0, at(s.at)); else g.setValueAtTime(0, ctx.currentTime); g.setValueAtTime(ptBeatVol(), at(s.at + s.secs)); }
     if (i > 0 && s.at > fromSec) {
       if (s.type === 'work') { [-3, -2, -1].forEach(x => { if (s.at + x > fromSec) ptTone(at(s.at + x), PT_PIP, 0.4, 0.3); }); ptTone(at(s.at), PT_GO, 0.55); }
       else ptTone(at(s.at), PT_EASE, 0.5);
@@ -7341,6 +7341,7 @@ function ptSchedule(fromSec) {
     R.tcAt[c.at] = when - G;   // when it actually plays (secs after Go), for the screen banner
   });
 }
+const ptBeatVol = () => S.paddle.beat ? S.paddle.vol / 100 : 0;
 const ptElapsed = () => S.pt && S.pt.goEpoch ? (Date.now() - S.pt.goEpoch) / 1000 : 0;
 const ptSegAt = (segs, x) => segs.find(s => x >= s.at && x < s.at + s.secs) || null;
 // Beats played (strokes to the beat) and the average rate: rate changes are logged, quiet 'off' rests don't count
@@ -7369,8 +7370,8 @@ function ptGps() {
   return _ptGps;
 }
 function ptSpeak(text) {
-  if (S.paddle.voice === 'off' || !window.speechSynthesis || document.visibilityState !== 'visible') return;
-  try { const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; if (speechSynthesis.speaking) speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  if (S.paddle.voice === 'off' || !window.speechSynthesis) return;
+  try { const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; u.lang = 'en-GB'; const v = speechSynthesis.getVoices().find(x => /en[-_]GB/i.test(x.lang)); if (v) u.voice = v; if (speechSynthesis.speaking) speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
 }
 function ptPrimeSpeech() { try { if (S.paddle.voice !== 'off' && window.speechSynthesis) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) {} }
 async function ptWakeOn() { try { if ((S.paddle.wake || S.paddle.gps) && 'wakeLock' in navigator) PT.wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
@@ -7414,9 +7415,9 @@ function ptTick() {
   const R = S.pt; if (!R || R.phase === 'done') { clearInterval(PT.timer); return; }
   if (R.phase === 'prep') {
     const left = Math.ceil((R.prepEnd - Date.now()) / 1000);
-    const phone = S.paddle.voice === 'phone' || !ptCanSay(['go']);
+    const phone = S.paddle.voice === 'phone' || !ptCanSay(['go']), clip = {60: 'min1', 30: 'sec30', 10: 'sec10'};
     if (left <= 0) { ptGoNow(); if (phone) ptSpeak('Go'); ptSave(); if (S.view === 'paddle') render(); }
-    else if (phone) { [60, 30, 10].forEach(x => { if (left === x && !R.said['p' + x] && R.prepLen > x) { R.said['p' + x] = 1; ptSpeak(x === 10 ? 'Ten seconds' : `${ptSay(x)} to go`); } }); }
+    else if (S.paddle.voice !== 'off') { [60, 30, 10].forEach(x => { if (left === x && !R.said['p' + x] && R.prepLen > x && (phone || !ptCanSay([clip[x]]))) { R.said['p' + x] = 1; ptSpeak(x === 10 ? 'Ten seconds' : `${ptSay(x)} to go`); } }); }
   } else {
     const x = ptElapsed(), segs = R.segs || [];
     segs.forEach((s, i) => {   // voice at each change (only while the screen is on; the chimes play regardless)
@@ -7431,7 +7432,7 @@ function ptTick() {
       if (S.paddle.voice === 'phone' || (S.paddle.voice === 'rec' && !ptCanSay(c.parts))) setTimeout(() => ptSpeak(c.half ? 'Halfway' : `${c.label.replace('min', 'minutes')}`), 1300);
     });
     const last = segs.slice(-1)[0];
-    if (last && !R.said.end && x >= last.at + last.secs) { R.said.end = 1; if (x - (last.at + last.secs) < 5 && !ptCanSay(['complete'])) ptSpeak(ptHasIntervals(segs) ? 'Session complete. Well done' : 'Session time done. Well done'); }
+    if (last && !R.said.end && x >= last.at + last.secs) { R.said.end = 1; if (x - (last.at + last.secs) < 5 && !ptCanSay([ptHasIntervals(segs) ? 'complete' : 'timedone'])) ptSpeak(ptHasIntervals(segs) ? 'Session complete. Well done' : 'Session time done. Well done'); }
     if (!PT.lastSave || Date.now() - PT.lastSave > 5000) { PT.lastSave = Date.now(); ptSave(); }
     const segNow = ptSegAt(segs, x), key = segNow ? segNow.type + (segNow.rep || '') : 'x';
     if (PT.mediaKey !== key) { PT.mediaKey = key; ptMedia(); }
@@ -7482,7 +7483,8 @@ function ptRate(v) {
 }
 let _ptTaps = [];
 function ptTap() { const now = performance.now(); _ptTaps = _ptTaps.filter(t => now - t < 4000); _ptTaps.push(now); if (_ptTaps.length >= 3) ptRate(60000 / ((_ptTaps[_ptTaps.length - 1] - _ptTaps[0]) / (_ptTaps.length - 1))); }
-function ptSet(k, v) { S.paddle[k] = v; if (k === 'voice') S.paddle.speak = v !== 'off'; savePaddle(); if (k === 'vol' && PT.ctx) { PT.cueGain.gain.value = Math.min(1, v / 100 + 0.15); if (S.pt && S.pt.phase === 'go') ptSchedule(ptElapsed()); } if (k === 'sw' || k === 'snd') ptRate(S.paddle.rate); else { const sc = window.scrollY; render(); window.scrollTo(0, sc); } }
+function ptSet(k, v) { S.paddle[k] = v; if (k === 'voice') S.paddle.speak = v !== 'off'; savePaddle(); if (k === 'vol' && PT.ctx) { PT.cueGain.gain.value = Math.min(1, v / 100 + 0.15); if (S.pt && S.pt.phase === 'go') ptSchedule(ptElapsed()); } if (k === 'beat' && S.pt && S.pt.phase === 'go' && PT.ctx) ptSchedule(ptElapsed());
+  if (k === 'sw' || k === 'snd') ptRate(S.paddle.rate); else { const sc = window.scrollY; render(); window.scrollTo(0, sc); } }
 function ptPreview() { if (!ptCtx()) return; const sr = PT.ctx.sampleRate, b = new Float32Array(Math.round(0.4 * sr)); ptHit(b, sr, 0, S.paddle.snd, false, 0.9); const s = PT.ctx.createBufferSource(); s.buffer = ptBuf(b); s.connect(PT.beatGain); PT.beatGain.gain.value = S.paddle.vol / 100; s.start(PT.ctx.currentTime + 0.02); if (!S.pt) setTimeout(() => { if (!S.pt && PT.keep) { PT.keep.pause(); ptMediaClear(); } }, 700); }
 async function ptTestCue() {
   if (!ptCtx()) return; ptPrimeSpeech();
@@ -7677,7 +7679,7 @@ function tplPaddle() {
       <button class="btn btn-ghost pt-wide" onclick="ptStop()">Cancel</button></div>`;
     return `<div class="page pt-page">${back}<div class="pt-hero">
         <div class="pt-sub">${h(R.title)}</div>
-        <div class="pt-dial"><div class="pt-core" id="ptCore"><div class="pt-bpm">${P.rate}</div><div class="pt-unit">strokes / min</div></div></div>
+        <div class="pt-dial"><div class="pt-core" id="ptCore"><div class="pt-bpm">${P.rate}</div><div class="pt-unit">${P.beat ? 'strokes / min' : 'beat off'}</div></div></div>
         ${P.sw ? `<div class="pt-side">Paddle on: <b id="ptSide">Left</b> · switch in <b id="ptNext">${P.sw}</b></div>` : ''}
         ${segs.length ? `<div class="pt-seg" id="ptSeg"><div class="pt-seg-top"><b id="ptSegLabel"></b><span id="ptSegLeft"></span></div><div class="pt-seg-sub" id="ptSegSub"></div><div class="pt-seg-track"><div id="ptSegBar"></div></div></div>` : ''}
         <div class="pt-stats"><div><b id="ptTime">0:00</b>time</div><div><b id="ptStrokes">0</b>strokes</div>${P.gps ? `<div><b id="ptDist">0.00</b>km</div>` : ''}</div>
@@ -7708,11 +7710,12 @@ function tplPaddle() {
     <div class="card"><div class="pt-h2">Time to get ready</div>${chips(PT_PREP, P.prep, "ptSet.bind(null,'prep')")}
       <p class="pt-note">Start the timer on the bank, put your phone away and paddle to your start point. Time, strokes and distance only count from Go.</p></div>
     <div class="card"><div class="pt-h2">Switch sides cue <span style="font-weight:500;text-transform:none;letter-spacing:0">· a double, higher beat</span></div>${chips(PT_SWITCH.map(v => [v, v ? v : 'Off']), P.sw, "ptSet.bind(null,'sw')")}</div>
-    <div class="card"><div class="pt-h2">Sound</div>${chips(PT_SOUNDS, P.snd, "ptSet.bind(null,'snd')")}
+    <div class="card"><label class="pt-tog" style="margin-top:0"><span><b>Stroke-rate beat</b><span style="display:block;font-size:12px;color:var(--text-muted)">${P.beat ? 'The click you paddle to.' : 'Off: you still get the chimes, time checks, distances and voice.'}</span></span><input type="checkbox" ${P.beat ? 'checked' : ''} onchange="ptSet('beat',this.checked)"></label>
+      ${P.beat ? `<div class="pt-h2" style="margin-top:10px">Beat sound</div>${chips(PT_SOUNDS, P.snd, "ptSet.bind(null,'snd')")}` : ''}
       <div class="pt-h2" style="margin-top:10px">Volume</div><input type="range" min="5" max="100" step="5" value="${P.vol}" onchange="ptSet('vol',+this.value)" style="width:100%;accent-color:var(--red)" aria-label="Volume">
-      <div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-ghost btn-sm" style="flex:1" onclick="ptPreview()">Test beat</button><button class="btn btn-ghost btn-sm" style="flex:1" onclick="ptTestCue()">Test voice &amp; cue</button></div>
+      <div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-ghost btn-sm" style="flex:1" onclick="ptPreview()" ${P.beat ? '' : 'disabled'}>Test beat</button><button class="btn btn-ghost btn-sm" style="flex:1" onclick="ptTestCue()">Test voice &amp; cue</button></div>
       <div class="pt-h2" style="margin-top:12px">Voice</div>${chips([['rec', 'Recorded voice'], ['phone', "Phone's voice"], ['off', 'Off']], P.voice, "ptSet.bind(null,'voice')")}
-      <p class="pt-note">${P.voice === 'rec' ? 'A natural recorded voice calls the intervals, rests and distances. It works with the screen locked.' : P.voice === 'phone' ? "Uses your phone's built-in voice. Only speaks while the screen is on." : 'Chimes only.'}</p></div>
+      <p class="pt-note">${P.voice === 'rec' ? `A natural recorded voice calls the intervals, rests, time checks and distances, and works with the screen locked. Anything it has no recording for is said in your phone's own voice (screen on).` : P.voice === 'phone' ? "Uses your phone's built-in voice. Only speaks while the screen is on." : 'Chimes only.'}</p></div>
     <div class="card"><label class="pt-tog" style="margin-top:0">Track distance with GPS <input type="checkbox" ${P.gps ? 'checked' : ''} onchange="ptSet('gps',this.checked)"></label>
       <label class="pt-tog">Keep screen awake <input type="checkbox" ${P.wake ? 'checked' : ''} onchange="ptSet('wake',this.checked)"></label>
     </div>
