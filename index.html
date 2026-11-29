@@ -774,6 +774,8 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .mp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.mp-row:last-of-type{border-bottom:0}.mp-t{font-size:15px;font-weight:800;color:var(--text-primary)}.mp-s{font-size:12px;color:var(--text-muted)}
 .mp-step{display:flex;align-items:center;gap:6px;flex-shrink:0}.mp-step b{min-width:26px;text-align:center;font-size:20px;font-weight:900;color:var(--text-primary)}.mp-step button{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--border-light);background:var(--surface-2);color:var(--text-primary);font-family:inherit;font-size:24px;font-weight:900;line-height:1;padding:0}.mp-step button:disabled{opacity:.3}
 .ab-chips{grid-template-columns:repeat(3,1fr)}.ab-chips button{padding:12px 4px;font-size:13px;line-height:1.2}.ab-safe{font-size:12.5px;line-height:1.5;color:var(--text-secondary);background:rgba(229,72,77,.08);border:1px solid rgba(229,72,77,.3);border-radius:10px;padding:9px 11px;margin:10px 0 0}
+.fc-list{display:grid;gap:8px;margin-top:8px}.fc-opt{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:11px 12px;border-radius:12px;border:1.5px solid var(--border-light);background:var(--surface-2);color:var(--text-primary);font-family:inherit;cursor:pointer}.fc-opt.on{border-color:#33C35D;background:rgba(51,195,93,.14)}.fc-opt b{display:block;font-size:14px}.fc-opt small{display:block;font-size:12px;line-height:1.35;color:var(--text-secondary);margin-top:2px}.fc-i{font-size:20px;line-height:1.2}
+.fc-sum{margin-top:12px;font-size:12px;line-height:1.45;color:var(--text-secondary)}.fc-sum>b{display:block;color:var(--text-primary);font-size:13px;margin-bottom:6px}.fc-s{padding:6px 0;border-top:1px solid var(--border)}.fc-s span{display:block;font-weight:800;color:#33C35D;font-size:12px}.fc-s i{font-style:normal;color:var(--text-muted)}
 .su-page{padding-bottom:110px}.su-opt{padding:16px}.su-k{font-size:17px;font-weight:900;color:var(--text-primary);margin-bottom:6px}
 .su-p{font-size:13px;line-height:1.5;color:var(--text-secondary);margin:4px 0 8px}.su-list{margin:6px 0 10px;padding-left:20px;font-size:13px;line-height:1.6;color:var(--text-secondary)}.su-list b{color:var(--text-primary)}.su-list.big{font-size:15px}
 .su-total{background:rgba(242,226,5,.1);border:1px solid rgba(242,226,5,.35);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45;color:var(--text-primary)}.su-total b{color:#F2E205}
@@ -1747,7 +1749,7 @@ function cleanProfile(o) {
   if (!isObj(o)) return null;
   const e = isObj(o.exp) ? o.exp : {}, ex = v => ['new', 'some', 'exp'].includes(v) ? v : 'some';
   return {age: Number.isInteger(+o.age) && +o.age >= 8 && +o.age <= 99 ? +o.age : null, fit: [1, 2, 3].includes(+o.fit) ? +o.fit : 2,
-    exp: {gym: ex(e.gym), oc1: ex(e.oc1), erg: ex(e.erg)}, since: /^\d{4}-\d{2}-\d{2}$/.test(o.since) ? o.since : SQUAD_START};
+    exp: {gym: ex(e.gym), oc1: ex(e.oc1), erg: ex(e.erg)}, focus: ['balanced', 'strength', 'power', 'endurance', 'prehab'].includes(o.focus) ? o.focus : 'balanced', since: /^\d{4}-\d{2}-\d{2}$/.test(o.since) ? o.since : SQUAD_START};
 }
 S.prof = cleanProfile(readJSON('gv_profile', null, isObj));
 function buildWeek(p) {   // 1-4 while the build-in runs, 0 after
@@ -1787,6 +1789,64 @@ function levelRx(rx, lv, kind) {
   }
   return rx.replace(/^(\d{2,3}) min/, (x, n) => `${Math.min(90, +n + 10)} min`).replace(/^(\d+) × /, (x, n) => `${+n + 1} × `);
 }
+
+// ── Gym focus (S.prof.focus). Built on the Anaconda sessions: the focus changes sets, reps and notes, and adds one
+// extra exercise where it needs to. Rows are only changed or added at the end, never moved, so logged workouts stay lined up.
+// Sessions a week: 1 = full body, 2 = Drive + Press and Pull + Rotate, 3 = Drive, Pull, Rotate, 4 = those plus a focus day.
+const GYM_FOCUS = {
+  balanced:  {icon: '🐉', name: 'Balanced', sub: 'The Anaconda programme as written: strength, power and a healthy body for the whole season.'},
+  strength:  {icon: '🏋️', name: 'Strength', sub: 'Heavier main lifts, fewer reps and longer rest. For more pull on the paddle.'},
+  power:     {icon: '⚡', name: 'Power', sub: 'Explosive jumps, throws and fast lifts. For starts and 200 m sprints.'},
+  endurance: {icon: '🔁', name: 'Endurance', sub: 'More reps and shorter rest. For 500 m, 2 km and the pursuit races.'},
+  prehab:    {icon: '🛡️', name: 'Injury-proof', sub: 'Extra back, shoulder and wrist work at controlled loads. For anyone with niggles or coming back.'},
+};
+const focusOf = () => (S.prof && GYM_FOCUS[S.prof.focus]) ? S.prof.focus : 'balanced';
+const FX_RE = /^(\d+)(?:-(\d+))?\s*x\s*(\d+)(?:-(\d+))?(s?)(.*)$/i;
+function focusRows(rows, t, si, pi) {
+  const f = focusOf(); if (f === 'balanced') return rows;
+  const out = rows.map(r => ({...r})), add = (r, txt) => { r.note = (r.note ? r.note + ' · ' : '') + txt; };
+  const isMain = r => { const m = String(r.sx).match(FX_RE); return m && !m[5] && !TRACK_POWER.includes(r.id); };
+  const mains = out.filter(isMain).slice(0, 2), std = t === 'standard';
+  const setSx = (r, sets, reps) => { const m = String(r.sx).match(FX_RE); r.sx = `${sets} x ${reps}${m[6]}`; };
+  const next = (r, at) => { const m = String(r.sx).match(FX_RE); return {m, sets: +m[1], hi: +(m[4] || m[3]), reps: m[3] + (m[4] ? '-' + m[4] : '')}; };
+  if (f === 'strength') mains.forEach((r, i) => { const x = next(r);
+    if (std) { const reps = x.hi >= 10 ? '6-8' : x.hi >= 8 ? '5-6' : x.hi >= 6 ? '4-5' : x.hi >= 5 ? '3-5' : x.reps; setSx(r, i === 0 ? Math.min(5, x.sets + 1) : x.sets, reps); add(r, 'Strength focus: heavier, rest 2-3 min'); }
+    else if (i === 0) { setSx(r, Math.min(4, x.sets + 1), x.reps); add(r, "Strength focus: an extra set, your group's reps"); } });
+  if (f === 'power') {
+    const pw = out.find(r => TRACK_POWER.includes(r.id));
+    if (pw) { const m = String(pw.sx).match(FX_RE); if (m) pw.sx = `${Math.min(4, +m[1] + 1)} x ${m[3]}${m[4] ? '-' + m[4] : ''}${m[6]}`; add(pw, 'Power focus: an extra set, full rest'); }
+    else out.push({order: 'P', id: ['px-jumpkb', 'px-explosive', 'px-mbthrow'][si % 3], sx: (t === 'junior' ? '3 x 5' : '4 x 3') + (si % 3 === 2 ? ' /side' : ''), note: 'Power focus: do this one first, straight after the warm-up, while you are fresh. Every rep fast' + (t === 'junior' ? ', light ball or bodyweight' : '')});
+    if (mains[0]) { const x = next(mains[0]); if (std && pi > 0 && x.hi > 5) setSx(mains[0], x.sets, '3-5'); add(mains[0], 'Power focus: about 70-80%, move it fast, stop when the speed drops'); }
+  }
+  if (f === 'endurance') out.forEach((r, i) => { const m = String(r.sx).match(FX_RE); if (!m || m[5]) return; const hi = +(m[4] || m[3]);
+    r.sx = `${Math.max(2, Math.min(3, +m[1]))} x ${TRACK_POWER.includes(r.id) ? m[3] + (m[4] ? '-' + m[4] : '') : hi <= 6 ? '10-12' : hi <= 10 ? '12-15' : '15-20'}${m[6]}`;
+    if (i === 0) add(r, 'Endurance focus: 45-60 s rest, keep moving'); });
+  if (f === 'prehab') {
+    mains.forEach(r => add(r, 'Injury-proof focus: RPE 7 at most, perfect form'));
+    const pick = [['px-sideplank', 'px-pallof-hold'], ['px-bander', 'px-cuff'], ['px-facepull', 'px-reardelt']][si % 3], id = out.some(r => r.id === pick[0]) ? pick[1] : pick[0];
+    out.push({order: 'X', id, sx: /plank|hold/.test(id) ? '2 x 30s /side' : '2 x 15', note: 'Injury-proof extra: back, shoulder and wrist health'});
+  }
+  return out;
+}
+const FOCUS_DAY = {
+  balanced:  ['Top-up', 'Full body at a steady effort', [['px-lunge', '3 x 10 /leg'], ['px-sadbrow', '3 x 10 /arm'], ['px-seateddb', '3 x 10'], ['px-hipthrust', '3 x 10'], ['px-facepull', '3 x 15'], ['px-pallof', '3 x 10 /side']]],
+  strength:  ['Heavy day', 'Big lifts, low reps, long rest', [['px-trapbar', '5 x 3-5'], ['px-bench', '4 x 4-6'], ['px-wpullup', '4 x 4-6'], ['px-bbrow', '3 x 6'], ['px-copenhagen', '3 x 20s /side']]],
+  power:     ['Power day', 'Fast and explosive, full rest', [['px-jumpkb', '5 x 3'], ['px-mbthrow', '4 x 4 /side'], ['px-explosive', '4 x 3'], ['px-ohp-push', '4 x 3'], ['px-trapbar', '3 x 3'], ['px-pallof', '2 x 10 /side']]],
+  endurance: ['Strength endurance circuit', '3 rounds, 45 s rest between moves', [['px-goblet', '3 x 15'], ['px-seatedrow', '3 x 15'], ['px-stepup', '3 x 12 /leg'], ['px-inclinedb', '3 x 15'], ['px-woodchop', '3 x 12 /side'], ['px-deadbug', '3 x 10 /side']]],
+  prehab:    ['Prehab and mobility', 'Back, shoulders, wrists and hips', [['px-bander', '3 x 15'], ['px-facepull', '3 x 15'], ['px-cuff', '3 x 12'], ['px-slrdl', '3 x 8 /leg'], ['px-copenhagen', '3 x 20s /side'], ['px-pallof-hold', '3 x 20s /side'], ['px-hang', '3 x 20-30s']]],
+};
+const FD_SWAP = {junior: {'px-bench': 'px-dbbench', 'px-wpullup': 'px-pullups', 'px-ohp-push': 'px-seateddb'}, senior: {'px-bench': 'px-dbbench', 'px-wpullup': 'px-latpd', 'px-bbrow': 'px-csrow', 'px-ohp-push': 'px-seateddb', 'px-trapbar': 'px-legpress', 'px-jumpkb': 'px-jumpkb'}};
+function gymCount() { const c = S.commit; return c && c.mode === 'own' ? c.gym : 3; }
+function deriveSessions(ph, pi, t, gl) {
+  const b = ph.base, n = gymCount(), letters = 'ABCDEFGHIJ';
+  const mk = (name, desc, rows) => { const rx = rows.map((r, i) => ({...r, order: i < 9 && /^[A-Z]\d?$/.test(r.order) && rows.findIndex(x => x.order === r.order) === i ? r.order : letters[i]})); return {name, desc, rx, exercises: rx.map(r => r.id)}; };
+  if (n === 1) return [mk('Session 1: Full body', 'Drive, pull and press in one session', [...b[0].rx.slice(0, 3), ...b[1].rx.slice(0, 2), ...b[2].rx.slice(0, 2)])];
+  if (n === 2) return [mk('Session 1: Drive + Press', 'Legs, hips and pressing', [...b[0].rx.slice(0, 4), ...b[2].rx.slice(0, 2)]), mk('Session 2: Pull + Rotate', 'Back, grip and trunk rotation', [...b[1].rx.slice(0, 4), ...b[2].rx.slice(2, 4)])];
+  if (n < 4) return b.slice();
+  const [nm, desc, rows] = FOCUS_DAY[focusOf()], sw = FD_SWAP[t] || {};
+  const fr = rows.map(([id, sx], i) => levelRow(t === 'standard' ? {order: letters[i], id: sw[id] || id, sx, note: ''} : (r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 4 ? {...r, sx: r.sx.replace(/^\d+/, '4')} : r; })(trackRow(t, {order: letters[i], id: sw[id] || id, sx, note: ''}, pi, 9)), gl));
+  return [...b, {name: `Session 4: ${nm}`, desc, rx: fr, exercises: fr.map(r => r.id)}];
+}
 function trackDeloads() {
   if (S.track === 'senior') { const out = [42, 43, 46, 49]; for (let w = 4; w <= 40; w += 3) out.push(w); return out; }   // every 3rd week, starting at Christmas (wk 4)
   return ANACONDA_DELOADS;
@@ -1795,7 +1855,8 @@ function applyTrack() {
   const t = TRACKS[S.track] ? S.track : 'standard', gl = levelOf('gym');
   PREMS_PLAN.phases.forEach((ph, pi) => {
     ph.reps = t === 'standard' ? ph.repsStd : TRACK_REPS[t][pi];
-    ph.sessions.forEach((s, si) => { s.rx = s.rxStd.map(r => levelRow(t === 'standard' ? {...r} : trackRow(t, r, pi, si), gl)); s.exercises = s.rx.map(r => r.id); });
+    (ph.base || (ph.base = ph.sessions.slice())).forEach((s, si) => { s.rx = focusRows(s.rxStd.map(r => t === 'standard' ? {...r} : trackRow(t, r, pi, si)), t, si, pi).map(r => levelRow(r, gl)); s.exercises = s.rx.map(r => r.id); });
+    ph.sessions = deriveSessions(ph, pi, t, gl);
   });
   Object.entries(TRAINING).forEach(([key, pl]) => { const lv = levelOf(key); pl.blocks.forEach(b => b.weeks.forEach(w => w.s.forEach(x => { x[1] = levelRx(trackRx(x.std, t), lv, x[0]); }))); });
   applyTrackLifts();
@@ -2281,7 +2342,7 @@ function tplPrograms() {
     <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;padding-right:16px">
       <span>My plans</span>
       <div style="display:flex;gap:6px">
-        <button class="btn btn-sm" onclick="startAutoBuild()" style="display:flex;align-items:center;gap:4px;border:1.5px solid var(--accent);color:var(--accent);background:var(--accent-dim);border-radius:var(--radius-md);padding:8px 12px;font-size:13px;font-weight:600"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Auto build</button>
+        <button class="btn btn-sm" onclick="startAutoBuild()" style="display:flex;align-items:center;gap:4px;border:1.5px solid var(--accent);color:var(--accent);background:var(--accent-dim);border-radius:var(--radius-md);padding:8px 12px;font-size:13px;font-weight:600"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Gym focus</button>
         <button class="btn btn-primary btn-sm" onclick="startBuilder()" style="display:flex;align-items:center;gap:4px">${I.plus} New plan</button>
       </div>
     </div>
@@ -2289,9 +2350,9 @@ function tplPrograms() {
       ? `<div class="card" style="text-align:center;padding:28px 20px">
           <div style="width:44px;height:44px;background:var(--accent-dim);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;color:var(--accent)">${I.plus}</div>
           <p style="font-size:14px;font-weight:700;color:var(--text-primary);color:var(--text-primary);margin-bottom:4px">No custom plans yet</p>
-          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">Let AI generate 3 plans based on your goals, or build one manually.</p>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">Choose a gym focus for the Anaconda programme (strength, power, endurance or injury-proof), or build a plan by hand.</p>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-            <button class="btn btn-primary btn-sm" onclick="startAutoBuild()" style="display:flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Auto build</button>
+            <button class="btn btn-primary btn-sm" onclick="startAutoBuild()" style="display:flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>Gym focus</button>
             <button class="btn btn-ghost btn-sm" onclick="startBuilder()">Build manually</button>
           </div>
         </div>`
@@ -4743,7 +4804,7 @@ function fbText(el) { const [grp, k] = el.dataset.k.split('.'); if (grp === 'nam
 const fbStars = (k, v) => `<div class="fb-stars" data-fb="${k}" role="radiogroup">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="${i <= v ? 'on' : ''}" onclick="fbRate('${k}',${i})" aria-label="${i} out of 5">★</button>`).join('')}</div>`;
 function fbBody() {
   const F = S.fb, st = n => n ? `${'★'.repeat(n)}${'☆'.repeat(5 - n)} (${n}/5)` : 'not rated';
-  const L = [`Anaconda Vault feedback`, `From: ${F.name || 'not given'}`, `Training group: ${(TRACKS[S.track] || {}).name || S.track || '-'} · Training: ${['gym', ...STRAND_IDS].filter(strandOn).map(k => k === 'gym' ? 'Gym' : TRAINING[k].short).join(', ')}`, `Training plan: ${commitSummary(S.commit)}`, `About: ${S.prof ? `age ${S.prof.age || '-'} · ${(AB_FIT.find(x => x[0] === S.prof.fit) || [])[1]} · gym ${S.prof.exp.gym}, paddle ${S.prof.exp.oc1}, erg ${S.prof.exp.erg} · levels gym ${levelOf('gym')}, paddle ${levelOf('oc1')}, erg ${levelOf('erg')}` : 'not set'}`,
+  const L = [`Anaconda Vault feedback`, `From: ${F.name || 'not given'}`, `Training group: ${(TRACKS[S.track] || {}).name || S.track || '-'} · Training: ${['gym', ...STRAND_IDS].filter(strandOn).map(k => k === 'gym' ? 'Gym' : TRAINING[k].short).join(', ')}`, `Training plan: ${commitSummary(S.commit)}`, `About: ${S.prof ? `age ${S.prof.age || '-'} · ${(AB_FIT.find(x => x[0] === S.prof.fit) || [])[1]} · gym ${S.prof.exp.gym}, paddle ${S.prof.exp.oc1}, erg ${S.prof.exp.erg} · gym focus ${focusOf()} · levels gym ${levelOf('gym')}, paddle ${levelOf('oc1')}, erg ${levelOf('erg')}` : 'not set'}`,
     `App version: ${APP_VERSION}`, `Phone: ${navigator.userAgent.replace(/\s+/g, ' ').slice(0, 160)}`, '', `OVERALL: ${st(F.overall)}`, ''];
   FB_AREAS.forEach(([k, t]) => { if (!F.r[k] && !F.c[k]) return; L.push(`${t.toUpperCase()}: ${st(F.r[k])}`); if (F.c[k]) L.push(F.c[k].trim()); L.push(''); });
   FB_FREE.forEach(([k, q]) => { if (F.f[k]) { L.push(q.toUpperCase()); L.push(F.f[k].trim()); L.push(''); } });
@@ -4781,16 +4842,17 @@ function tplFeedback() {
 // ── Your training plan. gv_commit (in backup/restore): {mode: 'full' | 'own', gym, oc1, erg (sessions a week), onemin (bool), mins, days: [0-6 Mon=0]}.
 // No gv_commit = the full programme (how the app always worked). "Own" keeps the same sessions, just fewer of them:
 // tests first, then in plan order; sessions not chosen show as "not in your plan" and can still be done for food.
-const COMMIT_MAX = {gym: 3, oc1: 2, erg: 2}, SU_MINS = [30, 45, 60, 75], SU_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const COMMIT_MAX = {gym: 4, oc1: 2, erg: 2}, SU_MINS = [30, 45, 60, 75], SU_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 function cleanCommit(o) {
   if (!isObj(o) || !['full', 'own'].includes(o.mode)) return null;
   const n = (v, mx) => Number.isInteger(v) && v >= 0 && v <= mx ? v : mx;
-  return {mode: o.mode, gym: n(o.gym, 3), oc1: n(o.oc1, 2), erg: n(o.erg, 2), onemin: o.onemin !== false, mins: SU_MINS.includes(o.mins) ? o.mins : 60,
+  return {mode: o.mode, gym: n(o.gym, 4) === 4 && o.gym !== 4 ? 3 : n(o.gym, 4), oc1: n(o.oc1, 2), erg: n(o.erg, 2), onemin: o.onemin !== false, mins: SU_MINS.includes(o.mins) ? o.mins : 60,
     days: Array.isArray(o.days) ? [...new Set(o.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [],
     club: Array.isArray(o.club) ? [...new Set(o.club.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : null};
 }
 S.commit = cleanCommit(readJSON('gv_commit', null, isObj));
 const ownPlan = () => S.commit && S.commit.mode === 'own';
+applyTrack();
 const commitN = t => ownPlan() ? S.commit[t] : 99;
 // Which core sessions of a cardio week are in your plan (tests first, then in order)
 function pickCore(type, core) {
@@ -4817,7 +4879,7 @@ function suGo(step) { if (step === 0 && S.su.step === 'a' && !S.prof) abSet('fit
 function suFinish(mode) {
   const su = S.su, c = cleanCommit(mode === 'full' ? {mode: 'full', club: su.club} : {mode: 'own', gym: su.gym, oc1: su.oc1, erg: su.erg, onemin: su.onemin, mins: su.mins, days: su.days, club: su.club});
   if (mode === 'own' && !(c.gym + c.oc1 + c.erg)) { showCopyToast('Pick at least one session a week'); return; }
-  S.commit = c; store.set('gv_commit', JSON.stringify(c));
+  S.commit = c; store.set('gv_commit', JSON.stringify(c)); applyTrack();
   const next = mode === 'full' ? {gym: true, oc1: true, erg: true} : {gym: c.gym > 0, oc1: c.oc1 > 0, erg: c.erg > 0};
   S.strands = cleanStrands(next); applyStrandTargets(); store.set('gv_strands_set', '1'); markBlocksSeen();
   if (S.planner.club) delete S.planner.club[plMon()];   // this week's club count follows your club days
@@ -4877,7 +4939,7 @@ function tplSetup() {
   const steps = 6, prog = `<div class="su-prog"><span style="width:${Math.min(su.step, steps) / steps * 100}%"></span></div><div class="su-n">Question ${Math.min(su.step, steps)} of ${steps}</div>`;
   const nav = (ok = true) => `<div class="su-nav"><button class="btn btn-primary su-btn" ${ok ? '' : 'disabled'} onclick="suGo(${su.step + 1})">${su.step >= steps ? 'See my plan' : 'Next'}</button></div>`;
   const Q = (t, sub, body, ok) => `<div class="page su-page">${back}${head('Build my plan')}${prog}<div class="card"><div class="su-q">${t}</div>${sub ? `<p class="su-p">${sub}</p>` : ''}${body}</div>${nav(ok)}</div>`;
-  if (su.step === 1) return Q('How many gym sessions a week?', 'The Anaconda strength programme: Drive, Pull and Rotate, about 45 min each.', suChips('gym', [[0, 'None'], [1, '1'], [2, '2'], [3, '3']], su.gym));
+  if (su.step === 1) return Q('How many gym sessions a week?', 'About 45 min each. 1 = one full-body session, 2 = Drive + Press and Pull + Rotate, 3 = Drive, Pull and Rotate, 4 = those plus a day for your gym focus.', suChips('gym', [[0, 'None'], [1, '1'], [2, '2'], [3, '3'], [4, '4']], su.gym));
   if (su.step === 2) return Q('How many paddle sessions a week?', 'On the water (OC1, K1) or on the paddle erg.', suChips('oc1', [[0, 'None'], [1, '1'], [2, '2']], su.oc1)
     + (su.oc1 ? `<div class="su-q2">Do the 1-minute paddle erg test each week?</div>${suChips('onemin', [[true, 'Yes'], [false, 'No']], su.onemin)}` : ''));
   if (su.step === 3) return Q('How many rowing erg sessions a week?', 'Concept2-style rowing machine sessions.', suChips('erg', [[0, 'None'], [1, '1'], [2, '2']], su.erg), true);
@@ -4895,11 +4957,20 @@ function tplSetup() {
 
 
 
+
+function setFocus(f) { abSet('focus', f); }
+const tplFocusPick = () => `<div class="fc-list">${Object.entries(GYM_FOCUS).map(([k, g]) => `<button type="button" class="fc-opt${focusOf() === k ? ' on' : ''}" onclick="setFocus('${k}')"><span class="fc-i">${g.icon}</span><span><b>${g.name}</b><small>${g.sub}</small></span></button>`).join('')}</div>`;
+function focusSummary() {
+  const f = focusOf(), n = gymCount(), ph = PREMS_PLAN.phases[phaseForWeek(PREMS_PLAN, Math.max(1, curWeek()))] || PREMS_PLAN.phases[0];
+  return `<div class="fc-sum"><b>${GYM_FOCUS[f].icon} ${GYM_FOCUS[f].name} · ${n} session${n === 1 ? '' : 's'} a week</b>${ph.sessions.map(se => `<div class="fc-s"><span>${h(se.name.replace(/^Session \d+: /, ''))}</span>${se.rx.map(r => `${h(r.name || ex(r.id).name)} <i>${h(r.sx)}</i>`).join(' · ')}</div>`).join('')}<div class="mp-s" style="margin-top:4px">${h(ph.name)} phase shown. Each phase changes the exercises.</div></div>`;
+}
+function startAutoBuild() { openMyPlan(); setTimeout(() => { const e = document.getElementById('mpFocus'); if (e) e.scrollIntoView({block: 'start'}); }, 80); }
 // ── About you form (setup step 'a' and Your training plan) ──
 function abSet(k, v, sec) {
   const p = S.prof ? JSON.parse(JSON.stringify(S.prof)) : {age: null, fit: 2, exp: {gym: 'some', oc1: 'some', erg: 'some'}, since: isoLocal(new Date())};
   const wasBuild = ['gym', 'oc1', 'erg'].some(x => p.exp[x] === 'new') || p.fit === 1;
   if (k === 'exp') p.exp[sec] = v; else p[k] = v;
+  if (!p.focus) p.focus = 'balanced';
   const isBuild = ['gym', 'oc1', 'erg'].some(x => p.exp[x] === 'new') || p.fit === 1;
   if (isBuild && !wasBuild) p.since = isoLocal(new Date());   // a fresh 4-week build-in
   S.prof = cleanProfile(p); store.set('gv_profile', JSON.stringify(S.prof));
@@ -4930,6 +5001,7 @@ function abFields() {
   return `<div class="su-q2" style="margin-top:4px">How old are you?</div><div class="cu-mins"><input class="input" id="abAge" type="number" inputmode="numeric" min="8" max="99" placeholder="e.g. 34" value="${p.age || ''}" oninput="abAge(this)"><span>years</span></div>
     <div class="su-q2">How fit are you right now?</div>${chips(AB_FIT, p.fit, v => `abSet('fit',${v})`)}
     ${ex('gym', 'Gym equipment', 'Squats, deadlifts, bench, cable machines')}
+    <div class="su-q2">What do you want most from the gym?</div>${tplFocusPick()}
     ${ex('oc1', 'OC1 and paddling', 'Outrigger, K1 or the paddle erg')}
     ${ex('erg', 'Rowing erg', 'Concept2-style rowing machine')}`;
 }
@@ -4959,7 +5031,7 @@ function mpSet(k, v) {
   if (!(c.gym + c.oc1 + c.erg)) { showCopyToast('Keep at least one session a week, or switch types off in Profile'); return; }
   if (c.gym === 3 && c.oc1 === 2 && c.erg === 2 && c.onemin && !c.days.length) c.mode = 'full';
   const was = commitLoad(curCommit());
-  S.commit = cleanCommit(c); store.set('gv_commit', JSON.stringify(S.commit));
+  S.commit = cleanCommit(c); store.set('gv_commit', JSON.stringify(S.commit)); applyTrack();
   S.strands = cleanStrands({...S.strands, gym: c.gym > 0, oc1: c.oc1 > 0, erg: c.erg > 0}); applyStrandTargets(); store.set('gv_strands_set', '1');
   if (k === 'club' && S.planner.club) delete S.planner.club[plMon()];
   plReflow(); save();
@@ -4990,11 +5062,13 @@ function tplMyPlan() {
     <div class="page-header" style="padding-top:4px"><h1>Your training plan</h1><p>Turn it up or down any time. Everything you've logged stays.</p></div>
     ${DEMO ? `<div class="demo-tag"><b>DEMO VERSION</b> · for your approval</div>` : ''}
     <div class="card"><div class="su-total" style="font-size:14px">${full ? '🐉 <b>Full Anaconda programme</b>: ' : ''}About <b>${L.n} session${L.n === 1 ? '' : 's'}</b> and <b>${L.hrs} hours</b> a week${c.club.length ? `, plus club dragon boat on ${c.club.map(d => SU_DAYS[d]).join(', ')}` : ''}.</div>
-      ${mpStep('gym', 'Gym', 'Sessions a week · about 45 min', c.gym)}
+      ${mpStep('gym', 'Gym', c.gym === 4 ? 'Sessions a week · the 4th is your focus day' : 'Sessions a week · about 45 min', c.gym)}
       ${mpStep('oc1', 'Paddle', 'OC1, K1 or paddle erg', c.oc1)}
       ${c.oc1 ? `<div class="mp-row"><div><div class="mp-t">1-minute test</div><div class="mp-s">Once a week</div></div><div class="su-chips" style="margin:0;grid-template-columns:repeat(2,64px)">${[[true, 'On'], [false, 'Off']].map(([v, l]) => `<button type="button" class="${c.onemin === v ? 'on' : ''}" style="padding:10px 4px" onclick="mpSet('onemin',${v})">${l}</button>`).join('')}</div></div>` : ''}
       ${mpStep('erg', 'Rowing erg', 'Concept2-style rowing machine', c.erg)}
       <p class="su-p" style="margin-top:10px">Tests are always kept first, so your results still compare with the crew. Sessions you drop show as "not in your plan": you can still do them as extras.</p></div>
+    <div class="section-title" id="mpFocus">Gym focus</div>
+    <div class="card">${tplFocusPick()}${c.gym ? focusSummary() : ''}</div>
     <div class="section-title">Time per session</div>
     <div class="card">${suChipsMp('mins', SU_MINS.map(m => [m, m === 75 ? '75+' : m + ' min']), c.mins)}</div>
     <div class="section-title">Your training days</div>
@@ -5291,7 +5365,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (33) · Anaconda Vault 1.6.3 · about you: age, fitness and experience · Drowned Drummer removed';
+const APP_VERSION = '29 Nov 2026 (34) · Anaconda Vault 1.7 · gym focus: strength, power, endurance or injury-proof';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5859,7 +5933,7 @@ function tplTrain() {
     ${strandOn('gym') ? `<div class="section-title">Gym programme</div>
     <div class="card-flush">
       <div class="list-row" onclick="openPrograms()" role="button"><div><div class="lr-title">Change programme</div><div class="lr-sub">The Anaconda programme or one of your own plans</div></div><div class="chevron">${I.chevron}</div></div>
-      <div class="list-row" onclick="startBuilder()" role="button"><div><div class="lr-title">Build a custom plan</div><div class="lr-sub">Pick days and exercises, or let the app suggest 3 plans</div></div><div class="chevron">${I.chevron}</div></div>
+      <div class="list-row" onclick="startAutoBuild()" role="button"><div><div class="lr-title">Gym focus: ${h(GYM_FOCUS[focusOf()].name)}</div><div class="lr-sub">Strength, power, endurance or injury-proof, 1 to 4 sessions a week</div></div><div class="chevron">${I.chevron}</div></div>
     </div>` : ''}
     <div class="backup-nudge" style="margin-top:4px">Doing other training, or want to switch one off? <button class="link-btn" onclick="openProfileGroup('training')">Choose your training</button></div>
   </div>`;
@@ -8291,7 +8365,7 @@ window.addEventListener('storage', e => {
   if (typeof cleanCustom === 'function') S.custom = cleanCustom(readJSON('gv_custom', [], Array.isArray));
   if (typeof cleanProfile === 'function') { S.prof = cleanProfile(readJSON('gv_profile', null, isObj)); applyTrack(); }
   if (typeof cleanClubLog === 'function') S.clubLog = cleanClubLog(readJSON('gv_club_log', {}, isObj));
-  if (typeof cleanCommit === 'function') S.commit = cleanCommit(readJSON('gv_commit', null, isObj));
+  if (typeof cleanCommit === 'function') { S.commit = cleanCommit(readJSON('gv_commit', null, isObj)); applyTrack(); }
   if (typeof cleanFeedback === 'function') S.fb = cleanFeedback(readJSON('gv_feedback', {}, isObj));
   S.planner = cleanPlanner(readJSON('gv_planner', {}, isObj)); S.plSel = null;
   S.seenBlocks = cleanSeenBlocks(readJSON('gv_seen_blocks', {}, isObj));
