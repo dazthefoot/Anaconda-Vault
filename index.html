@@ -761,6 +761,14 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .exp-ic{flex:0 0 38px;height:38px;border-radius:10px;background:rgba(51,195,93,.14);color:#33C35D;display:flex;align-items:center;justify-content:center}.exp-ic svg{width:20px;height:20px}
 .exp-t{font-size:15px;font-weight:800;color:var(--text-primary)}.exp-s{font-size:12.5px;line-height:1.45;color:var(--text-secondary);margin-top:3px}
 .exp-btn{width:100%;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px}.exp-btn svg{width:18px;height:18px}
+.fb-intro{font-size:13px;line-height:1.5;color:var(--text-secondary);margin:6px 16px 12px}.fb-intro b{color:var(--text-primary)}
+.fb-l{display:block;font-size:13px;font-weight:800;color:var(--text-primary);margin-bottom:10px}.fb-l small{font-weight:500;color:var(--text-muted)}.fb-l .input,.fb-l textarea{width:100%;box-sizing:border-box;margin-top:6px}
+.fb-t{font-size:15px;font-weight:800;color:var(--text-primary)}.fb-sub{font-size:12px;color:var(--text-muted);margin:2px 0 6px;line-height:1.35}
+.fb-stars{display:flex;gap:4px;margin:4px 0 6px}.fb-stars button{background:none;border:0;font-size:30px;line-height:1;padding:2px 3px;color:rgba(255,255,255,.2);cursor:pointer}.fb-stars button.on{color:#F2E205}
+.fb-c{width:100%;box-sizing:border-box;resize:vertical;font:inherit;font-size:15px;min-height:44px}
+.fb-send{width:calc(100% - 32px);margin:6px 16px 0}.fb-alt{width:calc(100% - 32px);margin:8px 16px 0}.fb-note{font-size:11.5px;color:var(--text-muted);text-align:center;margin:10px 20px 4px;line-height:1.45}
+.fb-sent{margin-left:16px!important;margin-right:16px!important;background:rgba(51,195,93,.12);border:1px solid rgba(51,195,93,.4);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--text-primary);margin:4px 0 8px}
+.fb-page{padding-bottom:110px}.fb-row .pg-t{display:block}
 .rx-hero{border-left:4px solid var(--c);padding:2px 0 2px 12px;margin:0 0 4px}
 .rx-main{font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-0.3px;color:#fff}
 .rx-main.long{font-size:21px;line-height:1.2}
@@ -1936,7 +1944,7 @@ function fmtSet(eff, s, i) {
 
 function backupData() {
   const data = {app: 'Anaconda Vault', version: 1, savedAt: new Date().toISOString(),
-    workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, custom: S.custom, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
+    workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, custom: S.custom, feedback: S.fb, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
     activePlanId: S.activePlanId, name: S.name, email: S.email, autoRest: S.autoRest, lockTimer: S.lockTimer, shareKg: S.shareKg, shareProg: S.shareProg, dragonName: S.dragonName, celebSound: S.celebSound, restSound: S.restSound, plannerOn: S.plannerOn, seenBlocks: S.seenBlocks, trumpsOn: S.trumpsOn, trumps: S.trumps, collapsed: S.collapsed, seasons: S.seasons, installSnooze: store.get('gv_install_snooze') || '', paddle: S.paddle, paddleRun: readJSON('gv_paddle_run', null, isObj)};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   // Share sheet on phones (Save to Files, Drive, email, WhatsApp): an iPhone home-screen app can get stuck on a plain download
@@ -1968,6 +1976,7 @@ function restoreData(input) {
     store.set('gv_cardio', JSON.stringify(cleanCardio(isObj(d.cardio) ? d.cardio : {})));
     store.set('gv_onemin', JSON.stringify(cleanOneMin(d.onemin)));
     if (Array.isArray(d.custom)) store.set('gv_custom', JSON.stringify(cleanCustom(d.custom)));
+    if (isObj(d.feedback)) store.set('gv_feedback', JSON.stringify(cleanFeedback(d.feedback)));
     if (isObj(d.strands)) { store.set('gv_strands', JSON.stringify(cleanStrands(d.strands))); store.set('gv_strands_set', '1'); }
     if (typeof d.plannerOn === 'boolean') store.set('gv_planner_on', d.plannerOn ? 'on' : 'off');
     if (typeof d.trumpsOn === 'boolean') store.set('gv_trumps_on', d.trumpsOn ? 'on' : 'off');
@@ -2043,6 +2052,7 @@ function render() {
   if (S.view === 'trumps') { app.innerHTML = tplTrumpsPlay(); syncNav(); return; }
   if (S.view === 'paddle') { app.innerHTML = tplPaddle(); syncNav(); ptPaint(); ptPill(); return; }
   if (S.view === 'onemin') { app.innerHTML = tplOneMin(); syncNav(); return; }
+  if (S.view === 'feedback') { app.innerHTML = tplFeedback(); syncNav(); return; }
   switch (S.tab) {
     case 'home': app.innerHTML = tplHub(); break;
     case 'train': app.innerHTML = tplTrain(); break;
@@ -4626,6 +4636,71 @@ function tplProgress() {
   </div>`;
 }
 
+
+// ── Feedback for Darren. Draft kept in gv_feedback (in backup/restore) until sent, so switching to the mail app loses nothing.
+const FB_TO = 'Darren.lightfoot@hubergroup.com';
+const FB_AREAS = [
+  ['planner', 'Week planner', 'Planning your week, the lock, extra boxes, custom training'],
+  ['gym', 'Gym sessions', 'The strength programme, exercises, weights, rest timer'],
+  ['plans', 'Paddle and erg plans', 'Sessions, targets, the "why this session" notes, logging'],
+  ['timer', 'Paddle timer', 'The beat, voice, time checks, GPS distance'],
+  ['onemin', '1-minute paddle erg test', 'Timer, line call, scores and bests'],
+  ['progress', 'Progress', 'Charts, bests, the Excel export'],
+  ['dragon', 'Dragon and food', 'Feeding and growing your dragon'],
+  ['trumps', 'Vault Trumps', 'The card game and the Nottingham cards'],
+  ['look', 'Look and ease of use', 'Finding your way round, speed, how it looks on your phone']];
+const FB_FREE = [['best', 'What do you like most?'], ['change', 'What one thing would you change or add?'], ['bugs', 'Anything broken or confusing? Say what you were doing.']];
+function cleanFeedback(o) {
+  const out = {name: '', overall: 0, r: {}, c: {}, f: {}}; if (!isObj(o)) return out;
+  const txt = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  out.name = txt(o.name, 60); out.overall = Number.isInteger(o.overall) && o.overall >= 1 && o.overall <= 5 ? o.overall : 0;
+  FB_AREAS.forEach(([k]) => { const r = isObj(o.r) && o.r[k]; if (Number.isInteger(r) && r >= 0 && r <= 5) out.r[k] = r; const c = txt(isObj(o.c) && o.c[k], 600); if (c) out.c[k] = c; });
+  FB_FREE.forEach(([k]) => { const v = txt(isObj(o.f) && o.f[k], 1200); if (v) out.f[k] = v; });
+  return out;
+}
+S.fb = cleanFeedback(readJSON('gv_feedback', {}, isObj));
+const saveFb = () => store.set('gv_feedback', JSON.stringify(S.fb));
+function openFeedback() { S.fbBack = {view: S.view, tab: S.tab}; if (!S.fb.name && S.name) S.fb.name = S.name; S.view = 'feedback'; render(); window.scrollTo(0, 0); }
+function closeFeedback() { const b = S.fbBack || {view: 'tab', tab: 'profile'}; S.view = b.view === 'feedback' ? 'tab' : b.view; S.tab = b.tab || 'profile'; render(); }
+function fbRate(k, v) { if (k === 'overall') S.fb.overall = S.fb.overall === v ? 0 : v; else S.fb.r[k] = S.fb.r[k] === v ? 0 : v; saveFb();
+  document.querySelectorAll(`[data-fb="${k}"] button`).forEach((b, i) => b.classList.toggle('on', i < (k === 'overall' ? S.fb.overall : S.fb.r[k] || 0))); }
+function fbText(el) { const [grp, k] = el.dataset.k.split('.'); if (grp === 'name') S.fb.name = el.value.slice(0, 60); else S.fb[grp][k] = el.value; saveFb(); }
+const fbStars = (k, v) => `<div class="fb-stars" data-fb="${k}" role="radiogroup">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="${i <= v ? 'on' : ''}" onclick="fbRate('${k}',${i})" aria-label="${i} out of 5">★</button>`).join('')}</div>`;
+function fbBody() {
+  const F = S.fb, st = n => n ? `${'★'.repeat(n)}${'☆'.repeat(5 - n)} (${n}/5)` : 'not rated';
+  const L = [`Anaconda Vault feedback`, `From: ${F.name || 'not given'}`, `Training group: ${(TRACKS[S.track] || {}).name || S.track || '-'} · Training: ${['gym', ...STRAND_IDS].filter(strandOn).map(k => k === 'gym' ? 'Gym' : TRAINING[k].short).join(', ')}`,
+    `App version: ${APP_VERSION}`, `Phone: ${navigator.userAgent.replace(/\s+/g, ' ').slice(0, 160)}`, '', `OVERALL: ${st(F.overall)}`, ''];
+  FB_AREAS.forEach(([k, t]) => { if (!F.r[k] && !F.c[k]) return; L.push(`${t.toUpperCase()}: ${st(F.r[k])}`); if (F.c[k]) L.push(F.c[k].trim()); L.push(''); });
+  FB_FREE.forEach(([k, q]) => { if (F.f[k]) { L.push(q.toUpperCase()); L.push(F.f[k].trim()); L.push(''); } });
+  return L.join('\n');
+}
+function fbFilled() { const F = S.fb; return F.overall || Object.values(F.r).some(Boolean) || Object.keys(F.c).length || Object.keys(F.f).length; }
+function fbSend() {
+  if (!fbFilled()) { showCopyToast('Add a rating or a comment first'); return; }
+  const url = `mailto:${FB_TO}?subject=${encodeURIComponent('Anaconda Vault feedback' + (S.fb.name ? ' from ' + S.fb.name : ''))}&body=${encodeURIComponent(fbBody())}`;
+  S.fbSentAt = Date.now(); location.href = url; setTimeout(render, 600);
+}
+async function fbCopy() { try { await navigator.clipboard.writeText(fbBody()); showCopyToast(`Copied · paste it into an email to ${FB_TO}`, 'ok'); } catch (e) { showCopyToast('Copy not allowed here'); } }
+function fbClear() { if (!confirm('Clear your feedback answers?')) return; S.fb = cleanFeedback({}); S.fbSentAt = 0; saveFb(); render(); }
+function tplFeedback() {
+  const F = S.fb;
+  return `<div class="page fb-page">
+    <button class="back-btn" onclick="closeFeedback()">${I.back} Back</button>
+    <div class="page-header" style="padding-top:4px"><h1>Feedback</h1></div>
+    <p class="fb-intro">Help shape Anaconda Vault. Rate the parts you've used (tap a star again to clear it) and add a comment wherever you like. Skip anything you haven't tried. <b>Send</b> opens your email app with everything filled in, addressed to Darren. Just press send there.</p>
+    <div class="card"><label class="fb-l">Your name <small>(optional)</small><input class="input" data-k="name." maxlength="60" value="${h(F.name)}" oninput="fbText(this)" placeholder="So Darren knows who to thank"></label>
+      <div class="fb-l" style="margin:12px 0 0">Overall, how are you finding the app?</div>${fbStars('overall', F.overall)}</div>
+    ${FB_AREAS.map(([k, t, sub]) => `<div class="card fb-area"><div class="fb-t">${t}</div><div class="fb-sub">${sub}</div>${fbStars(k, F.r[k] || 0)}
+      <textarea class="input fb-c" data-k="c.${k}" rows="2" maxlength="600" oninput="fbText(this)" placeholder="Comments (optional)">${h(F.c[k] || '')}</textarea></div>`).join('')}
+    <div class="card">${FB_FREE.map(([k, q]) => `<label class="fb-l">${q}<textarea class="input fb-c" data-k="f.${k}" rows="3" maxlength="1200" oninput="fbText(this)">${h(F.f[k] || '')}</textarea></label>`).join('')}</div>
+    ${S.fbSentAt ? `<div class="fb-sent">📧 Your email app should have opened. Once you've pressed send there, you can clear the form below.</div>` : ''}
+    <button class="btn btn-primary fb-send" onclick="fbSend()">📧 Send feedback to Darren</button>
+    <button class="btn btn-ghost fb-alt" onclick="fbCopy()">Copy text instead</button>
+    <p class="fb-note">Goes to ${FB_TO}. Nothing is sent until you press send in your email app. Your answers are kept on this phone until you clear them.</p>
+    ${fbFilled() ? `<button class="btn btn-ghost fb-alt" onclick="fbClear()">Clear the form</button>` : ''}
+  </div>`;
+}
+
 // ═══════════════ PROFILE ═══════════════
 // ═══════════════ TREND CHART (body weight + exercise graphs) ═══════════════
 // pts: [{label, v}] oldest first. Points are evenly spaced; the tooltip shows the date.
@@ -4896,6 +4971,7 @@ function tplProfile() {
       </div>
     </div>
     `, backupDue())}
+    <button class="pgroup fb-row" onclick="openFeedback()"><span class="pg-t">💬 Send feedback</span><span class="pg-s">Tell Darren what works and what doesn't</span>${I.chevron}</button>
     ${group('help', 'Help', 'User guide · useful links', `${tplUsefulLinks()}`)}
     <input type="file" id="restoreInput" accept=".json,application/json" style="display:none" onchange="restoreData(this)">
     <div style="text-align:center;padding:24px 16px;font-size:12px;color:var(--text-muted)">Anaconda Vault · Built for Notts Anaconda Dragon Boat Club<br><span id="appVersion" style="font-size:11px;opacity:.8">Version ${APP_VERSION}</span></div>
@@ -4906,7 +4982,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (27) · Anaconda Vault 1.5.16 · standard cards first, then bonus';
+const APP_VERSION = '29 Nov 2026 (28) · Anaconda Vault 1.5.17 · feedback form';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -7859,6 +7935,7 @@ window.addEventListener('storage', e => {
   S.cardio = cleanCardio(readJSON('gv_cardio', {}, isObj));
   S.onemin = cleanOneMin(readJSON('gv_onemin', [], Array.isArray));
   if (typeof cleanCustom === 'function') S.custom = cleanCustom(readJSON('gv_custom', [], Array.isArray));
+  if (typeof cleanFeedback === 'function') S.fb = cleanFeedback(readJSON('gv_feedback', {}, isObj));
   S.planner = cleanPlanner(readJSON('gv_planner', {}, isObj)); S.plSel = null;
   S.seenBlocks = cleanSeenBlocks(readJSON('gv_seen_blocks', {}, isObj));
   S.strands = initStrands(); applyStrandTargets(); S.plannerOn = store.get('gv_planner_on') === 'on'; S.trumpsOn = store.get('gv_trumps_on') === 'on'; S.trumps = cleanTrumps(readJSON('gv_trumps', {}, isObj)); S.collapsed = cleanCollapsed(readJSON('gv_collapsed', {}, isObj));
