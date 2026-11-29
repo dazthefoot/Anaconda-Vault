@@ -4906,7 +4906,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (26) · Anaconda Vault 1.5.15 · all Nottingham cards have art';
+const APP_VERSION = '29 Nov 2026 (27) · Anaconda Vault 1.5.16 · standard cards first, then bonus';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6957,7 +6957,7 @@ const SECRET_CARDS = [
 ];
 const secretOut = c => c.days[0] <= isoLocal(new Date());                  // its first race day has come
 const secretToday = () => SECRET_CARDS.filter(c => c.days.includes(isoLocal(new Date())));
-const trumpPool = () => [...HORROR_CARDS, ...SECRET_CARDS.filter(c => DEMO || secretOut(c))];   // every card that exists for this athlete today
+const trumpPool = () => [...HORROR_CARDS.filter(c => NOTTS_IDS.has(c.id)), ...HORROR_CARDS.filter(c => !NOTTS_IDS.has(c.id)), ...SECRET_CARDS.filter(c => DEMO || secretOut(c))];   // standard cards first, then bonus   // every card that exists for this athlete today
 const trumpsHiding = () => !DEMO && SECRET_CARDS.some(c => !secretOut(c));
 const trumpCard = id => HORROR_CARDS.find(c => c.id === id) || SECRET_CARDS.find(c => c.id === id);
 // "Won 5 · Drew 2 · Lost 3" (Drew only once there's been a draw)
@@ -7065,7 +7065,8 @@ function trumpsReveal() {
     <button class="btn btn-primary" style="width:100%;margin-top:14px" onclick="closeExChart();render()">Add to my pack</button>`);
 }
 function trumpsView(id) {
-  const ids = S.trumps.cards.filter(trumpCard), at = Math.max(0, ids.indexOf(id));
+  const order = trumpPool().map(c => c.id), rank = x => { const i = order.indexOf(x); return i < 0 ? 1e4 : i; };
+  const ids = S.trumps.cards.filter(trumpCard).sort((a, b) => rank(a) - rank(b)), at = Math.max(0, ids.indexOf(id));
   if (!ids.includes(id)) { const c = trumpCard(id); if (c) trumpsSheet(`${tplTrumpCard(c, {fit: 'view'})}<button class="btn btn-ghost tc-close" onclick="closeExChart()">Close</button>`); return; }
   trumpsSheet(`<div class="tc-car" id="tcCar" onscroll="tcCarSync()">${ids.map(x => `<div class="tc-slide">${tplTrumpCard(trumpCard(x), {fit: 'view'})}</div>`).join('')}</div>
     <div class="tc-nav"><button class="btn btn-ghost" onclick="tcCarGo(-1)" aria-label="Previous card">‹</button><span id="tcCarN">${at + 1} / ${ids.length}</span><button class="btn btn-ghost" onclick="tcCarGo(1)" aria-label="Next card">›</button></div>
