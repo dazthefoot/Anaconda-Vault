@@ -826,6 +826,10 @@ body::before{content:'';position:fixed;inset:0;background-image:var(--scale-pat)
 .om-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:12px 6px}.om-stats b{display:block;font-size:22px;color:var(--text-primary);font-weight:900}.om-stats div:first-child b{color:#F2E205}.om-stats small{font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:.4px}
 .om-how{margin:0;padding-left:20px;font-size:13px;line-height:1.55;color:var(--text-secondary)}.om-how li{margin-bottom:4px}.om-how b{color:var(--text-primary)}
 .om-page{padding-bottom:110px}
+.om-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.om-seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:3px;gap:3px}
+.om-seg button{border:none;background:transparent;color:var(--text-secondary);font:700 13px/1 inherit;font-family:inherit;padding:10px 4px;border-radius:9px;cursor:pointer}
+.om-seg button.on{background:#F2E205;color:#1F1D00}
 .om-main.line{border-color:#F2E205;background:rgba(242,226,5,.12);animation:omPulse .6s ease-in-out 4;box-shadow:0 0 36px rgba(242,226,5,.4)}.om-main.line .om-lab{color:#F2E205;font-size:15px}.om-main.line .om-clock{color:#F2E205}
 .om-main.line .om-track span{background:#F2E205}
 @keyframes omPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
@@ -4859,7 +4863,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (5) · Anaconda Vault 1.3.1 · tidier 1-min test screen + line call';
+const APP_VERSION = '29 Nov 2026 (5) · Anaconda Vault 1.3.1 · 1-min test: line call, erg + side';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5457,7 +5461,7 @@ function cleanOneMin(a) {
   if (!Array.isArray(a)) return [];
   return a.filter(x => isObj(x) && isISODate(x.d) && Number.isFinite(+x.m) && +x.m >= 20 && +x.m <= 1500)
     .map(x => ({id: String(x.id || (x.d + '-' + x.m)).slice(0, 40), d: x.d, m: Math.round(+x.m), r: Number.isFinite(+x.r) && +x.r >= 20 && +x.r <= 150 ? Math.round(+x.r) : 0,
-      pk: PL_OM_RE.test(x.pk) ? x.pk : '', f: Number.isInteger(+x.f) && +x.f >= 0 && +x.f <= 200 ? +x.f : 0}))
+      pk: PL_OM_RE.test(x.pk) ? x.pk : '', e: [1, 2].includes(+x.e) ? +x.e : 0, sd: ['L', 'R'].includes(x.sd) ? x.sd : '', f: Number.isInteger(+x.f) && +x.f >= 0 && +x.f <= 200 ? +x.f : 0}))
     .sort((a, b) => a.d.localeCompare(b.d)).slice(-300);
 }
 S.onemin = cleanOneMin(readJSON('gv_onemin', [], Array.isArray));
@@ -5465,9 +5469,14 @@ const saveOneMin = () => store.set('gv_onemin', JSON.stringify(S.onemin));
 const omBest = () => S.onemin.reduce((b, x) => !b || x.m > b.m ? x : b, null);
 const omFoodEaten = () => S.onemin.reduce((a, x) => a + (x.f || 0), 0);
 const omForKey = k => S.onemin.find(x => x.pk === k);
+const omBestSide = sd => S.onemin.filter(x => x.sd === sd).reduce((b, x) => !b || x.m > b.m ? x : b, null);
+const OM_SIDE = {L: 'Left', R: 'Right'};
+// Erg and side: starts from your last test (or this week's), changed with the chips
+function omSel() { if (!S.omPick) { const src = (S.omKey && omForKey(S.omKey)) || S.onemin[S.onemin.length - 1] || {}; S.omPick = {e: src.e || 1, sd: src.sd || 'L'}; } return S.omPick; }
+function omChoose(kind, v, el) { omSel()[kind] = v; if (el) el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); }
 const omDate = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
 const OM = {t: null, phase: '', end: 0, said: {}};
-function openOneMin(k) { if (S.view !== 'onemin') S.omBack = {view: S.view, tab: S.tab}; S.omKey = PL_OM_RE.test(k) ? k : ''; S.view = 'onemin'; S.omEntry = null; OM.phase = ''; render(); window.scrollTo(0, 0); document.body.scrollTop = 0; }
+function openOneMin(k) { if (S.view !== 'onemin') S.omBack = {view: S.view, tab: S.tab}; S.omKey = PL_OM_RE.test(k) ? k : ''; S.omPick = null; S.view = 'onemin'; S.omEntry = null; OM.phase = ''; render(); window.scrollTo(0, 0); document.body.scrollTop = 0; }
 function closeOneMin() { omHalt(); OM.phase = ''; S.omEntry = null; const b = S.omBack || {view: 'tab', tab: 'home'}; S.view = b.view === 'onemin' ? 'tab' : b.view; S.tab = b.tab || S.tab; render(); }
 function omTone(freq, dur, vol) {
   const ac = audioCtx(); if (!ac) return;
@@ -5515,15 +5524,18 @@ function omSave() {
   if (!(m >= 20 && m <= 1500)) { showCopyToast('Enter the metres from the erg screen (for example 285)'); return; }
   if (!isISODate(d)) { showCopyToast('Pick the date of the test'); return; }
   const prev = omBest(), w = (() => { const n = Math.floor((new Date(d + 'T00:00:00') - new Date(S.premsStart + 'T00:00:00')) / 6048e5) + 1; return n > 0 ? n : 0; })();
-  const pk = S.omKey || '', old = pk && omForKey(pk), pb = !!(prev && m > prev.m && (!old || prev.id !== old.id));
+  const sel = omSel(), sideBest = omBestSide(sel.sd);
+  const pk = S.omKey || '', old = pk && omForKey(pk), pb = !!(sideBest && m > sideBest.m && (!old || sideBest.id !== old.id));
   const f = old ? old.f : (pk ? OMFOOD.base + (pb ? OMFOOD.pb : 0) : 0);
-  const entry = {id: old ? old.id : Date.now().toString(36), d, m, r: r >= 20 && r <= 150 ? r : 0, w, pk, f};
+  const entry = {id: old ? old.id : Date.now().toString(36), d, m, r: r >= 20 && r <= 150 ? r : 0, w, pk, f, e: sel.e, sd: sel.sd};
   S.onemin = cleanOneMin(old ? S.onemin.map(x => x.id === old.id ? entry : x) : S.onemin.concat(entry)); saveOneMin();
   S.omEntry = null; OM.phase = ''; render();
   const food = !old && f ? ` · 🐉 +${f} dragon food` : '';
-  if (!prev) showCopyToast(`First 1-min test: ${m} m. That's your score to beat${food}`, 'ok');
-  else if (pb) showCopyToast(`New best! ${m} m, ${m - prev.m} m more than before 🔥${food}`, 'ok');
-  else showCopyToast(`Logged ${m} m · best is ${prev.m} m${food}`, 'ok');
+  const side = OM_SIDE[sel.sd].toLowerCase();
+  if (old) showCopyToast(`Updated this week's test to ${m} m (${side} side)`, 'ok');
+  else if (!sideBest) showCopyToast(`First ${side}-side test: ${m} m. That's your score to beat${food}`, 'ok');
+  else if (pb) showCopyToast(`New ${side}-side best! ${m} m, ${m - sideBest.m} m more than before 🔥${food}`, 'ok');
+  else showCopyToast(`Logged ${m} m · ${side}-side best is ${sideBest.m} m${food}`, 'ok');
   if (food && typeof celebrate === 'function') try { celebrate(pb); } catch (e) {}
 }
 function omDelete(id) { const x = S.onemin.find(y => y.id === id); if (!x) return; if (!confirm(`Delete the ${x.m} m test from ${omDate(x.d)}?`)) return; S.onemin = S.onemin.filter(y => y.id !== id); saveOneMin(); render(); }
@@ -5552,25 +5564,29 @@ function tplOneMin() {
       <div class="om-track"><span id="omBar" style="width:${done ? 0 : 100}%"></span></div>
       ${running ? `<button class="btn btn-ghost om-btn" onclick="omStop()">Stop</button>`
       : `${done ? '' : `<button class="btn btn-primary om-btn" onclick="omStart()">▶ ${mine ? 'Redo test' : 'Start timer'}</button>`}
+      <div class="om-pick">
+        <div class="om-seg">${[1, 2].map(n => `<button class="${omSel().e === n ? 'on' : ''}" onclick="omChoose('e',${n},this)">Erg ${n}</button>`).join('')}</div>
+        <div class="om-seg">${['L', 'R'].map(x => `<button class="${omSel().sd === x ? 'on' : ''}" onclick="omChoose('sd','${x}',this)">${OM_SIDE[x]}</button>`).join('')}</div>
+      </div>
       <div class="om-score">
         <div class="om-f om-fm"><label for="omM">Metres</label><input id="omM" class="input" type="number" inputmode="numeric" placeholder="0" value="${mine && !done ? mine.m : ''}"></div>
         <div class="om-f om-fr"><label for="omR">Rate <small>optional</small></label><input id="omR" class="input" type="number" inputmode="numeric" placeholder="spm" value="${mine && mine.r && !done ? mine.r : ''}"></div>
       </div>
       <button class="btn ${done ? 'btn-primary' : 'btn-ghost'} om-btn" onclick="omSave()">${mine ? 'Update score' : 'Save score'}</button>
-      ${mine ? '' : `<div class="om-feed">🐉 Feeds your dragon ${OMFOOD.base} food${b ? ` · ${OMFOOD.base + OMFOOD.pb} for a new best` : ''}</div>`}`}
+      ${mine ? '' : `<div class="om-feed">🐉 Feeds your dragon ${OMFOOD.base} food${S.onemin.length ? ` · ${OMFOOD.base + OMFOOD.pb} for a new best on that side` : ''}</div>`}`}
     </div>
     ${!running ? `
     <div class="om-stats card">
-      <div><b>${b ? b.m : '–'}</b><small>Best m</small></div>
-      <div><b>${last ? last.m : '–'}</b><small>Last m</small></div>
-      <div><b>${b && first && b !== first ? (b.m - first.m >= 0 ? '+' : '') + (b.m - first.m) : '–'}</b><small>Since first</small></div>
+      <div><b>${omBestSide('L') ? omBestSide('L').m : '–'}</b><small>Best left</small></div>
+      <div><b>${omBestSide('R') ? omBestSide('R').m : '–'}</b><small>Best right</small></div>
+      <div><b>${b ? b.m : '–'}</b><small>Best overall</small></div>
     </div>
     ${S.onemin.length >= 2 ? `<div class="card">${tplOneMinChart()}</div>` : ''}
-    ${xs.length ? `<div class="section-title">History</div><div class="card-flush">${xs.map(x => `<div class="list-row" style="cursor:default"><div style="min-width:0"><div class="lr-title">${x.m} m${b && x.id === b.id ? ' <span class="badge badge-amber">Best</span>' : ''}</div><div class="lr-sub">${omDate(x.d)}${x.w ? ` · squad week ${x.w}` : ''}${x.r ? ` · ${x.r} spm` : ''}</div></div><button class="link-btn" style="color:var(--text-muted)" onclick="omDelete('${x.id}')">Delete</button></div>`).join('')}</div>` : ''}
+    ${xs.length ? `<div class="section-title">History</div><div class="card-flush">${xs.map(x => `<div class="list-row" style="cursor:default"><div style="min-width:0"><div class="lr-title">${x.m} m${x.sd && omBestSide(x.sd) && omBestSide(x.sd).id === x.id ? ` <span class="badge badge-amber">Best ${OM_SIDE[x.sd].toLowerCase()}</span>` : ''}</div><div class="lr-sub">${omDate(x.d)}${x.e ? ` · Erg ${x.e}` : ''}${x.sd ? ` · ${OM_SIDE[x.sd]} side` : ''}${x.r ? ` · ${x.r} spm` : ''}</div></div><button class="link-btn" style="color:var(--text-muted)" onclick="omDelete('${x.id}')">Delete</button></div>`).join('')}</div>` : ''}
     <div class="section-title">How to do it</div>
     <div class="card"><ol class="om-how">
       <li>Warm up for 10 minutes, including 3 short bursts.</li>
-      <li>Set the erg to show distance and reset it.</li>
+      <li>Pick your erg (1 or 2) and the side you're paddling. Set the erg to show distance and reset it.</li>
       <li>Tap <b>Start timer</b>. Go on the beep: high rate, long stroke.</li>
       <li>At 15 seconds to go you'll hear the <b>line call</b> and the screen turns yellow: drive to the line.</li>
       <li>Stop at the long tone and type in the metres.</li>
