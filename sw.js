@@ -2,7 +2,7 @@
 // Network first: when there's signal you always get the latest version from the website.
 // With no signal (or very slow signal) the last copy saved on the phone opens instead.
 // Your training log is never stored here; it stays in the app's own storage on the phone.
-const CACHE = 'anaconda-vault-v26';
+const CACHE = 'anaconda-vault-v27';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {

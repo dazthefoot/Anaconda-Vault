@@ -769,6 +769,7 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .fb-send{width:calc(100% - 32px);margin:6px 16px 0}.fb-alt{width:calc(100% - 32px);margin:8px 16px 0}.fb-note{font-size:11.5px;color:var(--text-muted);text-align:center;margin:10px 20px 4px;line-height:1.45}
 .fb-sent{margin-left:16px!important;margin-right:16px!important;background:rgba(51,195,93,.12);border:1px solid rgba(51,195,93,.4);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--text-primary);margin:4px 0 8px}
 .fb-page{padding-bottom:110px}.fb-row .pg-t{display:block}
+.demo-tag{margin:0 16px 12px;padding:9px 12px;border-radius:12px;border:1px dashed #F2E205;background:rgba(242,226,5,.08);color:var(--text-secondary);font-size:12.5px;line-height:1.45}.demo-tag b{color:#F2E205;letter-spacing:.6px}.demo-tag .link-btn{color:#F2E205;font-weight:800}
 .rx-hero{border-left:4px solid var(--c);padding:2px 0 2px 12px;margin:0 0 4px}
 .rx-main{font-size:28px;font-weight:900;line-height:1.1;letter-spacing:-0.3px;color:#fff}
 .rx-main.long{font-size:21px;line-height:1.2}
@@ -908,7 +909,7 @@ body::before{content:'';position:fixed;inset:0;background-image:var(--scale-pat)
 </nav>
 
 <div id="app"></div>
-<div id="pvBar" style="position:fixed;top:0;left:0;right:0;z-index:300;background:#F2E205;color:#111;font:700 11px/1 -apple-system,Segoe UI,sans-serif;text-align:center;padding:5px 8px;letter-spacing:.3px">PREVIEW COPY · your data stays in this browser</div>
+<div id="pvBar" style="position:fixed;top:0;left:0;right:0;z-index:300;background:#F2E205;color:#111;font:700 11px/1 -apple-system,Segoe UI,sans-serif;text-align:center;padding:5px 8px;letter-spacing:.3px">DEMO VERSION · FOR YOUR APPROVAL</div>
 <script>if(!window.__preview){var b=document.getElementById('pvBar');b&&b.remove();}else{document.body.style.paddingTop='20px';}</script>
 
 <!-- Bottom nav -->
@@ -4687,6 +4688,7 @@ function tplFeedback() {
   return `<div class="page fb-page">
     <button class="back-btn" onclick="closeFeedback()">${I.back} Back</button>
     <div class="page-header" style="padding-top:4px"><h1>Feedback</h1></div>
+    ${DEMO ? `<div class="demo-tag"><b>DEMO VERSION</b> · for your approval. Your feedback decides what goes into the full release.</div>` : ''}
     <p class="fb-intro">Help shape Anaconda Vault. Rate the parts you've used (tap a star again to clear it) and add a comment wherever you like. Skip anything you haven't tried. <b>Send</b> opens your email app with everything filled in, addressed to Darren. Just press send there.</p>
     <div class="card"><label class="fb-l">Your name <small>(optional)</small><input class="input" data-k="name." maxlength="60" value="${h(F.name)}" oninput="fbText(this)" placeholder="So Darren knows who to thank"></label>
       <div class="fb-l" style="margin:12px 0 0">Overall, how are you finding the app?</div>${fbStars('overall', F.overall)}</div>
@@ -4982,7 +4984,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (28) · Anaconda Vault 1.5.17 · feedback form';
+const APP_VERSION = '29 Nov 2026 (29) · Anaconda Vault 1.5.18 · demo version label';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5511,6 +5513,7 @@ function tplHub() {
       <div><div class="kick">${today}${STRAND_IDS.some(strandOn) && sw > 0 ? ` · Squad week ${sw}` : ''}</div><h1>Today</h1></div>
       ${first ? `<span class="hi">Hi ${first}</span>` : ''}
     </div>
+    ${DEMO ? `<div class="demo-tag"><b>DEMO VERSION</b> · for your approval. Things may change before the full release. <button class="link-btn" onclick="openFeedback()">Send feedback</button></div>` : ''}
     ${tplSeasonHero()}
     ${tplInstall()}
     ${tplNewBlocks()}
