@@ -445,6 +445,11 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .feed-plus{position:absolute;right:14px;top:10px;font-size:14px;font-weight:800;color:var(--amber);animation:floatUp 1.8s ease-out forwards;pointer-events:none}
 @keyframes floatUp{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
 @media(prefers-reduced-motion:reduce){.dragon-bar span{transition:none}.dz-evolve .dragon-av,.feed-plus{animation:none}}
+#planner.pl-locked .pl-chip{touch-action:pan-y;cursor:pointer}
+.pl-lockbtn{background:var(--surface-2);border:1px solid var(--border);color:var(--text-secondary);white-space:nowrap}
+.pl-lockbtn.on{background:#F2E205;border-color:#F2E205;color:#1F1D00}
+#planner.pl-editing{box-shadow:0 0 0 2px #F2E205 inset}
+.pl-lockednote{font-size:12.5px;color:var(--text-secondary);background:var(--surface-2);border-radius:10px;padding:9px 11px;margin-bottom:10px;line-height:1.4}.pl-lockednote b{color:var(--text-primary)}
 .pl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .pl-range{font-size:12px;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px}
 .pl-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -783,9 +788,9 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .pg-body .card{margin:0 0 12px}.pg-body .section-title{padding:6px 0 8px}
 @media(min-width:768px){.next-card,.tcard,.t-hero{margin:0 0 10px}.backup-strip,.prof-card,.pgroup{width:100%;margin-left:0;margin-right:0}}
 /* ═══════════ Anaconda Vault theme (Notts Anaconda) ═══════════ */
-:root{--scale-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20'%3E%3Cpath d='M0 20 Q14 4 28 20 M-14 10 Q0 -6 14 10 M14 10 Q28 -6 42 10' fill='none' stroke='%2333C35D' stroke-opacity='.07' stroke-width='1.4'/%3E%3C/svg%3E")}
+:root{--scale-pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='20'%3E%3Cpath d='M0 20 Q14 4 28 20 M-14 10 Q0 -6 14 10 M14 10 Q28 -6 42 10' fill='none' stroke='%2333C35D' stroke-opacity='.13' stroke-width='1.5'/%3E%3C/svg%3E")}
 html,body{background:radial-gradient(120% 60% at 100% 0%,rgba(51,195,93,.10),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(242,226,5,.05),transparent 60%),var(--bg);background-attachment:fixed}
-body::before{content:'';position:fixed;inset:0;background-image:var(--scale-pat);pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,.25) 45%,transparent 80%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),rgba(0,0,0,.25) 45%,transparent 80%)}
+body::before{content:'';position:fixed;inset:0;background-image:var(--scale-pat);pointer-events:none;z-index:0;-webkit-mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.7) 45%,rgba(0,0,0,.35) 100%);mask-image:linear-gradient(to bottom,#000,rgba(0,0,0,.7) 45%,rgba(0,0,0,.35) 100%)}
 #app{position:relative;z-index:1}
 .card,.card-flush,.stat-item{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%),var(--surface);border-color:var(--border);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 8px 24px rgba(0,0,0,.28)}
 .page-header h1{letter-spacing:-.6px;background:linear-gradient(180deg,#fff 30%,#E9F5D0);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -4886,7 +4891,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (17) · Anaconda Vault 1.5.6 · Old Rusty of the River Soar (art coming soon)';
+const APP_VERSION = '29 Nov 2026 (18) · Anaconda Vault 1.5.7 · week planner lock';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6556,6 +6561,7 @@ function plSuggestions() {
   });
   return out;
 }
+function plLock(on) { S.plEdit = !on; S.plSel = null; plRefresh(); }
 function plRefresh() { const sc = window.scrollY; render(); window.scrollTo(0, sc); }
 function plOpen(k) {
   const it = plItem(k); if (!it) return;
@@ -6615,7 +6621,7 @@ function plTrayTabs(tab, tray, shelf, items, slots) {
 function tplPlanner() {
   const mon = plMon(), slots = plSlots(), items = plWeekItems(false), todayIdx = (new Date().getDay() + 6) % 7;
   if (!items.length && !slots.some(Boolean) && !plWeekItems(true).length) return '';
-  const tray = items.filter(x => !x.done && !slots.includes(x.key));
+  const tray = items.filter(x => !x.done && !slots.includes(x.key)), edit = !!S.plEdit;
   const shelf = plShelf(), sug = plSuggestions(), last = S.planner.weeks[addDays(mon, -7)];
   const sel = S.plSel && (plItem(S.plSel) || null);
   const selPlaced = sel && slots.includes(sel.key);
@@ -6627,9 +6633,9 @@ function tplPlanner() {
     const box = j => {
       const i = d * 2 + j, it = slots[i] && plShown(slots[i]);
       if (it) return `<div class="pl-slot" data-slot="${i}">${plChip(it.type === 'gym' ? {...it, sub: String(it.sub || '').replace(/^Session\s*\d+\s*:\s*/i, '')} : it)}</div>`;
-      const g = sug[i];
+      const g = edit && sug[i];
       if (g) return `<div class="pl-slot" data-slot="${i}" data-sug="${g.key}" style="--c:${g.color}" aria-label="Suggested: ${h(g.title)}"><div class="pl-ghost-sug"><span>Usually</span><b>${h(g.title)}</b></div></div>`;
-      return `<div class="pl-slot empty${sel ? ' sel-target' : ''}" data-slot="${i}" aria-label="Empty box">+</div>`;
+      return `<div class="pl-slot empty${sel ? ' sel-target' : ''}" data-slot="${i}" aria-label="Empty box">${edit ? '+' : ''}</div>`;
     };
     return `<div class="pl-row${d === todayIdx ? ' today' : ''}"><div class="pl-day">${d === todayIdx ? 'Today' : PL_DAYS[d]}<span>${new Date(date + 'T00:00:00').getDate()} ${new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {month: 'short'})}</span></div>${box(0)}${box(1)}</div>`;
   };
@@ -6645,13 +6651,13 @@ function tplPlanner() {
     <span class="chevron">${I.chevron}</span></div></div>`;
   }
   return `${secHead('planner', 'Week planner')}
-  <div class="card" id="planner">
+  <div class="card${edit ? ' pl-editing' : ' pl-locked'}" id="planner">
     <div class="pl-head"><div class="pl-range">${shortDay(mon)} – ${shortDay(addDays(mon, 6))}</div>
-      <div class="pl-acts">${last ? `<button class="btn btn-ghost btn-sm" onclick="plRepeat()">↻ Repeat last week</button>` : ''}${slots.some(Boolean) ? `<button class="btn btn-ghost btn-sm" onclick="plClear()">Clear</button>` : ''}</div></div>
-    ${plTrayTabs(tab, tray, shelf, items, slots)}
+      <div class="pl-acts">${edit && last ? `<button class="btn btn-ghost btn-sm" onclick="plRepeat()">↻ Repeat last week</button>` : ''}${edit && slots.some(Boolean) ? `<button class="btn btn-ghost btn-sm" onclick="plClear()">Clear</button>` : ''}<button class="btn btn-sm pl-lockbtn${edit ? ' on' : ''}" onclick="plLock(${edit})" aria-pressed="${edit}">${edit ? '🔓 Done editing' : '🔒 Edit plan'}</button></div></div>
+    ${edit ? plTrayTabs(tab, tray, shelf, items, slots) : tray.length ? `<div class="pl-lockednote" onclick="plLock(false)" role="button">🔒 Plan locked · <b>${tray.length} session${tray.length === 1 ? '' : 's'} still to plan</b>. Tap <b>Edit plan</b> to place ${tray.length === 1 ? 'it' : 'them'}.</div>` : ''}
     <div class="pl-grid">${PL_DAYS.map((_, d) => row(d)).join('')}</div>
     ${bar}
-    <p class="pl-hint">Drag a workout into a day, or tap it and then tap a box. Tap a planned workout to start it, move it or remove it.${sug.some(Boolean) ? ' Faded boxes show what you usually do: tap to use it.' : ''}</p>
+    <p class="pl-hint">${!edit ? 'Locked, so scrolling can\'t move anything. Tap a planned workout to start or log it. Tap <b>Edit plan</b> to drag, move or remove workouts.</p>' : ''}${edit ? `Drag a workout into a day, or tap it and then tap a box. Tap a planned workout to start it, move it or remove it.${sug.some(Boolean) ? ' Faded boxes show what you usually do: tap to use it.' : ''} Tap <b>Done editing</b> to lock it again.</p>` : ''}
   </div>`;
 }
 // Today's boxes as big cards at the top of Home
@@ -6666,7 +6672,7 @@ function tplToday() {
 }
 // Drag (pointer events, works with touch) + tap-to-select
 (function () {
-  let drag = null, ghost = null, sx = 0, sy = 0, moved = false, lastY = 0, raf = 0;
+  let tapK = null, drag = null, ghost = null, sx = 0, sy = 0, moved = false, lastY = 0, raf = 0;
   const slotAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('#planner .pl-slot'); };
   const clearHov = () => document.querySelectorAll('.pl-slot.hov').forEach(e => e.classList.remove('hov'));
   const scrollLoop = () => {
@@ -6679,9 +6685,11 @@ function tplToday() {
   document.addEventListener('pointerdown', e => {
     const c = e.target.closest('#planner .pl-chip[data-k]');
     if (!c || (e.button && e.button !== 0)) return;
+    if (!S.plEdit) { tapK = c.dataset.k; sx = e.clientX; sy = e.clientY; return; }
     drag = c; sx = e.clientX; sy = e.clientY; moved = false;
   });
   document.addEventListener('pointermove', e => {
+    if (tapK && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) tapK = null;
     if (!drag) return;
     lastY = e.clientY;
     if (!moved) {
@@ -6695,6 +6703,7 @@ function tplToday() {
     e.preventDefault();
   }, {passive: false});
   const end = e => {
+    if (tapK) { const k = tapK; tapK = null; if (e.type === 'pointerup' && Math.hypot(e.clientX - sx, e.clientY - sy) <= 10) plOpen(k); return; }
     if (!drag) return;
     const c = drag, k = c.dataset.k; drag = null; clearHov();
     if (ghost) { ghost.remove(); ghost = null; }
@@ -6708,6 +6717,7 @@ function tplToday() {
   document.addEventListener('click', e => {
     const s = e.target.closest('#planner .pl-slot');
     if (!s || e.target.closest('.pl-chip')) return;
+    if (!S.plEdit) return;
     const i = +s.dataset.slot;
     if (S.plSel) plPlace(S.plSel, i);
     else if (s.dataset.sug) plPlace(s.dataset.sug, i);
