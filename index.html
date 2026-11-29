@@ -771,6 +771,8 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .fb-page{padding-bottom:110px}.fb-row .pg-t{display:block}
 .demo-tag{margin:0 16px 12px;padding:9px 12px;border-radius:12px;border:1px dashed #F2E205;background:rgba(242,226,5,.08);color:var(--text-secondary);font-size:12.5px;line-height:1.45}.demo-tag b{color:#F2E205;letter-spacing:.6px}.demo-tag .link-btn{color:#F2E205;font-weight:800}
 .cl-rpe{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:6px}.cl-rpe button{padding:9px 0;border-radius:8px;border:1.5px solid var(--border-light);background:var(--surface-2);color:var(--text-primary);font:800 13px/1 inherit}.cl-rpe button.on{background:#FF8A3D;border-color:#FF8A3D;color:#2B1300}
+.mp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.mp-row:last-of-type{border-bottom:0}.mp-t{font-size:15px;font-weight:800;color:var(--text-primary)}.mp-s{font-size:12px;color:var(--text-muted)}
+.mp-step{display:flex;align-items:center;gap:6px;flex-shrink:0}.mp-step b{min-width:26px;text-align:center;font-size:20px;font-weight:900;color:var(--text-primary)}.mp-step button{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--border-light);background:var(--surface-2);color:var(--text-primary);font-family:inherit;font-size:24px;font-weight:900;line-height:1;padding:0}.mp-step button:disabled{opacity:.3}
 .su-page{padding-bottom:110px}.su-opt{padding:16px}.su-k{font-size:17px;font-weight:900;color:var(--text-primary);margin-bottom:6px}
 .su-p{font-size:13px;line-height:1.5;color:var(--text-secondary);margin:4px 0 8px}.su-list{margin:6px 0 10px;padding-left:20px;font-size:13px;line-height:1.6;color:var(--text-secondary)}.su-list b{color:var(--text-primary)}.su-list.big{font-size:15px}
 .su-total{background:rgba(242,226,5,.1);border:1px solid rgba(242,226,5,.35);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45;color:var(--text-primary)}.su-total b{color:#F2E205}
@@ -2069,6 +2071,7 @@ function render() {
   if (S.view === 'onemin') { app.innerHTML = tplOneMin(); syncNav(); return; }
   if (S.view === 'feedback') { app.innerHTML = tplFeedback(); syncNav(); return; }
   if (S.view === 'setup') { app.innerHTML = tplSetup(); syncNav(); return; }
+  if (S.view === 'myplan') { app.innerHTML = tplMyPlan(); syncNav(); return; }
   switch (S.tab) {
     case 'home': app.innerHTML = tplHub(); break;
     case 'train': app.innerHTML = tplTrain(); break;
@@ -4832,10 +4835,78 @@ function tplSetup() {
   const n = su.gym + su.oc1 + su.erg, mins = n * su.mins + (su.oc1 && su.onemin ? 15 : 0);
   return `<div class="page su-page">${back}${head('Your plan')}
     <div class="card"><ul class="su-list big">${su.club.length ? `<li><b>Club dragon boat</b> · ${su.club.map(d => SU_DAYS[d]).join(', ')}</li>` : ''}${su.gym ? `<li><b>Gym</b> · ${su.gym} a week</li>` : ''}${su.oc1 ? `<li><b>Paddle</b> · ${su.oc1} a week${su.onemin ? ' + the 1-minute test' : ''}</li>` : ''}${su.erg ? `<li><b>Rowing erg</b> · ${su.erg} a week</li>` : ''}</ul>
-      <div class="su-total">${n ? `About <b>${n} session${n === 1 ? '' : 's'}</b> and <b>${Math.round(mins / 30) / 2} hours</b> a week, ${su.mins} min a session${su.days.length ? `, on ${su.days.map(d => SU_DAYS[d]).join(', ')}` : ''}.${su.club.length ? ` Plus club dragon boat on ${su.club.map(d => SU_DAYS[d]).join(', ')}.` : ''}` : 'Pick at least one session a week.'}</div>
+      <div class="su-total">${n ? `About <b>${n} session${n === 1 ? '' : 's'}</b> and <b>${commitLoad({mode: 'own', ...su}).hrs} hours</b> a week, ${su.mins} min a session${su.days.length ? `, on ${su.days.map(d => SU_DAYS[d]).join(', ')}` : ''}.${su.club.length ? ` Plus club dragon boat on ${su.club.map(d => SU_DAYS[d]).join(', ')}.` : ''}` : 'Pick at least one session a week.'}</div>
       <p class="su-p">You get the squad's sessions for each week, tests first, so you can still compare your results with the crew. Anything left over shows as "not in your plan": do it if you have time and it still feeds your dragon.</p></div>
     <div class="su-nav"><button class="btn btn-primary su-btn" ${n ? '' : 'disabled'} onclick="suFinish('own')">Start my plan</button><button class="btn btn-ghost su-btn" onclick="suGo(1)">Change my answers</button></div></div>`;
 }
+
+
+// ── Your training plan page: change how much you do at any time. Logs, PBs, progress and dragon food are keyed by session,
+// so nothing logged is touched. Changes apply from this week: the planner drops planned-not-done sessions that left your plan
+// and puts new ones on your training days (or in the tray).
+const curCommit = () => S.commit && S.commit.mode === 'own' ? S.commit : {mode: 'full', gym: 3, oc1: 2, erg: 2, onemin: true, mins: 60, days: [], club: S.commit && S.commit.club || []};
+function commitLoad(c) {
+  if (c.mode === 'full') { const F = fullCommitment(); return {n: F.total, hrs: F.hrs}; }
+  const F = fullCommitment(), n = c.gym + c.oc1 + c.erg, m = x => Math.min(x, c.mins);
+  const mins = c.gym * (m(F.gym.mins) + 10) + c.oc1 * (m(F.oc1.mins) + 15) + c.erg * (m(F.erg.mins) + 15) + (c.oc1 && c.onemin ? 15 : 0);
+  return {n: n + (c.oc1 && c.onemin ? 1 : 0), hrs: Math.round(mins / 30) / 2};
+}
+function openMyPlan() { S.view = 'myplan'; render(); window.scrollTo(0, 0); }
+function mpSet(k, v) {
+  const c = JSON.parse(JSON.stringify(curCommit())); c.mode = 'own';
+  if (k === 'club') c.club = c.club.includes(v) ? c.club.filter(x => x !== v) : [...c.club, v].sort();
+  else if (k === 'days') c.days = c.days.includes(v) ? c.days.filter(x => x !== v) : [...c.days, v].sort();
+  else if (k in COMMIT_MAX) c[k] = Math.max(0, Math.min(COMMIT_MAX[k], c[k] + v));
+  else c[k] = v;
+  if (!(c.gym + c.oc1 + c.erg)) { showCopyToast('Keep at least one session a week, or switch types off in Profile'); return; }
+  if (c.gym === 3 && c.oc1 === 2 && c.erg === 2 && c.onemin && !c.days.length) c.mode = 'full';
+  const was = commitLoad(curCommit());
+  S.commit = cleanCommit(c); store.set('gv_commit', JSON.stringify(S.commit));
+  S.strands = cleanStrands({...S.strands, gym: c.gym > 0, oc1: c.oc1 > 0, erg: c.erg > 0}); applyStrandTargets(); store.set('gv_strands_set', '1');
+  if (k === 'club' && S.planner.club) delete S.planner.club[plMon()];
+  plReflow(); save();
+  const now = commitLoad(curCommit()), sc = window.scrollY; render(); window.scrollTo(0, sc);
+  showCopyToast(`${now.n > was.n ? 'Stepped up' : now.n < was.n ? 'Eased off' : 'Plan updated'} · ${now.n} sessions, about ${now.hrs} h a week${(S.commit.club || []).length ? ' + club' : ''}`, 'ok');
+}
+// Bring this week's planner in line with the plan: keep everything done; clear planned sessions no longer in it; place new ones
+function plReflow() {
+  const mon = plMon(), items = plWeekItems(false), keys = new Set(items.map(x => x.key)), slots = plSlots().slice();
+  slots.forEach((k, i) => { if (!k) return; const it = plItem(k); if (!keys.has(k) && !(it && it.done)) slots[i] = ''; });
+  const c = S.commit || {}, place = (k, days) => { for (const d of days) { const idx = plDayIdx(d), j = idx.findIndex(x => !slots[x]); if (j >= 0) { slots[idx[j]] = k;
+      if (j >= 2) { S.planner.more = S.planner.more || {}; const m = (S.planner.more[mon] || [0, 0, 0, 0, 0, 0, 0]).slice(); m[d] = Math.max(m[d], j - 1); S.planner.more[mon] = m; } return; } } };
+  items.filter(x => !x.done && !slots.includes(x.key)).forEach(x => {
+    if (x.club) { const cd = c.club || [], n = +x.key.split('_').pop(); if (cd[n - 1] !== undefined) place(x.key, [cd[n - 1]]); return; }
+    if (x.custom || !(c.days && c.days.length)) return;
+    // the training day with the fewest sessions so far
+    const load = d => plDayIdx(d).filter(i => slots[i]).length;
+    place(x.key, c.days.slice().sort((a, b) => load(a) - load(b) || a - b));
+  });
+  plSet(slots);
+}
+const mpStep = (k, label, sub, val) => `<div class="mp-row"><div style="min-width:0"><div class="mp-t">${label}</div><div class="mp-s">${sub}</div></div>
+  <div class="mp-step"><button type="button" onclick="mpSet('${k}',-1)" ${val <= 0 ? 'disabled' : ''} aria-label="Fewer ${label}">−</button><b>${val}</b><button type="button" onclick="mpSet('${k}',1)" ${val >= COMMIT_MAX[k] ? 'disabled' : ''} aria-label="More ${label}">+</button></div></div>`;
+function tplMyPlan() {
+  const c = curCommit(), L = commitLoad(c), full = c.mode === 'full';
+  const days = (k, sel) => `<div class="su-chips su-days">${SU_DAYS.map((d, i) => `<button type="button" class="${sel.includes(i) ? 'on' : ''}" onclick="mpSet('${k}',${i})">${d}</button>`).join('')}</div>`;
+  return `<div class="page su-page"><button class="back-btn" onclick="S.view='tab';S.tab='profile';render()">${I.back} Profile</button>
+    <div class="page-header" style="padding-top:4px"><h1>Your training plan</h1><p>Turn it up or down any time. Everything you've logged stays.</p></div>
+    ${DEMO ? `<div class="demo-tag"><b>DEMO VERSION</b> · for your approval</div>` : ''}
+    <div class="card"><div class="su-total" style="font-size:14px">${full ? '🐉 <b>Full Anaconda programme</b>: ' : ''}About <b>${L.n} session${L.n === 1 ? '' : 's'}</b> and <b>${L.hrs} hours</b> a week${c.club.length ? `, plus club dragon boat on ${c.club.map(d => SU_DAYS[d]).join(', ')}` : ''}.</div>
+      ${mpStep('gym', 'Gym', 'Sessions a week · about 45 min', c.gym)}
+      ${mpStep('oc1', 'Paddle', 'OC1, K1 or paddle erg', c.oc1)}
+      ${c.oc1 ? `<div class="mp-row"><div><div class="mp-t">1-minute test</div><div class="mp-s">Once a week</div></div><div class="su-chips" style="margin:0;grid-template-columns:repeat(2,64px)">${[[true, 'On'], [false, 'Off']].map(([v, l]) => `<button type="button" class="${c.onemin === v ? 'on' : ''}" style="padding:10px 4px" onclick="mpSet('onemin',${v})">${l}</button>`).join('')}</div></div>` : ''}
+      ${mpStep('erg', 'Rowing erg', 'Concept2-style rowing machine', c.erg)}
+      <p class="su-p" style="margin-top:10px">Tests are always kept first, so your results still compare with the crew. Sessions you drop show as "not in your plan": you can still do them as extras.</p></div>
+    <div class="section-title">Time per session</div>
+    <div class="card">${suChipsMp('mins', SU_MINS.map(m => [m, m === 75 ? '75+' : m + ' min']), c.mins)}</div>
+    <div class="section-title">Your training days</div>
+    <div class="card"><p class="su-p" style="margin-top:0">Your sessions go on these days in the week planner.${full ? ' Pick days to turn the full programme into your own plan.' : ''}</p>${days('days', c.days)}</div>
+    <div class="section-title">Club dragon boat days</div>
+    <div class="card">${days('club', c.club)}</div>
+    <div class="su-nav"><button class="btn btn-ghost su-btn" onclick="openSetup()">Answer the setup questions again</button></div>
+  </div>`;
+}
+const suChipsMp = (k, opts, cur) => `<div class="su-chips" style="margin-top:0">${opts.map(([v, l]) => `<button type="button" class="${cur === v ? 'on' : ''}" onclick="mpSet('${k}',${JSON.stringify(v)})">${l}</button>`).join('')}</div>`;
 
 // ═══════════════ PROFILE ═══════════════
 // ═══════════════ TREND CHART (body weight + exercise graphs) ═══════════════
@@ -5107,7 +5178,7 @@ function tplProfile() {
       </div>
     </div>
     `, backupDue())}
-    <button class="pgroup fb-row" onclick="openSetup()"><span class="pg-t">🎯 Your training plan</span><span class="pg-s">${h(commitSummary(S.commit))} · change</span>${I.chevron}</button>
+    <button class="pgroup fb-row" onclick="openMyPlan()"><span class="pg-t">🎯 Your training plan</span><span class="pg-s">${h(commitSummary(S.commit))} · step up or ease off</span>${I.chevron}</button>
     <button class="pgroup fb-row" onclick="openFeedback()"><span class="pg-t">💬 Send feedback</span><span class="pg-s">Tell Darren what works and what doesn't</span>${I.chevron}</button>
     ${group('help', 'Help', 'User guide · useful links', `${tplUsefulLinks()}`)}
     <input type="file" id="restoreInput" accept=".json,application/json" style="display:none" onchange="restoreData(this)">
@@ -5119,7 +5190,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (31) · Anaconda Vault 1.6.1 · log club dragon boat sessions';
+const APP_VERSION = '29 Nov 2026 (32) · Anaconda Vault 1.6.2 · step up or ease off your plan';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
