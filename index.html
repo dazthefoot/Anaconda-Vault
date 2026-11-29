@@ -813,11 +813,8 @@ body::before{content:'';position:fixed;inset:0;background-image:var(--scale-pat)
 .trk-seg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;background:var(--surface-2);border:1.5px solid var(--border);color:var(--text-secondary);font-family:inherit}
 .trk-seg button b{font-size:13px;color:var(--text-primary)}.trk-seg button small{font-size:11px;color:var(--text-muted)}.trk-seg .ti{font-size:20px}
 .trk-seg button.on{background:rgba(51,195,93,.14);border-color:#33C35D;box-shadow:0 0 0 3px rgba(51,195,93,.15)}.trk-seg button.on small{color:#F2E205}
-.om-card{display:flex;align-items:center;gap:12px;cursor:pointer;border-left:3px solid #4CC9F0}
-.om-card.due{border-color:#F2E205;box-shadow:0 0 0 1px rgba(242,226,5,.35)}
-.om-ic{font-size:26px}.om-k{font-size:10.5px;font-weight:800;color:#4CC9F0;text-transform:uppercase;letter-spacing:.6px}.om-card.due .om-k{color:#F2E205}
-.om-t{font-size:16px;font-weight:800;color:var(--text-primary)}.om-s{font-size:12px;color:var(--text-muted);margin-top:1px}
-.om-best{text-align:right}.om-best b{display:block;font-size:22px;color:#F2E205;letter-spacing:-.5px;line-height:1}.om-best small{font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:700}
+.om-k{font-size:10.5px;font-weight:800;color:#4CC9F0;text-transform:uppercase;letter-spacing:.6px}
+.om-done,.om-feed{margin-top:14px;font-size:13px;color:var(--text-secondary)}.om-done{color:#33C35D;font-weight:700}.om-done b{color:var(--text-primary)}
 .om-hero{text-align:center;padding:22px 16px}.om-big b{display:block;font-size:64px;font-weight:900;color:#F2E205;letter-spacing:-2px;line-height:1}
 .om-big span{display:block;font-size:12px;font-weight:800;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-top:4px}.om-big small{display:block;color:var(--text-muted);font-size:12px;margin-top:4px}
 .om-go{width:100%;margin-top:18px;font-size:16px;padding:16px}
@@ -826,8 +823,6 @@ body::before{content:'';position:fixed;inset:0;background-image:var(--scale-pat)
 .om-clock{font-size:96px;font-weight:900;color:var(--text-primary);letter-spacing:-3px;line-height:1.05;font-variant-numeric:tabular-nums;margin:8px 0 14px}
 .om-track{height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin:0 0 14px}.om-track span{display:block;height:100%;background:linear-gradient(90deg,#33C35D,#4CC9F0);transition:width .1s linear}
 .om-hint{font-size:12px;color:var(--text-muted);margin:0 0 14px}.om-in{font-size:28px;font-weight:800;text-align:center}
-.om-weeks{display:flex;flex-wrap:wrap;gap:6px}.om-weeks span{padding:6px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--text-secondary)}
-.om-weeks span.done{background:rgba(51,195,93,.15);border-color:#33C35D;color:#33C35D}.om-weeks span.now{border-color:#F2E205;color:#F2E205}.om-weeks span.past{opacity:.5}
 .om-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:10px}.om-stats b{display:block;font-size:20px;color:var(--text-primary)}.om-stats small{font-size:10px;color:var(--text-muted);text-transform:uppercase;font-weight:700}
 </style>
 </head>
@@ -2810,7 +2805,7 @@ function dragonFood() {
     if (!w.completed || w.fed === false) return;
     n += typeof w.food === 'number' ? w.food : wktFood(k).total;
   });
-  return n + cardioFoodEaten();
+  return n + cardioFoodEaten() + omFoodEaten();
 }
 // Completed workouts whose food is still waiting, oldest first, each with its food (catch-up worked out in order)
 function feedPlan() {
@@ -4255,7 +4250,7 @@ function tplStrandProgress(id, tabs) {
   const plan = STRANDS[id], sw = squadWeekNow();
   const ents = Object.entries(S.cardio).map(([k, e]) => { const m = k.match(CKEY_RE); return m && m[1] === id && cDone(e) ? {k, e, w: +m[2], n: +m[3]} : null; }).filter(Boolean)
     .sort((a, b) => (a.e.date || '').localeCompare(b.e.date || ''));
-  const head = `<div class="page-header"><h1>Progress</h1><p>${h(plan.name)}</p></div>${tplProgTabs(tabs, id)}${id === 'oc1' ? `<div class="section-title">1-minute test</div>${tplOneMinCard('progress')}` : ''}`;
+  const head = `<div class="page-header"><h1>Progress</h1><p>${h(plan.name)}</p></div>${tplProgTabs(tabs, id)}`;
   const exportCard = `<div class="section-title">Data</div><div class="card" style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:14px;font-weight:700;color:var(--text-primary)">Export training data</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">Excel file for your coach: gym, water, erg and bodyweight</div></div><button class="btn btn-ghost btn-sm" onclick="doExport()">Excel</button></div>`;
   if (!ents.length) return `<div class="page">${head}<div class="card" style="text-align:center;padding:24px"><div style="font-size:30px">${id === 'erg' ? '🚣' : '🛶'}</div><p style="font-size:14px;color:var(--text-muted);margin-top:6px">Log your first ${h(plan.short)} session to see your progress here.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openStrand('${id}')">Open ${h(plan.short)} plan</button></div>${exportCard}</div>`;
   const mins = ents.reduce((a, x) => a + (+x.e.dur || 0), 0), km = ents.reduce((a, x) => a + (+x.e.dist || 0), 0) / 1000;
@@ -4858,7 +4853,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (3) · Anaconda Vault 1.2 · 1-minute paddle erg test';
+const APP_VERSION = '29 Nov 2026 (4) · Anaconda Vault 1.3 · 1-min test in the week planner';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5391,7 +5386,6 @@ function tplHub() {
     ${tplInstall()}
     ${tplNewBlocks()}
     ${backupDue() ? `<button class="backup-strip" onclick="backupData()"><span>${S.lastBackup ? `Last backup ${Math.floor((Date.now() - new Date(S.lastBackup)) / 86400000)} days ago` : 'Your log isn\'t backed up yet'}</span><b>Save now</b></button>` : ''}
-    ${strandOn('oc1') && omDueNow() ? tplOneMinCard('today') : ''}
     ${planned}
     ${!hasPlanned && nexts.length ? `<div class="section-title" style="margin-top:0">Up next</div>${nexts.map(nextCard).join('')}` : ''}
     ${!hasPlanned && !nexts.length ? `<div class="card" style="text-align:center;color:var(--text-secondary);font-size:13.5px">All this week's sessions are done ✓ Enjoy the rest.</div>` : ''}
@@ -5450,23 +5444,25 @@ function openStrand(id) { S.tab = 'train'; S.view = 'strand'; S.strand = id; S.s
 // One strand: week chips, that week's sessions, coach notes, export
 // ═══════════════ 1-MINUTE PADDLE ERG TEST ═══════════════
 // The club test: as many metres as you can in one minute on the paddle erg. Saved in gv_onemin (in backup/restore).
-// Club test weeks (squad weeks): start of season, end of each block and the retest. Can be done any time too.
-const ONEMIN_WEEKS = [1, 11, 20, 26, 33, 38, 51];
+// It lives in the week planner: one "1-min test" card a week (key onemin_<Monday ISO>) to drop onto a day.
+// Opening it runs the 60-second timer; saving a score marks the card done and feeds the dragon.
+const PL_OM_RE = /^onemin_(\d{4}-\d{2}-\d{2})$/, OMFOOD = {base: 60, pb: 30}, OM_COLOR = '#F2E205', OM_INK = '#1F1D00';
 function cleanOneMin(a) {
   if (!Array.isArray(a)) return [];
   return a.filter(x => isObj(x) && isISODate(x.d) && Number.isFinite(+x.m) && +x.m >= 20 && +x.m <= 1500)
-    .map(x => ({id: String(x.id || (x.d + '-' + x.m)).slice(0, 40), d: x.d, m: Math.round(+x.m), r: Number.isFinite(+x.r) && +x.r >= 20 && +x.r <= 150 ? Math.round(+x.r) : 0, w: Number.isInteger(+x.w) && +x.w > 0 && +x.w < 400 ? +x.w : 0}))
+    .map(x => ({id: String(x.id || (x.d + '-' + x.m)).slice(0, 40), d: x.d, m: Math.round(+x.m), r: Number.isFinite(+x.r) && +x.r >= 20 && +x.r <= 150 ? Math.round(+x.r) : 0,
+      pk: PL_OM_RE.test(x.pk) ? x.pk : '', f: Number.isInteger(+x.f) && +x.f >= 0 && +x.f <= 200 ? +x.f : 0}))
     .sort((a, b) => a.d.localeCompare(b.d)).slice(-300);
 }
 S.onemin = cleanOneMin(readJSON('gv_onemin', [], Array.isArray));
 const saveOneMin = () => store.set('gv_onemin', JSON.stringify(S.onemin));
 const omBest = () => S.onemin.reduce((b, x) => !b || x.m > b.m ? x : b, null);
-const omNextWeek = () => { const sw = squadWeekNow(); return ONEMIN_WEEKS.find(w => w >= sw) || 0; };
-const omDueNow = () => { const sw = squadWeekNow(); return ONEMIN_WEEKS.includes(sw) && !S.onemin.some(x => x.w === sw); };
+const omFoodEaten = () => S.onemin.reduce((a, x) => a + (x.f || 0), 0);
+const omForKey = k => S.onemin.find(x => x.pk === k);
 const omDate = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
 const OM = {t: null, phase: '', end: 0, said: {}};
-function openOneMin() { if (S.view !== 'onemin') S.omBack = {view: S.view, tab: S.tab}; S.view = 'onemin'; S.omEntry = S.omEntry || null; render(); window.scrollTo(0, 0); document.body.scrollTop = 0; }
-function closeOneMin() { omHalt(); OM.phase = ''; const b = S.omBack || {view: 'tab', tab: 'train'}; S.view = b.view === 'onemin' ? 'tab' : b.view; S.tab = b.tab || S.tab; render(); }
+function openOneMin(k) { if (S.view !== 'onemin') S.omBack = {view: S.view, tab: S.tab}; S.omKey = PL_OM_RE.test(k) ? k : ''; S.view = 'onemin'; S.omEntry = null; OM.phase = ''; render(); window.scrollTo(0, 0); document.body.scrollTop = 0; }
+function closeOneMin() { omHalt(); OM.phase = ''; S.omEntry = null; const b = S.omBack || {view: 'tab', tab: 'home'}; S.view = b.view === 'onemin' ? 'tab' : b.view; S.tab = b.tab || S.tab; render(); }
 function omTone(freq, dur, vol) {
   const ac = audioCtx(); if (!ac) return;
   const go = () => { try { const t = ac.currentTime + 0.02, o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = freq;
@@ -5505,11 +5501,16 @@ function omSave() {
   if (!(m >= 20 && m <= 1500)) { showCopyToast('Enter the metres from the erg screen (for example 285)'); return; }
   if (!isISODate(d)) { showCopyToast('Pick the date of the test'); return; }
   const prev = omBest(), w = (() => { const n = Math.floor((new Date(d + 'T00:00:00') - new Date(S.premsStart + 'T00:00:00')) / 6048e5) + 1; return n > 0 ? n : 0; })();
-  S.onemin.push({id: Date.now().toString(36), d, m, r: r >= 20 && r <= 150 ? r : 0, w}); S.onemin = cleanOneMin(S.onemin); saveOneMin();
+  const pk = S.omKey || '', old = pk && omForKey(pk), pb = !!(prev && m > prev.m && (!old || prev.id !== old.id));
+  const f = old ? old.f : (pk ? OMFOOD.base + (pb ? OMFOOD.pb : 0) : 0);
+  const entry = {id: old ? old.id : Date.now().toString(36), d, m, r: r >= 20 && r <= 150 ? r : 0, w, pk, f};
+  S.onemin = cleanOneMin(old ? S.onemin.map(x => x.id === old.id ? entry : x) : S.onemin.concat(entry)); saveOneMin();
   S.omEntry = null; OM.phase = ''; render();
-  if (!prev) showCopyToast(`First 1-min test logged: ${m} m. That's your score to beat.`, 'ok');
-  else if (m > prev.m) { showCopyToast(`New best! ${m} m, ${m - prev.m} m more than before 🔥`, 'ok'); if (typeof celebrate === 'function') try { celebrate(); } catch (e) {} }
-  else showCopyToast(`Logged ${m} m · best is ${prev.m} m`, 'ok');
+  const food = !old && f ? ` · 🐉 +${f} dragon food` : '';
+  if (!prev) showCopyToast(`First 1-min test: ${m} m. That's your score to beat${food}`, 'ok');
+  else if (pb) showCopyToast(`New best! ${m} m, ${m - prev.m} m more than before 🔥${food}`, 'ok');
+  else showCopyToast(`Logged ${m} m · best is ${prev.m} m${food}`, 'ok');
+  if (food && typeof celebrate === 'function') try { celebrate(pb); } catch (e) {}
 }
 function omDelete(id) { const x = S.onemin.find(y => y.id === id); if (!x) return; if (!confirm(`Delete the ${x.m} m test from ${omDate(x.d)}?`)) return; S.onemin = S.onemin.filter(y => y.id !== id); saveOneMin(); render(); }
 function tplOneMinChart() {
@@ -5524,19 +5525,9 @@ function tplOneMinChart() {
       <text x="${X(i)}" y="${Y(x.m) - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#EAF5EC">${x.m}</text>
       <text x="${X(i)}" y="${H - 5}" text-anchor="middle" font-size="9" fill="#7FA294">${omDate(x.d)}</text>`).join('')}</svg>`;
 }
-// Small card for Today, the paddle plan and Paddle progress
-function tplOneMinCard(where) {
-  const b = omBest(), last = S.onemin[S.onemin.length - 1], due = omDueNow(), nx = omNextWeek(), sw = squadWeekNow();
-  const sub = due ? `Club test week · week ${sw}` : b ? `Best ${b.m} m${last && last !== b ? ` · last ${last.m} m` : ''}` : 'As many metres as you can in 60 seconds';
-  return `<div class="card om-card${due ? ' due' : ''}" onclick="openOneMin()" role="button">
-    <div class="om-ic">⏱️</div>
-    <div style="flex:1;min-width:0"><div class="om-k">${due ? 'Due this week' : 'Paddle erg'}</div><div class="om-t">1-minute test</div><div class="om-s">${h(sub)}${!due && nx && nx !== sw ? ` · next club test week ${nx}` : ''}</div></div>
-    ${b ? `<div class="om-best"><b>${b.m}</b><small>m best</small></div>` : `<div class="chevron">${I.chevron}</div>`}
-  </div>`;
-}
 function tplOneMin() {
-  const b = omBest(), E = S.omEntry, sw = squadWeekNow(), xs = S.onemin.slice().reverse();
-  const running = OM.phase === 'count' || OM.phase === 'go';
+  const b = omBest(), E = S.omEntry, xs = S.onemin.slice().reverse(), mine = S.omKey && omForKey(S.omKey);
+  const running = OM.phase === 'count' || OM.phase === 'go', prev0 = !!b;
   const avg = S.onemin.length ? Math.round(S.onemin.reduce((a, x) => a + x.m, 0) / S.onemin.length) : 0;
   const first = S.onemin[0];
   return `<div class="page om-page">
@@ -5559,17 +5550,22 @@ function tplOneMin() {
         <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="S.omEntry=null;OM.phase='';render()">Cancel</button></div>`
     : `<div class="card om-hero">
         ${b ? `<div class="om-big"><b>${b.m}</b><span>metres · your best</span><small>${omDate(b.d)}${first && first !== b ? ` · ${b.m - first.m >= 0 ? '+' : ''}${b.m - first.m} m since your first test` : ''}</small></div>` : `<div class="om-big"><b>?</b><span>metres · no test yet</span><small>Set your first score to beat</small></div>`}
-        <button class="btn btn-primary om-go" onclick="omStart()">⏱️ Start 1-minute timer</button>
+        ${mine ? `<div class="om-done">✓ This week's test: <b>${mine.m} m</b>${mine.f ? ` · 🐉 ${mine.f} food` : ''}</div>` : `<div class="om-feed">🐉 Save a score to feed your dragon ${OMFOOD.base} food${prev0 ? `, or ${OMFOOD.base + OMFOOD.pb} for a new best` : ''}</div>`}
+        <button class="btn btn-primary om-go" onclick="omStart()">⏱️ ${mine ? 'Redo the 1-minute test' : 'Start 1-minute timer'}</button>
         <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="omLogNew()">Log a result without the timer</button></div>`}
     ${!running ? `
-    <div class="section-title">Club test weeks</div>
-    <div class="card"><div class="om-weeks">${ONEMIN_WEEKS.map(w => { const done = S.onemin.some(x => x.w === w); return `<span class="${done ? 'done' : w === sw ? 'now' : w < sw ? 'past' : ''}">${done ? '✓ ' : ''}Wk ${w}</span>`; }).join('')}</div>
-      <p class="om-hint" style="text-align:left;margin:10px 0 0">The start of the season, the end of each training block and the final retest. Do one any time the club runs the test too: every result counts towards your best.</p></div>
     ${S.onemin.length >= 2 ? `<div class="section-title">Your results</div><div class="card">${tplOneMinChart()}<div class="om-stats"><div><b>${S.onemin.length}</b><small>tests</small></div><div><b>${avg}</b><small>avg m</small></div><div><b>${b ? b.m : '–'}</b><small>best m</small></div></div></div>` : ''}
     ${xs.length ? `<div class="section-title">History</div><div class="card-flush">${xs.map(x => `<div class="list-row" style="cursor:default"><div style="min-width:0"><div class="lr-title">${x.m} m${b && x.id === b.id ? ' <span class="badge badge-amber">Best</span>' : ''}</div><div class="lr-sub">${omDate(x.d)}${x.w ? ` · squad week ${x.w}` : ''}${x.r ? ` · ${x.r} spm` : ''}</div></div><button class="link-btn" style="color:var(--text-muted)" onclick="omDelete('${x.id}')">Delete</button></div>`).join('')}</div>` : ''}
     <div class="section-title">How to do it</div>
     <div class="card"><p class="om-hint" style="text-align:left;margin:0;line-height:1.55">Warm up for at least 10 minutes with 3 short bursts. Set the erg to show distance and reset it. Start the timer here, go on the beep, and keep the rate high and the stroke long. When the long tone sounds, stop and type in the metres. Use the same erg and damper setting each time so the results compare fairly. Juniors: technique before speed.</p></div>` : ''}
   </div>`;
+}
+// ── week planner hooks ──
+function omPlItem(k) {
+  const c = k.match(PL_OM_RE); if (!c) return null;
+  const e = omForKey(k);
+  return {key: k, type: 'onemin', color: OM_COLOR, opt: false, test: false, desc: 'onemin', title: '1-min test', sub: e ? `${e.m} m` : 'Paddle erg', long: '1-minute paddle erg test',
+    rx: e ? `${e.m} m in 60 seconds` : 'As many metres as you can in 60 seconds', done: !!e, onemin: true};
 }
 
 function tplStrand() {
@@ -5615,7 +5611,6 @@ function tplStrand() {
     </div>
     <div class="section-title">Sessions</div>
     <div class="card-flush">${ses.map(row).join('')}</div>`}
-    ${plan.id === 'oc1' ? `<div class="section-title">Club test</div>${tplOneMinCard('plan')}` : ''}
     ${plan.timer ? `<div class="section-title">Paddle timer</div>${tplPtSaved()}
     <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
       <div><div style="font-size:14px;font-weight:700;color:var(--text-primary)">🥁 Stroke-rate beat, intervals, GPS</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">${S.pt && S.pt.phase !== 'done' ? 'Running now' : 'Tap 🥁 on a session above, or paddle freely'}</div></div>
@@ -6310,9 +6305,9 @@ function clubAdd(k) {
 }
 const PL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PL_GYM_RE = /^(.+)_w(\d+)_p(\d+)_s(\d+)$/, PL_CAR_RE = CKEY_RE;
-const plInk = t => t === 'gym' ? '#04170C' : t === 'club' ? CLUB.ink : (TRAINING[t] && TRAINING[t].ink) || '#fff';
+const plInk = t => t === 'gym' ? '#04170C' : t === 'club' ? CLUB.ink : t === 'onemin' ? OM_INK : (TRAINING[t] && TRAINING[t].ink) || '#fff';
 function cleanPlanner(o) {
-  const out = {weeks: {}, early: {}, club: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k));
+  const out = {weeks: {}, early: {}, club: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k));
   if (!isObj(o)) return out;
   const cut = addDays(mondayISO(), -7 * 16);
   if (isObj(o.weeks)) Object.entries(o.weeks).forEach(([m, a]) => {
@@ -6320,13 +6315,14 @@ function cleanPlanner(o) {
     const seen = new Set(), arr = Array.from({length: 14}, (_, i) => { const k = ok(a[i]) && !seen.has(a[i]) ? a[i] : ''; if (k) seen.add(k); return k; });
     if (arr.some(Boolean)) out.weeks[m] = arr;
   });
-  if (isObj(o.early)) Object.keys(o.early).forEach(k => { if (ok(k) && !PL_CLUB_RE.test(k)) out.early[k] = 1; });
+  if (isObj(o.early)) Object.keys(o.early).forEach(k => { if (ok(k) && !PL_CLUB_RE.test(k) && !PL_OM_RE.test(k)) out.early[k] = 1; });
   if (isObj(o.club)) Object.entries(o.club).forEach(([m, n]) => { if (isISODate(m) && m >= cut && Number.isInteger(n) && n >= 0 && n <= CLUB.max) out.club[m] = n; });
   return out;
 }
 const plEarly = k => !!(S.planner && S.planner.early && S.planner.early[k]);
 const squadWeekOfDate = iso => Math.floor((new Date(mondayOf(iso) + 'T00:00:00') - new Date(SQUAD_START + 'T00:00:00')) / (7 * 86400000) + 0.5) + 1;
 function plItem(k) {
+  if (PL_OM_RE.test(k)) return omPlItem(k);
   const c = k.match(PL_CLUB_RE);
   if (c) return {key: k, type: 'club', n: +c[2], color: CLUB.color, opt: false, test: false, desc: 'club:' + c[2], title: CLUB.name, sub: 'With your club', long: CLUB.name, rx: 'Dragon boat session with your club', done: false, club: true};
   let m = k.match(PL_CAR_RE);
@@ -6354,12 +6350,13 @@ function plWeekItems(next) {
     if (w <= (p.weeks || 28)) { const pi = phaseForWeek(p, w); planSessions(p, pi).forEach((_, si) => out.push(wKey(p.id, w, pi, si))); }
   }
   STRAND_IDS.filter(strandOn).forEach(id => { const w = squadWeekNow() + (next ? 1 : 0); if (w >= 1) strandSessions(STRANDS[id], w).forEach(s => out.push(cKey(id, w, s.n))); });
+  if (!next && strandOn('oc1')) out.push(`onemin_${plMon()}`);
   if (!next) for (let i = 1; i <= clubCount(plMon()); i++) out.push(`club_${plMon()}_${i}`);
   return out.map(plItem).filter(Boolean);
 }
 const plMon = () => mondayISO();
 function plSlots() { const a = S.planner.weeks[plMon()]; return Array.isArray(a) ? a : Array(14).fill(''); }
-function plShown(k) { const it = plItem(k); return it && (it.club || strandOn(it.type)) ? it : null; }
+function plShown(k) { const it = plItem(k); return it && (it.club || (it.onemin && strandOn('oc1')) || strandOn(it.type)) ? it : null; }
 // Next week's shelf: no tests, nothing already done; a type unlocks when this week's core sessions of it are done or planned
 function plShelf() {
   const slots = plSlots(), mine = plWeekItems(false);
@@ -6436,6 +6433,7 @@ function plOpen(k) {
   const it = plItem(k); if (!it) return;
   S.plSel = null;
   if (it.club) { showCopyToast('Club Dragon boat is just for your diary: nothing to log'); plRefresh(); return; }
+  if (it.onemin) { openOneMin(k); return; }
   if (it.type === 'gym') {
     if (it.planId !== activePlan().id) { showCopyToast('That session belongs to a different plan'); return; }
     goWorkout(it.pi, it.si, it.w); window.scrollTo(0, 0);
@@ -6452,7 +6450,7 @@ function plTrayTabs(tab, tray, shelf, items, slots) {
   const nm = t => t === 'gym' ? 'Gym' : t === 'club' ? 'Club' : (STRANDS[t] && STRANDS[t].short) || t;
   const lbl = (t, c) => `<div class="pl-tl" style="--c:${c}"><span></span>${h(nm(t))}</div>`;
   // Short tray chips: "Legs & Core" not "Session 1: Legs & Core"; club = "Club · Dragon boat"
-  const chip = x => plChip(x.club ? {...x, title: 'Club', sub: 'Dragon boat'} : {...x, sub: String(x.sub || '').replace(/^Session\s*\d+\s*:\s*/i, '')}, {tray: true});
+  const chip = x => plChip(x.club ? {...x, title: 'Club', sub: 'Dragon boat'} : x.onemin ? x : {...x, sub: String(x.sub || '').replace(/^Session\s*\d+\s*:\s*/i, '')}, {tray: true});
   const colour = t => t === 'gym' ? '#33C35D' : t === 'club' ? CLUB.color : STRANDS[t].color;
   const seg = `<div class="pl-seg" role="tablist">
       <button role="tab" aria-selected="${tab === 'this'}" class="${tab === 'this' ? 'on' : ''}" onclick="S.plTab='this';S.plSel=null;plRefresh()">This week<b>${tray.length}</b></button>
@@ -6465,6 +6463,8 @@ function plTrayTabs(tab, tray, shelf, items, slots) {
       rows += `<div class="pl-trow">${lbl(t, colour(t))}<div class="pl-tchips">${left.length ? left.map(chip).join('')
         : `<span class="pl-tnote">${all.every(x => x.done) ? 'All done ✓' : `All ${all.length} planned ✓`}</span>`}</div></div>`;
     });
+    const omAll = items.filter(x => x.onemin), omLeft = tray.filter(x => x.onemin);
+    if (omAll.length) rows += `<div class="pl-trow"><div class="pl-tl" style="--c:${OM_COLOR}"><span></span>1-min</div><div class="pl-tchips">${omLeft.length ? omLeft.map(chip).join('') : `<span class="pl-tnote">${omAll[0].done ? `Done ✓ ${h(omAll[0].sub)}` : 'Planned ✓'}</span>`}</div></div>`;
     const mon = plMon(), n = clubCount(mon), clubLeft = tray.filter(x => x.club);
     rows += `<div class="pl-trow">${lbl('club', CLUB.color)}<div class="pl-tchips">${clubLeft.map(chip).join('')}${!clubLeft.length ? `<span class="pl-tnote">${n ? `${n} planned ✓` : 'None this week'}</span>` : ''}
       ${n < CLUB.max ? `<button class="pl-mini" onclick="clubAdd(1)" aria-label="Add a club session">+</button>` : ''}${n > 0 ? `<button class="pl-mini" onclick="clubAdd(-1)" aria-label="Remove one club session">−</button>` : ''}</div></div>`;
@@ -6506,7 +6506,7 @@ function tplPlanner() {
     return `<div class="pl-row${d === todayIdx ? ' today' : ''}"><div class="pl-day">${d === todayIdx ? 'Today' : PL_DAYS[d]}<span>${new Date(date + 'T00:00:00').getDate()} ${new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {month: 'short'})}</span></div>${box(0)}${box(1)}</div>`;
   };
   const bar = sel ? `<div class="pl-bar"><div class="t"><b style="color:var(--text-primary)">${h(sel.title)} · ${h(sel.sub)}</b><br>${selPlaced ? 'Tap another box to move it' : 'Tap a box to place it'}</div>
-      ${sel.locked || sel.club ? '' : `<button class="btn btn-primary btn-sm" onclick="plOpen('${sel.key}')">${sel.done ? 'View' : sel.type === 'gym' ? 'Start' : 'Log'}</button>`}
+      ${sel.locked || sel.club ? '' : `<button class="btn btn-primary btn-sm" onclick="plOpen('${sel.key}')">${sel.done ? 'View' : sel.type === 'gym' || sel.onemin ? 'Start' : 'Log'}</button>`}
       ${selPlaced ? `<button class="btn btn-ghost btn-sm" onclick="plRemove('${sel.key}')">Remove</button>` : ''}
       <button class="btn btn-ghost btn-sm" onclick="S.plSel=null;plRefresh()" aria-label="Cancel">✕</button></div>` : '';
   if (isCollapsed('planner')) {
@@ -6532,9 +6532,9 @@ function tplToday() {
   const its = [slots[d * 2], slots[d * 2 + 1]].map(k => k && plShown(k)).filter(Boolean);
   if (!its.length) return slots.some(Boolean) ? `<div class="backup-nudge" style="margin:0 16px 8px;text-align:left">Today · nothing planned. Rest, or pick something from the planner below.</div>` : '';
   return `<div class="section-title" style="margin-top:0">Today</div>` + its.map(it => `<div class="today-card${it.opt ? ' opt' : ''}" style="--c:${it.color};--t:${plInk(it.type)}" onclick="plOpen('${it.key}')" role="button">
-      <div class="ic">${it.club ? '<span style="font-size:22px">🐉</span>' : strandIcon(it.type === 'gym' ? 'gym' : TRAINING[it.type].icon)}</div>
-      <div style="min-width:0"><div class="tt">${h(it.long)}${plEarly(it.key) ? ' · Early' : ''}</div><div class="ts">${h(it.type === 'gym' ? it.sub : it.rx)}${it.type !== 'gym' && !it.club && !it.opt && !it.test && TRAINING[it.type].rateTarget ? ` · 🎯 ${h(TRAINING[it.type].rateTarget)} spm` : ''}</div></div>
-      ${it.club ? '' : !it.done && it.type !== 'gym' && TRAINING[it.type].timer ? `<span class="tbtns"><button class="go timer" onclick="event.stopPropagation();openPaddle('${it.type}',${it.w},${it.n})">Start timer</button><span class="go">Log</span></span>` : `<span class="go">${it.done ? '✓ Done' : it.type === 'gym' ? 'Start' : 'Log'}</span>`}</div>`).join('');
+      <div class="ic">${it.onemin ? '<span style="font-size:22px">⏱️</span>' : it.club ? '<span style="font-size:22px">🐉</span>' : strandIcon(it.type === 'gym' ? 'gym' : TRAINING[it.type].icon)}</div>
+      <div style="min-width:0"><div class="tt">${h(it.long)}${plEarly(it.key) ? ' · Early' : ''}</div><div class="ts">${h(it.type === 'gym' ? it.sub : it.rx)}${it.type !== 'gym' && !it.club && !it.onemin && !it.opt && !it.test && TRAINING[it.type].rateTarget ? ` · 🎯 ${h(TRAINING[it.type].rateTarget)} spm` : ''}</div></div>
+      ${it.club ? '' : it.onemin ? `<span class="go">${it.done ? '✓ Done' : 'Start'}</span>` : !it.done && it.type !== 'gym' && TRAINING[it.type].timer ? `<span class="tbtns"><button class="go timer" onclick="event.stopPropagation();openPaddle('${it.type}',${it.w},${it.n})">Start timer</button><span class="go">Log</span></span>` : `<span class="go">${it.done ? '✓ Done' : it.type === 'gym' ? 'Start' : 'Log'}</span>`}</div>`).join('');
 }
 // Drag (pointer events, works with touch) + tap-to-select
 (function () {
