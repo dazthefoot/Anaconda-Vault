@@ -731,11 +731,21 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .pl-seg button.on b{background:#33C35D}
 .pl-seg button.on.nx b{background:#F2B84B;color:#2B1C00}
 .pl-trows{margin-bottom:10px}
-.pl-trow{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,0.07)}
+.pl-trow{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px 0;border-top:1px solid rgba(255,255,255,0.07)}
 .pl-trow:first-child{border-top:0}
-.pl-tl{width:50px;flex:none;padding-top:9px;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;color:var(--c)}
+.pl-tl{width:auto;flex:none;padding-top:0;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:0.4px;text-transform:uppercase;color:var(--c)}
 .pl-tl span{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-.pl-tchips{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:34px}
+.pl-tchips{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;align-items:stretch;min-height:34px}
+.pl-tchips .pl-tnote{grid-column:1 / -1;align-self:center}
+.pl-tchips .pl-mini{height:auto;min-height:38px}
+.pl-tchips .pl-addcu{grid-column:span 2;font-size:12px;color:var(--text-primary);border-style:dashed}
+.cu-sheet{padding:2px 2px 4px}.cu-h{font-size:18px;font-weight:900;margin:4px 0 10px}
+.cu-l{display:block;font-size:12px;font-weight:800;color:var(--text-secondary);margin-bottom:10px}.cu-l small{font-weight:500;color:var(--text-muted)}.cu-l .input,.cu-l textarea{width:100%;margin-top:4px;box-sizing:border-box}
+.cu-l textarea{resize:none;font:inherit;font-size:15px}
+.cu-mins{display:flex;align-items:center;gap:8px}.cu-mins .input{width:100px}.cu-mins span{font-size:13px;color:var(--text-secondary)}
+.cu-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cu-add{width:100%}.cu-del{width:100%;margin-top:8px;color:#FF8A8A}
+.cu-p{font-size:12px;color:var(--text-secondary);line-height:1.45;margin:8px 0 0}
+.cu-done{font-size:13px;font-weight:800;color:var(--green,#33C35D);margin:-4px 0 10px}
 .pl-tnote{font-size:12px;color:var(--text-secondary)}
 .pl-mini{min-width:30px;height:30px;border-radius:8px;border:1px solid var(--border,#1D3C34);background:transparent;color:var(--text-secondary);font-size:15px;font-weight:800;cursor:pointer}
 .pl-ahead{font-size:12px;color:#F2D08A;background:rgba(242,184,75,0.12);border-radius:10px;padding:8px 10px;margin:0 0 6px;line-height:1.4}
@@ -1919,7 +1929,7 @@ function fmtSet(eff, s, i) {
 
 function backupData() {
   const data = {app: 'Anaconda Vault', version: 1, savedAt: new Date().toISOString(),
-    workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
+    workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, custom: S.custom, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
     activePlanId: S.activePlanId, name: S.name, email: S.email, autoRest: S.autoRest, lockTimer: S.lockTimer, shareKg: S.shareKg, shareProg: S.shareProg, dragonName: S.dragonName, celebSound: S.celebSound, restSound: S.restSound, plannerOn: S.plannerOn, seenBlocks: S.seenBlocks, trumpsOn: S.trumpsOn, trumps: S.trumps, collapsed: S.collapsed, seasons: S.seasons, installSnooze: store.get('gv_install_snooze') || '', paddle: S.paddle, paddleRun: readJSON('gv_paddle_run', null, isObj)};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   // Share sheet on phones (Save to Files, Drive, email, WhatsApp): an iPhone home-screen app can get stuck on a plain download
@@ -1950,6 +1960,7 @@ function restoreData(input) {
     if (Array.isArray(d.bodyweight)) store.set('gv_bodyweight', JSON.stringify(cleanBW(d.bodyweight)));
     store.set('gv_cardio', JSON.stringify(cleanCardio(isObj(d.cardio) ? d.cardio : {})));
     store.set('gv_onemin', JSON.stringify(cleanOneMin(d.onemin)));
+    if (Array.isArray(d.custom)) store.set('gv_custom', JSON.stringify(cleanCustom(d.custom)));
     if (isObj(d.strands)) { store.set('gv_strands', JSON.stringify(cleanStrands(d.strands))); store.set('gv_strands_set', '1'); }
     if (typeof d.plannerOn === 'boolean') store.set('gv_planner_on', d.plannerOn ? 'on' : 'off');
     if (typeof d.trumpsOn === 'boolean') store.set('gv_trumps_on', d.trumpsOn ? 'on' : 'off');
@@ -2845,7 +2856,7 @@ function dragonFood() {
     if (!w.completed || w.fed === false) return;
     n += typeof w.food === 'number' ? w.food : wktFood(k).total;
   });
-  return n + cardioFoodEaten() + omFoodEaten();
+  return n + cardioFoodEaten() + omFoodEaten() + (S.custom ? customFoodEaten() : 0);
 }
 // Completed workouts whose food is still waiting, oldest first, each with its food (catch-up worked out in order)
 function feedPlan() {
@@ -4893,7 +4904,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (19) · Anaconda Vault 1.5.8 · up to 4 planner boxes a day';
+const APP_VERSION = '29 Nov 2026 (20) · Anaconda Vault 1.5.9 · custom training, tidier planner tray';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6439,9 +6450,9 @@ function clubAdd(k) {
 }
 const PL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PL_GYM_RE = /^(.+)_w(\d+)_p(\d+)_s(\d+)$/, PL_CAR_RE = CKEY_RE;
-const plInk = t => t === 'gym' ? '#04170C' : t === 'club' ? CLUB.ink : t === 'onemin' ? OM_INK : (TRAINING[t] && TRAINING[t].ink) || '#fff';
+const plInk = t => t === 'gym' ? '#04170C' : t === 'club' ? CLUB.ink : t === 'onemin' ? OM_INK : t === 'custom' ? CU_INK : (TRAINING[t] && TRAINING[t].ink) || '#fff';
 function cleanPlanner(o) {
-  const out = {weeks: {}, early: {}, club: {}, om: {}, more: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k));
+  const out = {weeks: {}, early: {}, club: {}, om: {}, more: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || PL_OM_RE.test(k) || /^custom_[a-z0-9]{3,16}$/.test(k));
   if (!isObj(o)) return out;
   const cut = addDays(mondayISO(), -7 * 16);
   if (isObj(o.weeks)) Object.entries(o.weeks).forEach(([m, a]) => {
@@ -6459,6 +6470,7 @@ const plEarly = k => !!(S.planner && S.planner.early && S.planner.early[k]);
 const squadWeekOfDate = iso => Math.floor((new Date(mondayOf(iso) + 'T00:00:00') - new Date(SQUAD_START + 'T00:00:00')) / (7 * 86400000) + 0.5) + 1;
 function plItem(k) {
   if (PL_OM_RE.test(k)) return omPlItem(k);
+  if (PL_CU_RE.test(k)) return cuItem(k);
   const c = k.match(PL_CLUB_RE);
   if (c) return {key: k, type: 'club', n: +c[2], color: CLUB.color, opt: false, test: false, desc: 'club:' + c[2], title: CLUB.name, sub: 'With your club', long: CLUB.name, rx: 'Dragon boat session with your club', done: false, club: true};
   let m = k.match(PL_CAR_RE);
@@ -6488,7 +6500,8 @@ function plWeekItems(next) {
   STRAND_IDS.filter(strandOn).forEach(id => { const w = squadWeekNow() + (next ? 1 : 0); if (w >= 1) strandSessions(STRANDS[id], w).forEach(s => out.push(cKey(id, w, s.n))); });
   if (!next && strandOn('oc1')) for (let i = 1; i <= omCount(plMon()); i++) out.push(omKeyN(plMon(), i));
   if (!next) for (let i = 1; i <= clubCount(plMon()); i++) out.push(`club_${plMon()}_${i}`);
-  return out.map(plItem).filter(Boolean);
+  if (!next) S.custom.filter(x => x.mon === plMon()).forEach(x => out.push('custom_' + x.id));
+  return out.map(plItem).filter(x => x && !x.opt);   // optional extras stay on the plan pages, not in the planner
 }
 const plMon = () => mondayISO();
 function plSlots() { const a = S.planner.weeks[plMon()]; return Array.isArray(a) ? (a.length >= 28 ? a : [...a, ...Array(28 - a.length).fill('')]) : Array(28).fill(''); }
@@ -6506,7 +6519,7 @@ function plMore(d, delta) {
   if (m.some(Boolean)) S.planner.more[mon] = m; else delete S.planner.more[mon];
   save(); plRefresh();
 }
-function plShown(k) { const it = plItem(k); return it && (it.club || (it.onemin && strandOn('oc1')) || strandOn(it.type)) ? it : null; }
+function plShown(k) { const it = plItem(k); return it && (it.club || it.custom || (it.onemin && strandOn('oc1')) || strandOn(it.type)) ? it : null; }
 // Next week's shelf: no tests, nothing already done; a type unlocks when this week's core sessions of it are done or planned
 function plShelf() {
   const slots = plSlots(), mine = plWeekItems(false);
@@ -6585,6 +6598,7 @@ function plOpen(k) {
   S.plSel = null;
   if (it.club) { showCopyToast('Club Dragon boat is just for your diary: nothing to log'); plRefresh(); return; }
   if (it.onemin) { openOneMin(k); return; }
+  if (it.custom) { openCustom(it.cid); return; }
   if (it.type === 'gym') {
     if (it.planId !== activePlan().id) { showCopyToast('That session belongs to a different plan'); return; }
     goWorkout(it.pi, it.si, it.w); window.scrollTo(0, 0);
@@ -6619,6 +6633,8 @@ function plTrayTabs(tab, tray, shelf, items, slots) {
     const mon = plMon(), n = clubCount(mon), clubLeft = tray.filter(x => x.club);
     rows += `<div class="pl-trow">${lbl('club', CLUB.color)}<div class="pl-tchips">${clubLeft.map(chip).join('')}${!clubLeft.length ? `<span class="pl-tnote">${n ? `${n} planned ✓` : 'None this week'}</span>` : ''}
       ${n < CLUB.max ? `<button class="pl-mini" onclick="clubAdd(1)" aria-label="Add a club session">+</button>` : ''}${n > 0 ? `<button class="pl-mini" onclick="clubAdd(-1)" aria-label="Remove one club session">−</button>` : ''}</div></div>`;
+    const cuAll = items.filter(x => x.custom), cuLeft = tray.filter(x => x.custom);
+    rows += `<div class="pl-trow"><div class="pl-tl" style="--c:${CU_COLOR}"><span></span>Custom</div><div class="pl-tchips">${cuLeft.map(chip).join('')}${!cuLeft.length && cuAll.length ? `<span class="pl-tnote">${cuAll.length} planned ✓</span>` : ''}<button class="pl-mini pl-addcu" onclick="openCustom()" aria-label="Add custom training">+ Add your own</button></div></div>`;
     return `${seg}<div class="pl-trows">${rows}</div>`;
   }
   const lockedGym = shelf.filter(x => x.type === 'gym' && x.locked);
@@ -6659,7 +6675,7 @@ function tplPlanner() {
     return `<div class="pl-row${d === todayIdx ? ' today' : ''}${n > 2 ? ' tall' : ''}"><div class="pl-day">${d === todayIdx ? 'Today' : PL_DAYS[d]}<span>${new Date(date + 'T00:00:00').getDate()} ${new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {month: 'short'})}</span>${ctl}</div>${idx.map(box).join('')}</div>`;
   };
   const bar = sel ? `<div class="pl-bar"><div class="t"><b style="color:var(--text-primary)">${h(sel.title)} · ${h(sel.sub)}</b><br>${selPlaced ? 'Tap another box to move it' : 'Tap a box to place it'}</div>
-      ${sel.locked || sel.club ? '' : `<button class="btn btn-primary btn-sm" onclick="plOpen('${sel.key}')">${sel.done ? 'View' : sel.type === 'gym' || sel.onemin ? 'Start' : 'Log'}</button>`}
+      ${sel.locked || sel.club ? '' : `<button class="btn btn-primary btn-sm" onclick="plOpen('${sel.key}')">${sel.done ? 'View' : sel.custom ? 'Open' : sel.type === 'gym' || sel.onemin ? 'Start' : 'Log'}</button>`}
       ${selPlaced ? `<button class="btn btn-ghost btn-sm" onclick="plRemove('${sel.key}')">Remove</button>` : ''}
       <button class="btn btn-ghost btn-sm" onclick="S.plSel=null;plRefresh()" aria-label="Cancel">✕</button></div>` : '';
   if (isCollapsed('planner')) {
@@ -6679,15 +6695,78 @@ function tplPlanner() {
     <p class="pl-hint">${!edit ? 'Locked, so scrolling can\'t move anything. Tap a planned workout to start or log it. Tap <b>Edit plan</b> to drag, move or remove workouts.</p>' : ''}${edit ? `Drag a workout into a day, or tap it and then tap a box. Need more than 2 on a day? Tap <b>+</b> under the date (up to 4). Tap a planned workout to start it, move it or remove it.${sug.some(Boolean) ? ' Faded boxes show what you usually do: tap to use it.' : ''} Tap <b>Done editing</b> to lock it again.</p>` : ''}
   </div>`;
 }
+
+// ── Custom training: anything else you do (swim, yoga, a club run…). Saved in gv_custom (in backup/restore):
+//   [{id, mon: Monday ISO of its week, name, mins, notes, d: date done ('' = not yet), f: dragon food it earned}]
+// Planner key custom_<id>. Food: CUFOOD.base when marked done, one a day and CUFOOD.perWeek a week.
+const PL_CU_RE = /^custom_([a-z0-9]{3,16})$/, CUFOOD = {base: 25, perWeek: 3}, CU_COLOR = '#F1EDE4', CU_INK = '#1A1A1A';
+function cleanCustom(a) {
+  if (!Array.isArray(a)) return [];
+  const seen = new Set();
+  return a.filter(x => isObj(x) && /^[a-z0-9]{3,16}$/.test(x.id) && isISODate(x.mon) && typeof x.name === 'string' && x.name.trim() && !seen.has(x.id) && seen.add(x.id))
+    .map(x => ({id: x.id, mon: x.mon, name: x.name.trim().slice(0, 40), mins: Number.isInteger(+x.mins) && +x.mins > 0 && +x.mins <= 600 ? +x.mins : 0,
+      notes: typeof x.notes === 'string' ? x.notes.trim().slice(0, 200) : '', d: isISODate(x.d) ? x.d : '', f: Number.isInteger(+x.f) && +x.f >= 0 && +x.f <= 100 ? +x.f : 0})).slice(-300);
+}
+S.custom = cleanCustom(readJSON('gv_custom', [], Array.isArray));
+const saveCustom = () => store.set('gv_custom', JSON.stringify(S.custom));
+const customFoodEaten = () => S.custom.reduce((a, x) => a + (x.d ? x.f || 0 : 0), 0);
+function cuItem(k) {
+  const m = k.match(PL_CU_RE), x = m && S.custom.find(y => y.id === m[1]); if (!x) return null;
+  const sub = x.mins ? `${x.mins} min` : 'Custom';
+  return {key: k, type: 'custom', custom: true, cid: x.id, color: CU_COLOR, opt: false, test: false, desc: 'custom:' + x.name.toLowerCase(), title: x.name, sub, long: x.name,
+    rx: [x.mins ? `${x.mins} min` : '', x.notes].filter(Boolean).join(' · ') || 'Custom training', done: !!x.d};
+}
+function cuFoodFor(mon, d) {
+  const fed = S.custom.filter(x => x.mon === mon && x.d && x.f > 0);
+  return fed.length >= CUFOOD.perWeek || fed.some(x => x.d === d) ? 0 : CUFOOD.base;
+}
+function openCustom(id) {
+  const x = id ? S.custom.find(y => y.id === id) : null;
+  const left = x ? 0 : CUFOOD.perWeek - S.custom.filter(y => y.mon === plMon() && y.d && y.f > 0).length;
+  trumpsSheet(`<div class="cu-sheet"><div class="cu-h">✏️ ${x ? h(x.name) : 'Custom training'}</div>
+    ${x && x.d ? `<div class="cu-done">✓ Done ${shortDay(x.d)}${x.f ? ` · 🐉 +${x.f} dragon food` : ''}</div>` : ''}
+    <label class="cu-l">What is it?<input class="input" id="cuName" maxlength="40" placeholder="e.g. Swim, yoga, club run" value="${x ? h(x.name) : ''}"></label>
+    <label class="cu-l">How long? <small>(optional)</small><div class="cu-mins"><input class="input" id="cuMins" type="number" inputmode="numeric" min="1" max="600" placeholder="45" value="${x && x.mins ? x.mins : ''}"><span>min</span></div></label>
+    <label class="cu-l">Notes <small>(optional)</small><textarea class="input" id="cuNotes" maxlength="200" rows="2" placeholder="e.g. 1 km easy, technique drills">${x ? h(x.notes) : ''}</textarea></label>
+    ${x ? `<div class="cu-btns"><button class="btn btn-ghost" onclick="cuSave('${x.id}')">Save changes</button>${x.d ? `<button class="btn btn-ghost" onclick="cuDone('${x.id}',false)">Not done</button>` : `<button class="btn btn-primary" onclick="cuDone('${x.id}',true)">✓ Mark done</button>`}</div>
+      <button class="btn btn-ghost cu-del" onclick="cuDelete('${x.id}')">Delete</button>`
+    : `<button class="btn btn-primary cu-add" onclick="cuSave()">Add to this week</button>
+      <p class="cu-p">It goes in the planner tray: drag it to a day. Mark it done to feed your dragon (${CUFOOD.base} food, up to ${CUFOOD.perWeek} custom sessions a week${left < CUFOOD.perWeek ? `, ${Math.max(0, left)} left this week` : ''}).</p>`}
+    <button class="btn btn-ghost tc-close" onclick="closeExChart()">Close</button></div>`);
+  if (!x) setTimeout(() => { const i = document.getElementById('cuName'); if (i) i.focus(); }, 250);
+}
+function cuSave(id) {
+  const name = (document.getElementById('cuName').value || '').trim(), mins = Math.round(+document.getElementById('cuMins').value || 0), notes = (document.getElementById('cuNotes').value || '').trim();
+  if (!name) { showCopyToast('Give it a name, for example Swim'); return; }
+  if (mins && !(mins >= 1 && mins <= 600)) { showCopyToast('Minutes: 1 to 600'); return; }
+  if (id) { const x = S.custom.find(y => y.id === id); if (x) Object.assign(x, {name: name.slice(0, 40), mins, notes: notes.slice(0, 200)}); }
+  else S.custom.push({id: Date.now().toString(36), mon: plMon(), name: name.slice(0, 40), mins, notes: notes.slice(0, 200), d: '', f: 0});
+  S.custom = cleanCustom(S.custom); saveCustom(); closeExChart(true);
+  if (!id) S.plTab = 'this';
+  plRefresh(); showCopyToast(id ? 'Saved' : `Added ${name} · drag it to a day`, 'ok');
+}
+function cuDone(id, on) {
+  const x = S.custom.find(y => y.id === id); if (!x) return;
+  if (on) { const d = isoLocal(new Date()); x.d = d; x.f = cuFoodFor(x.mon, d); }
+  else { x.d = ''; x.f = 0; }
+  saveCustom(); closeExChart(true); plRefresh();
+  if (on) { showCopyToast(x.f ? `${x.name} done · 🐉 +${x.f} dragon food` : `${x.name} done · no extra food (one custom session a day, ${CUFOOD.perWeek} a week)`, 'ok'); if (x.f && typeof celebrate === 'function') try { celebrate(false); } catch (e) {} }
+}
+function cuDelete(id) {
+  const x = S.custom.find(y => y.id === id); if (!x || !confirm(`Delete ${x.name}?`)) return;
+  S.custom = S.custom.filter(y => y.id !== id); saveCustom();
+  Object.keys(S.planner.weeks).forEach(m => { const a = S.planner.weeks[m], i = a.indexOf('custom_' + id); if (i >= 0) a[i] = ''; });
+  save(); closeExChart(true); plRefresh();
+}
 // Today's boxes as big cards at the top of Home
 function tplToday() {
   const slots = plSlots(), d = (new Date().getDay() + 6) % 7;
   const its = plDayIdx(d).map(i => slots[i]).map(k => k && plShown(k)).filter(Boolean);
   if (!its.length) return slots.some(Boolean) ? `<div class="backup-nudge" style="margin:0 16px 8px;text-align:left">Today · nothing planned. Rest, or pick something from the planner below.</div>` : '';
   return `<div class="section-title" style="margin-top:0">Today</div>` + its.map(it => `<div class="today-card${it.opt ? ' opt' : ''}" style="--c:${it.color};--t:${plInk(it.type)}" onclick="plOpen('${it.key}')" role="button">
-      <div class="ic">${it.onemin ? '<span style="font-size:22px">⏱️</span>' : it.club ? '<span style="font-size:22px">🐉</span>' : strandIcon(it.type === 'gym' ? 'gym' : TRAINING[it.type].icon)}</div>
-      <div style="min-width:0"><div class="tt">${h(it.long)}${plEarly(it.key) ? ' · Early' : ''}</div><div class="ts">${h(it.type === 'gym' ? it.sub : it.rx)}${it.type !== 'gym' && !it.club && !it.onemin && !it.opt && !it.test && TRAINING[it.type].rateTarget ? ` · 🎯 ${h(TRAINING[it.type].rateTarget)} spm` : ''}</div></div>
-      ${it.club ? '' : it.onemin ? `<span class="go">${it.done ? '✓ Done' : 'Start'}</span>` : !it.done && it.type !== 'gym' && TRAINING[it.type].timer ? `<span class="tbtns"><button class="go timer" onclick="event.stopPropagation();openPaddle('${it.type}',${it.w},${it.n})">Start timer</button><span class="go">Log</span></span>` : `<span class="go">${it.done ? '✓ Done' : it.type === 'gym' ? 'Start' : 'Log'}</span>`}</div>`).join('');
+      <div class="ic">${it.custom ? '<span style="font-size:22px">✏️</span>' : it.onemin ? '<span style="font-size:22px">⏱️</span>' : it.club ? '<span style="font-size:22px">🐉</span>' : strandIcon(it.type === 'gym' ? 'gym' : TRAINING[it.type].icon)}</div>
+      <div style="min-width:0"><div class="tt">${h(it.long)}${plEarly(it.key) ? ' · Early' : ''}</div><div class="ts">${h(it.type === 'gym' ? it.sub : it.rx)}${it.type !== 'gym' && !it.club && !it.onemin && !it.custom && !it.opt && !it.test && TRAINING[it.type].rateTarget ? ` · 🎯 ${h(TRAINING[it.type].rateTarget)} spm` : ''}</div></div>
+      ${it.club ? '' : it.custom ? `<span class="go">${it.done ? '✓ Done' : 'Log'}</span>` : it.onemin ? `<span class="go">${it.done ? '✓ Done' : 'Start'}</span>` : !it.done && it.type !== 'gym' && TRAINING[it.type].timer ? `<span class="tbtns"><button class="go timer" onclick="event.stopPropagation();openPaddle('${it.type}',${it.w},${it.n})">Start timer</button><span class="go">Log</span></span>` : `<span class="go">${it.done ? '✓ Done' : it.type === 'gym' ? 'Start' : 'Log'}</span>`}</div>`).join('');
 }
 // Drag (pointer events, works with touch) + tap-to-select
 (function () {
@@ -7771,6 +7850,7 @@ window.addEventListener('storage', e => {
   S.bodyweight = cleanBW(readJSON('gv_bodyweight', [], Array.isArray));
   S.cardio = cleanCardio(readJSON('gv_cardio', {}, isObj));
   S.onemin = cleanOneMin(readJSON('gv_onemin', [], Array.isArray));
+  if (typeof cleanCustom === 'function') S.custom = cleanCustom(readJSON('gv_custom', [], Array.isArray));
   S.planner = cleanPlanner(readJSON('gv_planner', {}, isObj)); S.plSel = null;
   S.seenBlocks = cleanSeenBlocks(readJSON('gv_seen_blocks', {}, isObj));
   S.strands = initStrands(); applyStrandTargets(); S.plannerOn = store.get('gv_planner_on') === 'on'; S.trumpsOn = store.get('gv_trumps_on') === 'on'; S.trumps = cleanTrumps(readJSON('gv_trumps', {}, isObj)); S.collapsed = cleanCollapsed(readJSON('gv_collapsed', {}, isObj));
