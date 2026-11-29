@@ -1346,7 +1346,7 @@ const SQUAD_START = '2026-11-30';
 const TRAINING = {
   oc1: {
     id: 'oc1', name: 'Paddle · OC1, K1 or paddle erg', short: 'Paddle', label: 'Paddle', icon: 'oc1', color: '#4CC9F0', ink: '#02203A',
-    sub: '2 sessions a week + optional · whole season', food: 13000, verb: 'paddled', testLabel: 'Time', distHint: '8000', fields: ['split'], kmOk: true, screen: 'watch', timeHint: '50:00.0', timeEntry: 'hms', rateTarget: '52–58', timer: true, optName: 'Extra paddle or Ski Erg', optShort: 'Extra',
+    sub: 'Long Hauls, ladders, starts and sprint sets · whole season', food: 13000, verb: 'paddled', testLabel: 'Time', distHint: '8000', fields: ['split'], kmOk: true, screen: 'watch', timeHint: '50:00.0', timeEntry: 'hms', rateTarget: '52–58', timer: true, optName: 'Extra paddle or Ski Erg', optShort: 'Extra',
     tipsTitle: 'Zones and notes',
     tips: [
       ['Zones', 'Z1 recovery (chatty) · Z2 steady aerobic (can talk in sentences) · Z3 tempo (short phrases) · Z4 threshold (a few words) · Z5 race pace (no words). Most of the winter is Z2: easy enough that you could keep going for ages.'],
@@ -1438,7 +1438,7 @@ const TRAINING = {
   },
   erg: {
     id: 'erg', name: 'Rowing erg', short: 'Erg', label: 'Rowing erg', icon: 'erg', color: '#B18CFF', ink: '#1A0B3A',
-    sub: '2 sessions a week · whole season', food: 12000, verb: 'rowed', testLabel: '2k', distHint: '6000', fields: ['split', 'rate', 'drag'], screen: 'erg screen', timeHint: '30:00.0',
+    sub: 'Steady State, pyramids, rate builders and race pieces · whole season', food: 12000, verb: 'rowed', testLabel: '2k', distHint: '6000', fields: ['split', 'rate', 'drag'], screen: 'erg screen', timeHint: '30:00.0',
     logTip: 'Drag factor about 125. {warmup} Take a photo of the erg screen for your coach.',
     reminder: 'Remember to send your coach the saved workout or a photo of the erg screen.',
     tipsTitle: 'Erg set-up and tips',
@@ -1533,6 +1533,183 @@ const TRAINING = {
     ],
   },
 };
+
+// ── The Anaconda paddle and erg plans (Nov 2026 rewrite). Same calendar, race weeks and test weeks as before, so test
+// results still compare; new session types, a technique theme for every paddle week, and fresh block names.
+(function () {
+  const W = (type, theme, a, b, o) => ({type, theme, s: [a, b], o: o || OPT[type] || OPT.Build});
+  const OPT = {
+    Build: ['Easy paddle 40 min Z1–Z2', 'Ski erg 30 min Z2'],
+    'Easy week': ['Easy paddle or swim 30 min', 'Mobility 20 min: hips, upper back, shoulders'],
+    'Race week': ['Mobility 20 min: hips, upper back, shoulders', 'Visualise the race: start, settle, finish'],
+    Test: ['Easy paddle 40 min Z1–Z2', 'Mobility 20 min'],
+  };
+  const LH = (min, extra) => ['Long Haul', `${min} min Z2${extra ? ' · ' + extra : ''}`];
+  const EVE = race => ['Race Eve', `30 min easy · 4 race starts (10 strokes), full rest · ${race} this weekend`];
+  const RACE = (wk, race, lab) => ({...wk, o: [`Race: ${lab}`, 'Mobility 20 min']});
+  const TT20 = ['Time Trial', '20 min maximal sustainable effort · even pace', 'dist20'];
+  const TT500 = c => ['Time Trial', `500 m max effort; standing start, same course as ${c}`, 'time500'];
+  const SS = n => ['Start & Settle', `${n} × 1 min start & settle (15 hard strokes, then race rhythm); 2 min easy`];
+  const OU = (n, m, r) => ['Over-Unders', `${n} × ${m} min over-unders (1 min Z4, 1 min Z3); ${r} min easy`];
+  const RL = ['Rate Ladder', '3 × 9 min rate steps 52, 56, 60 spm (3 min each); 2 min easy'];
+  TRAINING.oc1.blocks = [
+    {name: 'Block 1', title: 'Build the Base', start: '2026-11-30',
+      note: 'Winter on the water or the paddle erg: lots of steady Long Hauls, each with a technique theme, and one quality session a week that changes shape every week (ladders, over-unders, rate ladders, starts). Fit them around club sessions with an easy day between hard ones.',
+      weeks: [
+        W('Intro', 'Catch', LH(40, 'theme: bury the blade before you pull'), ['Ladder', '1-2-3-2-1 min Z3; 1 min easy']),
+        W('Build', 'Rotation', LH(45, 'theme: turn from the hips, not the arms'), OU(3, 6, 3)),
+        W('Build', 'Leg drive', LH(50, 'theme: push the footrest away'), ['Engine Room', '4 × 5 min Z4; 2 min easy']),
+        W('Christmas', 'Have fun', ['Fartlek', '35 min fartlek · 8 × 20 hard strokes whenever you like'], ['Skills', '30 min easy · 6 race starts (10 strokes), full rest'], ['Anything that moves: walk, swim, bike', 'Mobility 20 min']),
+        W('Build', 'Exit', LH(55, 'theme: clean exit at the hip'), RL),
+        W('Build', 'Rhythm', LH(60, 'theme: rhythm and timing'), SS(8)),
+        W('Build', 'Reach', LH(65, 'theme: long reach from the hips'), ['Ladder', '2-4-6-4-2 min Z4; 2 min easy']),
+        W('Easy week', 'Reset', ['Recovery Paddle', '40 min Z1–Z2 · relaxed and long'], ['Skills', '35 min easy · 6 race starts (10 strokes), full rest']),
+        W('Build', 'Pacing', LH(70, 'theme: even pacing'), ['Engine Room', '3 × 10 min Z4; 3 min easy']),
+        W('Build', 'Rate control', LH(70, 'last 10 min Z3'), OU(4, 6, 2)),
+        W('Test', 'Test week', TT20, TT500('last time')),
+        W('Easy week', 'Reset', ['Recovery Paddle', '40 min Z1–Z2'], ['Skills', '45 min technique · catch, rotation, exit']),
+      ]},
+    {name: 'Block 2', title: 'The Long Chase', start: '2027-02-22',
+      note: 'Pursuit season: Henley and Liverpool are about 7 km, 35-40 minutes flat out. Chase sessions build the pace you can hold for that long. Race weeks swap the hard session for a Race Eve.',
+      weeks: [
+        W('Build', 'Settle', LH(70, 'theme: settle into a pace you can hold'), ['Chase', '3 × 12 min pursuit pace Z3–Z4; 3 min easy']),
+        W('Build', 'Surges', LH(65, '6 × 30-stroke surges in the last 20 min'), OU(3, 10, 3)),
+        RACE(W('Race week', 'Henley', LH(40), EVE('Henley 7 km pursuit, Sun 14 Mar')), 'Henley 7 km pursuit (Sun 14 Mar)'),
+        W('Easy week', 'Steering', ['Recovery Paddle', '40 min Z1–Z2'], ['Skills', '45 min technique · steering line and buoy turns']),
+        W('Build', 'Long efforts', LH(75), ['Chase', '2 × 18 min pursuit pace Z3–Z4; 4 min easy']),
+        W('Build', 'Race sim', LH(70, 'last 10 min Z3'), ['Chase', '35 min continuous pursuit pace · last 5 min Z4']),
+        RACE(W('Race week', 'Henley', LH(45), EVE('Henley 7 km pursuit, Sun 11 Apr')), 'Henley 7 km pursuit (Sun 11 Apr)'),
+        RACE(W('Race week', 'Liverpool', ['Recovery Paddle', '40 min Z1–Z2'], EVE('National League Liverpool, Sun 18 Apr')), 'Liverpool 400 m + pursuit (Sun 18 Apr)'),
+      ]},
+    {name: 'Block 3', title: 'Speed Shift', start: '2027-04-19',
+      note: 'From pursuits to sprints: 200 m (about 50 s), 500 m (about 2 min) and 2 km. Short, fast Sprint Sets at 60-70 spm and starts every week.',
+      weeks: [
+        RACE(W('Race week', 'Starts', LH(55, '6 race starts in the middle'), EVE('Wraysbury 7.5 km pursuit, Sun 25 Apr')), 'Wraysbury pursuit (Sun 25 Apr)'),
+        RACE(W('Race week', 'Speed', ['Sprint Sets', '8 × 45 s race pace 60+ spm; 75 s easy'], EVE('Stockton 200 m · 500 m · 2 km, Sun 2 May')), 'Stockton (Sun 2 May)'),
+        W('Build', '500 m', LH(55), ['500 Sets', '5 × 2 min 500 m pace Z5; 3 min easy']),
+        W('Easy week', 'Starts', ['Recovery Paddle', '40 min Z2'], SS(6)),
+        W('Build', 'Top speed', LH(50), ['Ladder', '1-2-3-2-1 min Z5; 2 min easy']),
+        W('Test', 'Test week', ['Skills', '40 min Z2 · 4 race starts'], TT500('week 11')),
+        RACE(W('Race week', 'Speed', ['Sprint Sets', '10 × 30 s race pace 65+ spm; 90 s easy'], EVE('Salford 200 m · 450 m, Sun 6 Jun')), 'Salford (Sun 6 Jun)'),
+        W('Easy week', 'Reset', ['Recovery Paddle', '40 min Z2 technical'], ['Skills', '35 min easy · 6 race starts (10 strokes), full rest']),
+        W('Build', '2 km', LH(55), ['2K Rhythm', '4 × 3 min 2 km pace Z4–Z5; 2 min easy']),
+        RACE(W('Race week', 'Starts', SS(6), EVE('Caldecotte 200 m · 470 m, Sat 26 Jun')), 'Caldecotte (Sat 26 Jun)'),
+      ]},
+    {name: 'Block 4', title: 'Race Rhythm', start: '2027-06-28',
+      note: 'Regatta season: one steady paddle and one fast one each week, a 500 m test in week 38, then a two-week taper into the National Finals on our home water.',
+      weeks: [
+        RACE(W('Race week', 'Regatta', LH(45), EVE('Fairlop Waters, Sun 4 Jul')), 'Fairlop Waters (Sun 4 Jul)'),
+        W('Easy week', 'Reset', ['Recovery Paddle', '40 min Z2'], ['Skills', '35 min technique · 6 race starts, full rest']),
+        W('Build', '500 m', LH(55), ['500 Sets', '6 × 2 min 500 m pace Z5; 2 min easy']),
+        W('Build', '200 m', LH(55), ['Sprint Sets', '12 × 30 s race pace 65+ spm; 60 s easy']),
+        W('Build', '2 km', LH(50), ['2K Rhythm', '3 × 5 min 2 km pace Z4–Z5; 3 min easy']),
+        RACE(W('Race week', 'Regatta', LH(40), EVE('London Regatta Centre, Sun 8 Aug')), 'London Regatta Centre (Sun 8 Aug)'),
+        W('Build', 'Top speed', LH(55), ['Ladder', '1-2-3-2-1 min Z5; 2 min easy']),
+        W('Test', 'Test week', TT500('week 26'), ['Recovery Paddle', '40 min Z2 easy']),
+        W('Build', 'Starts', LH(50), SS(8)),
+        W('Easy week', 'Reset', ['Recovery Paddle', '40 min Z2'], ['Skills', '30 min easy · 6 race starts, full rest']),
+        W('Sharpen', 'Sharpen', LH(40, '6 race starts'), ['Sprint Sets', '6 × 45 s race pace 60+ spm; 2 min easy']),
+        {type: 'Finals week', theme: 'Finals', s: [['Recovery Paddle', '30 min easy · 4 race starts'], ['Race Eve', '20 min easy · 3 race starts · Thu or Fri before the Finals']], o: ['Race: National Finals, Holme Pierrepont (Sat 18 – Sun 19 Sep)', 'Mobility 20 min']},
+      ]},
+    {name: 'Block 5', title: 'Reset & Refuel', start: '2027-09-20',
+      note: "A week off structure after the Finals, then rebuild the base and fix the season's weak spots. Paddle on your other side in OC1 / K1. Tests in week 51 so next season starts with fresh numbers.",
+      weeks: [
+        W('Rest week', 'Rest', ['Easy', '30 min easy, any boat, just for fun'], ['Cross-train', '40 min walk, swim or bike, easy'], ['Rest', 'Mobility 20 min']),
+        W('Rebuild', 'Other side', LH(40, 'other side in OC1 / K1'), ['Skills', '35 min technique · film yourself from the bank']),
+        W('Rebuild', 'Have fun', LH(45), ['Fartlek', '40 min fartlek · 8 × 20 hard strokes whenever you like']),
+        W('Rebuild', 'Rotation', LH(50, 'theme: rotation'), OU(3, 6, 3)),
+        W('Build', 'Catch', LH(55, 'theme: catch'), ['Ladder', '1-2-3-4-3-2-1 min Z4; 1 min easy']),
+        W('Easy week', 'Reset', ['Recovery Paddle', '40 min Z2'], ['Skills', '40 min technique']),
+        W('Build', 'Rate control', LH(60), RL),
+        W('Build', 'Pacing', LH(65), ['Engine Room', '3 × 10 min Z4; 3 min easy']),
+        W('Test', 'Test week', TT20, TT500('before')),
+        W('Easy week', 'Reset', ['Recovery Paddle', '40 min Z1–Z2'], ['Skills', '45 min technique']),
+      ]},
+  ];
+  const E = (type, a, b) => ({type, s: [a, b]});
+  const ST = (x) => ['Steady State', x.includes('UT2') ? x : `${x} UT2 · 18-22 spm`], ER = (x) => ['Easy Row', x || '20 min easy · 18-22 spm'];
+  const EASY = t => E(t, ER(), ER('20 min easy · technique: legs, body, arms'));
+  const RB = ['Rate Builder', '3 × 6 min UT1 rate steps 20, 22, 24 spm (2 min each); 2 min easy'];
+  const EOU = (n, m, r) => ['Over-Unders', `${n} × ${m} min UT1/AT over-unders (1 min AT, 1 min UT1); ${r} min easy`];
+  const SPR = (n, r) => ['Sprint Starts', `${n} × 20 strokes hard from a standing start; ${r} easy`];
+  TRAINING.erg.blocks = [
+    {name: 'Block 1', title: 'Engine Room', start: '2026-11-30',
+      note: 'Mostly easy (UT2): you should be able to hold a conversation. Each week has one Steady State row and one session that changes shape: rate builders, pyramids, over-unders and threshold blocks. Leave a day between rows.',
+      warmup: 'Warm up 5-8 min before and cool down 3-5 min after (times exclude these).',
+      weeks: [
+        E('Getting started', ST('20 min UT2 · 18-22 spm · set the drag to 125'), ['2k familiarisation', '2,000 m steady: learn the test · comfortable rate', 'test2k']),
+        E('Getting started', ST('3 × 7 min UT2; 2 min rest · 18-22 spm'), RB),
+        E('Build', ST('25 min'), ['Pyramid', '2-4-6-4-2 min UT1; 2 min easy · 22-24 spm']),
+        E('Christmas', ER(), ['Power Tens', '25 min easy with 10 power strokes every 3 min']),
+        E('Build', ST('2 × 15 min UT2; 2 min rest · 18-22 spm'), EOU(4, 5, 2)),
+        E('Build', ST('30 min'), ['Threshold Blocks', '5 × 4 min AT; 2 min easy · 24-26 spm']),
+        E('Build', ST('3 × 10 min UT2; 2 min rest · rate 18, 20, 22'), ['Pyramid', '3-5-7-5-3 min UT1; 2 min easy · 22-24 spm']),
+        EASY('Easy week'),
+        E('Build', ST('35 min'), ['Threshold Blocks', '4 × 6 min AT; 2 min easy · 24-26 spm']),
+        E('Build', ST('2 × 18 min UT2; 2 min rest · 18-22 spm'), ['Broken 2k', '4 × 500 m at 2k pace; 2 min easy · 26-30 spm']),
+        E('Test', ER('20 min easy · 18-22 spm · 3 × 10 strokes at test rate'), ['2k test', '2,000 m test · even pace · compare with week 1', 'test2k']),
+        E('Easy week', ER(), ST('25 min')),
+      ]},
+    {name: 'Block 2', title: 'Threshold Push', start: '2027-02-22',
+      note: 'Longer threshold (AT) work to back up the 7 km pursuits: blocks, pyramids and over-unders. On race weeks both rows are easy.',
+      weeks: [
+        E('Build', ST('35 min'), ['Threshold Blocks', '3 × 8 min AT; 3 min easy · 24-26 spm']),
+        E('Build', ST('3 × 12 min UT2; 2 min rest · 18-22 spm'), EOU(3, 8, 3)),
+        E('Race week', ST('25 min'), ER('20 min easy · 3 × 10 strokes at race rate')),
+        EASY('Easy week'),
+        E('Build', ST('40 min'), ['Pyramid', '4-6-8-6-4 min AT; 2 min easy · 24-26 spm']),
+        E('Build', ST('2 × 20 min UT2; 3 min rest · 18-22 spm'), ['Threshold Blocks', '2 × 15 min AT; 4 min easy · 24-26 spm']),
+        E('Race week', ST('25 min'), ['Power Tens', '20 min easy with 10 power strokes every 4 min']),
+        EASY('Race week'),
+      ]},
+    {name: 'Block 3', title: 'Short & Sharp', start: '2027-04-19',
+      note: 'The water takes over, so the erg becomes short and sharp: standing starts, race pieces, a 500 m test (week 25) and a 2k test (week 29).',
+      weeks: [
+        E('Race week', ST('25 min'), ['Power Tens', '20 min easy with 10 power strokes every 3 min']),
+        E('Race week', ER(), SPR(8, '1 min')),
+        E('Build', ST('30 min'), ['Race Pieces', '10 × 45 s hard 30+ spm; 75 s easy']),
+        EASY('Easy week'),
+        E('Test', ER('20 min easy · 3 × 10 strokes at test rate'), ['500 m test', '500 m flat out from a standing start · drag 125', 'time500']),
+        E('Build', ST('30 min'), ['Race Pieces', '4 × 3 min TR; 3 min easy · 28-30 spm']),
+        E('Race week', ER(), SPR(6, '90 s')),
+        EASY('Easy week'),
+        E('Test', ST('25 min'), ['2k test', '2,000 m test · even pace · compare with week 11', 'test2k']),
+        E('Race week', ER(), ['Power Tens', '15 min easy with 10 power strokes every 3 min']),
+      ]},
+    {name: 'Block 4', title: 'Top-Up', start: '2027-06-28',
+      note: "Top-up only: short rows that keep your fitness without tiring you for the water. Skip the second row on race weeks if you're tired.",
+      weeks: [
+        E('Race week', ER(), ST('20 min')),
+        EASY('Easy week'),
+        E('Build', ST('30 min'), ['Race Pieces', '5 × 2 min TR; 2 min easy · 28-30 spm']),
+        E('Build', ST('25 min'), SPR(10, '1 min')),
+        E('Build', ST('30 min'), EOU(3, 6, 2)),
+        EASY('Race week'),
+        E('Build', ST('30 min'), ['Race Pieces', '8 × 1 min hard 30+ spm; 1 min easy']),
+        E('Test', ST('25 min'), ['500 m test', '500 m flat out from a standing start · compare with week 25', 'time500']),
+        E('Build', ST('30 min'), ['Broken 2k', '4 × 500 m at 2k pace; 2 min easy · 26-30 spm']),
+        EASY('Easy week'),
+        E('Sharpen', ST('20 min'), SPR(5, '2 min')),
+        E('Finals week', ER('15 min easy · 18-22 spm'), ER('15 min easy · 3 × 10 strokes at race rate')),
+      ]},
+    {name: 'Block 5', title: 'Rebuild', start: '2027-09-20',
+      note: 'Rest first, then rebuild with mostly UT2. 2k test in week 51 to compare with weeks 11 and 29.',
+      weeks: [
+        E('Rest week', ER('20 min easy · any rate'), ER('20 min easy · any rate')),
+        E('Rebuild', ST('3 × 7 min UT2; 2 min rest · 18-22 spm'), ST('25 min')),
+        E('Rebuild', ST('30 min'), RB),
+        E('Build', ST('35 min'), ['Pyramid', '2-4-6-4-2 min AT; 2 min easy · 24-26 spm']),
+        E('Build', ST('3 × 12 min UT2; 2 min rest · 18-22 spm'), ['Threshold Blocks', '4 × 6 min AT; 2 min easy · 24-26 spm']),
+        EASY('Easy week'),
+        E('Build', ST('40 min'), ['Broken 2k', '6 × 500 m at 2k pace; 2 min easy · 26-30 spm']),
+        E('Build', ST('30 min'), EOU(4, 6, 2)),
+        E('Test', ER('20 min easy · 3 × 10 strokes at test rate'), ['2k test', '2,000 m test · even pace · compare with weeks 11 and 29', 'test2k']),
+        E('Easy week', ER(), ST('25 min')),
+      ]},
+  ];
+  TRAINING.oc1.blocks.forEach(b => b.weeks.forEach(w => { w.phase = b.title; }));
+  TRAINING.erg.blocks.forEach(b => b.weeks.forEach(w => { w.phase = b.title; }));
+})();
 // ── Built from TRAINING (no need to edit below) ──
 const STRANDS = TRAINING, STRAND_IDS = Object.keys(TRAINING).filter(k => !TRAINING[k].retired);
 const OC1_PLAN = TRAINING.oc1, ERG_PLAN = TRAINING.erg;
@@ -1847,6 +2024,18 @@ function deriveSessions(ph, pi, t, gl) {
   const fr = rows.map(([id, sx], i) => levelRow(t === 'standard' ? {order: letters[i], id: sw[id] || id, sx, note: ''} : (r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 4 ? {...r, sx: r.sx.replace(/^\d+/, '4')} : r; })(trackRow(t, {order: letters[i], id: sw[id] || id, sx, note: ''}, pi, 9)), gl));
   return [...b, {name: `Session 4: ${nm}`, desc, rx: fr, exercises: fr.map(r => r.id)}];
 }
+
+// Gym focus on the water and the erg: endurance = longer steady sessions, power = race starts or power strokes in the
+// steady sessions, injury-proof = one rep fewer on hard intervals. Tests never change.
+function focusRx(rx, kind, planId) {
+  const f = typeof focusOf === 'function' ? focusOf() : 'balanced';
+  if (f === 'balanced' || f === 'strength' || typeof rx !== 'string' || /test|trial/i.test(kind || '') || /test/i.test(rx)) return rx;
+  const steady = /^(\d{2,3}) min\b/.test(rx) && /Z2|UT2/.test(rx) && !/easy/i.test(rx.split('·')[0]);
+  if (f === 'endurance' && steady) return rx.replace(/^(\d{2,3}) min/, (x, n) => `${Math.min(90, +n + 10)} min`);
+  if (f === 'power' && steady) return rx + (planId === 'erg' ? ' · + 6 × 10 power strokes' : ' · + 6 race starts (10 strokes) in the middle');
+  if (f === 'prehab' && /Z4|Z5|\bAT\b|\bTR\b|hard|race pace/i.test(rx)) return rx.replace(/^(\d+) × /, (x, n) => `${+n >= 4 ? +n - 1 : n} × `) + ' · stop a rep early if anything twinges';
+  return rx;
+}
 function trackDeloads() {
   if (S.track === 'senior') { const out = [42, 43, 46, 49]; for (let w = 4; w <= 40; w += 3) out.push(w); return out; }   // every 3rd week, starting at Christmas (wk 4)
   return ANACONDA_DELOADS;
@@ -1858,7 +2047,7 @@ function applyTrack() {
     (ph.base || (ph.base = ph.sessions.slice())).forEach((s, si) => { s.rx = focusRows(s.rxStd.map(r => t === 'standard' ? {...r} : trackRow(t, r, pi, si)), t, si, pi).map(r => levelRow(r, gl)); s.exercises = s.rx.map(r => r.id); });
     ph.sessions = deriveSessions(ph, pi, t, gl);
   });
-  Object.entries(TRAINING).forEach(([key, pl]) => { const lv = levelOf(key); pl.blocks.forEach(b => b.weeks.forEach(w => w.s.forEach(x => { x[1] = levelRx(trackRx(x.std, t), lv, x[0]); }))); });
+  Object.entries(TRAINING).forEach(([key, pl]) => { const lv = levelOf(key); pl.blocks.forEach(b => b.weeks.forEach(w => w.s.forEach(x => { x[1] = levelRx(focusRx(trackRx(x.std, t), x[0], key), lv, x[0]); }))); });
   applyTrackLifts();
 }
 function applyTrackLifts() {
@@ -5365,7 +5554,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (34) · Anaconda Vault 1.7 · gym focus: strength, power, endurance or injury-proof';
+const APP_VERSION = '29 Nov 2026 (35) · Anaconda Vault 1.8 · fresh Anaconda paddle and erg plans';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5844,7 +6033,7 @@ function trainingWeek() {
       cur && w === cur.last && sw > 0 ? `Last week of ${cur.name}${nb ? ` · ${nb.name} starts Mon ${shortDay(nb.start)}` : ' · next block coming soon'}` : ''].filter(Boolean);
     out.push({id, color: plan.color, ink: plInk(id), name: plan.name, label: plan.short === 'Erg' ? 'Rowing erg' : plan.name, done, total: core.length, open: `openStrand('${id}')`, timer: !!plan.timer,
       kicker: plan.name, title: !ses.length ? (nb ? `${nb.name} starts Mon ${shortDay(nb.start)}` : 'Next block coming soon') : cur ? `${cur.name}${cur.title ? ' · ' + cur.title : ''}` : 'Squad programme',
-      meta: !ses.length ? (plan.gap || 'Your coach will send the next plan') : sw === 0 ? `Starts Mon ${shortDay(SQUAD_START)}` : `Squad week ${w}${wk ? ' · ' + wk.type : ''}${plan.rateTarget ? ` · aim ${plan.rateTarget} spm` : ''}`, notes,
+      meta: !ses.length ? (plan.gap || 'Your coach will send the next plan') : sw === 0 ? `Starts Mon ${shortDay(SQUAD_START)}` : `Squad week ${w}${wk ? ' · ' + wk.type + (wk.theme && wk.theme !== wk.type ? ' · ' + wk.theme : '') : ''}${plan.rateTarget ? ` · aim ${plan.rateTarget} spm` : ''}`, notes,
       next: nxs && sw > 0 ? {kicker: `${plan.short} · Week ${w} · Session ${nxs.n}`, title: nxs.kind, sub: `${nxs.rx}${plan.rateTarget && !nxs.test ? ` · aim ${plan.rateTarget} spm` : ''}`,
         btns: plan.timer ? [{label: 'Start timer', primary: true, go: `openPaddle('${id}',${w},${nxs.n})`}, {label: 'Log', go: `openCardioLog('${id}',${w},${nxs.n})`}] : [{label: 'Log', primary: true, go: `openCardioLog('${id}',${w},${nxs.n})`}]} : null,
       nextLine: !ses.length ? '' : nxs ? `Session ${nxs.n} · ${nxs.kind}` : done >= core.length ? 'All done this week ✓' : 'Next session opens soon'});
@@ -6150,9 +6339,17 @@ const WHY = {
   hard: "Short, fast bursts at a high rate. Sharpens your speed and teaches you to stay strong when it hurts, with rest so each one counts.",
   pace2k: "Pieces at your target 2 km pace. Teaches your body exactly what race pace feels like so you can judge it on the day.",
   easyRow: "Easy rowing to recover and keep moving. Low effort, good technique, finish feeling better than you started.",
-  sharpen: "A light session with a few short, fast bursts. Keeps you sharp before a test or race without tiring you out."
+  sharpen: "A light session with a few short, fast bursts. Keeps you sharp before a test or race without tiring you out.",
+  overunder: "Swinging just above and just below your threshold teaches your body to clear the burn while still working hard, exactly what happens when a crew surges and settles in a race.",
+  ladder: "Pieces that step up and back down in length. The short ones let you go hard, the long ones test your pacing, and the shape keeps the session flying by.",
+  startsettle: "A dragon boat race is won in the first 20 strokes and the settle. Practise the explosive start, then drop smoothly into a long, powerful race rhythm.",
+  rateladder: "Steps up in stroke rate at the same effort. Teaches you to keep the stroke long and connected as the rate climbs, so race pace never feels rushed.",
+  fartlek: "Play with speed. Mostly easy paddling with hard bursts whenever you feel like it: fitness without the pressure of a set session.",
+  pyramid: "Pieces that build up and come back down. Holds a strong, steady effort for longer than you would manage in one go.",
+  ratebuild: "Same effort, rising stroke rate. Keeps the stroke long and the power on as the rate climbs.",
+  starts: "Explosive standing starts. Trains the first few strokes, where the most power is needed and races are often decided."
 };
-const WHY_PADDLE = {'aerobic':'aerobic','recovery':'recovery','tempo':'tempo','threshold':'threshold','pursuit pace':'pursuit','race pace':'race','speed':'race','2 km pace':'twok','technical':'technical','race prep':'raceprep','easy':'easy','cross-train':'cross'};
+const WHY_PADDLE = {'long haul':'aerobic','engine room':'threshold','over-unders':'overunder','ladder':'ladder','start & settle':'startsettle','sprint sets':'race','rate ladder':'rateladder','chase':'pursuit','500 sets':'race','2k rhythm':'twok','skills':'technical','recovery paddle':'recovery','race eve':'raceprep','fartlek':'fartlek','aerobic':'aerobic','recovery':'recovery','tempo':'tempo','threshold':'threshold','pursuit pace':'pursuit','race pace':'race','speed':'race','2 km pace':'twok','technical':'technical','race prep':'raceprep','easy':'easy','cross-train':'cross'};
 function sessionWhy(planId, s) {
   if (!s) return '';
   const rx = String(s.rx || '');
@@ -6161,6 +6358,9 @@ function sessionWhy(planId, s) {
   if (s.test === 'test2k') return /learn|familiar/i.test(rx + ' ' + s.kind) ? WHY.learn2k : WHY.test2k;
   if (s.optional) return WHY.extra;
   if (planId === 'erg') {
+    const ek = {'steady state': 'ut2', 'easy row': 'easyRow', 'rate builder': 'ratebuild', 'threshold blocks': 'at', 'broken 2k': 'pace2k', 'power tens': 'sharpen', 'sprint starts': 'starts', 'over-unders': 'at', 'pyramid': 'pyramid'}[String(s.kind || '').toLowerCase()];
+    if (ek) return WHY[ek];
+    if (String(s.kind || '').toLowerCase() === 'race pieces') return /\bTR\b/.test(rx) ? WHY.tr : WHY.hard;
     if (/easy/i.test(rx.split('·')[0]) && /strokes|\d+ s hard/i.test(rx)) return WHY.sharpen;
     if (/\bTR\b/.test(rx)) return WHY.tr;
     if (/2k pace/i.test(rx)) return WHY.pace2k;
@@ -6213,7 +6413,7 @@ function tplStrand() {
       <p style="font-size:13px;color:var(--text-primary);line-height:1.5;margin-top:8px;font-weight:700">${nb ? `${h(nb.name)}${nb.title ? ` · ${h(nb.title)}` : ''} starts Mon ${shortDay(nb.start)}` : 'The next block appears here once your coach sends it and the app is updated.'}</p>
     </div>` : `
     <div class="card" style="border-left:3px solid ${plan.color}">
-      <div style="font-size:11px;font-weight:800;color:${plan.color};text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Week ${w} · ${weekRange(w)} · ${h(wk.type)}</div>
+      <div style="font-size:11px;font-weight:800;color:${plan.color};text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Week ${w} · ${weekRange(w)} · ${h(wk.type)}${wk.theme && wk.theme !== wk.type ? ' · ' + h(wk.theme) : ''}</div>
       <p style="font-size:13px;color:var(--text-secondary);line-height:1.5">${[wk.phase, wk.warmup || cur.warmup, cur.note].filter(Boolean).map(h).join(' · ')}</p>
       ${w === cur.last ? `<p style="font-size:12px;color:var(--amber);font-weight:700;margin-top:8px">${nb ? `Last week of ${h(cur.name)} · ${h(nb.name)} starts Mon ${shortDay(nb.start)}` : `Last week of ${h(cur.name)} · your coach will send the next block`}</p>` : ''}
     </div>
@@ -7667,7 +7867,13 @@ const savePaddle = () => store.set('gv_paddle', JSON.stringify(S.paddle));
 function ptSegments(rx, warmMin) {
   const t = String(rx || '').replace(/[–—]/g, '-'), segs = [];
   let m;
-  if ((m = t.match(/(\d+)\s*[×x]\s*\(\s*(\d+)\s*min\s*([^,)]*),\s*(\d+)\s*(s|sec|min)\w*\s*off[^)]*\)(?:\s*;\s*(\d+)(?:\s*-\s*(\d+))?\s*min\s*([a-z ]*))?/i))) {
+  if ((m = t.match(/^(\d+(?:-\d+){2,})\s*min\s*([^;]*?)\s*;\s*(\d+)\s*(s|sec|min)\w*\s*([a-z ]*)/i))) {
+    const steps = m[1].split('-').map(Number), rec = +m[3] * (/^s/i.test(m[4]) ? 1 : 60), rl = (m[5] || 'easy').trim();
+    steps.forEach((n, i) => { segs.push({type: 'work', secs: n * 60, rep: i + 1, reps: steps.length, label: `${n} min ${m[2]}`.trim()}); if (i < steps.length - 1) segs.push({type: 'easy', secs: rec, label: `${m[3]} ${/^s/i.test(m[4]) ? 's' : 'min'} ${rl}`}); });
+  } else if ((m = t.match(/^(\d+)\s*[×x]\s*(\d+)\s*s\b\s*([^;]*?)\s*;\s*(\d+)\s*(s|sec|min)\w*\s*([a-z ]*)/i))) {
+    const reps = +m[1], rec = +m[4] * (/^s/i.test(m[5]) ? 1 : 60), rl = (m[6] || 'easy').trim();
+    for (let i = 1; i <= reps; i++) { segs.push({type: 'work', secs: +m[2], rep: i, reps, label: `${m[2]} s ${m[3]}`.trim()}); if (i < reps) segs.push({type: 'easy', secs: rec, label: `${m[4]} ${/^s/i.test(m[5]) ? 's' : 'min'} ${rl}`}); }
+  } else if ((m = t.match(/(\d+)\s*[×x]\s*\(\s*(\d+)\s*min\s*([^,)]*),\s*(\d+)\s*(s|sec|min)\w*\s*off[^)]*\)(?:\s*;\s*(\d+)(?:\s*-\s*(\d+))?\s*min\s*([a-z ]*))?/i))) {
     const reps = +m[1], work = +m[2] * 60, off = +m[4] * (/^s/i.test(m[5]) ? 1 : 60), lab = (m[3] || 'effort').trim();
     for (let i = 1; i <= reps; i++) { segs.push({type: 'work', secs: work, rep: i, reps, label: `${m[2]} min ${lab}`}); if (i < reps) segs.push({type: 'rest', secs: off, label: `${m[4]} ${/^s/i.test(m[5]) ? 's' : 'min'} off · no paddle`}); }
     if (m[6]) segs.push({type: 'cool', secs: +m[6] * 60, label: `${m[6]}${m[7] ? '–' + m[7] : ''} min ${(m[8] || 'easy').trim()}`});
