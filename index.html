@@ -1898,6 +1898,54 @@ function trackRow(track, r, pi, si) {
 }
 // Base (Standard) rows, kept so switching back is exact
 PREMS_PLAN.phases.forEach(ph => { ph.repsStd = ph.reps; ph.sessions.forEach(s => { s.rxStd = s.rx.map(r => ({...r})); }); });
+
+// ── Blocks inside each phase (3-5 weeks). Every block keeps the phase's two main lifts (so progress compares like with like),
+// swaps the supporting exercises for others that train the same movement, and has its own coaching cue.
+const PHASES5 = PREMS_PLAN.phases.slice();
+const WAVE_SPLIT = [[[1, 4], [5, 8]], [[9, 12], [13, 16], [17, 20]], [[21, 25], [26, 30]], [[31, 34], [35, 38], [39, 42]], [[43, 47], [48, 52]]];
+const WAVE_CUE = [
+  [['Learn', '3-second lowering on every rep, own the position'], ['Control', 'pause 2 seconds at the bottom of the main lifts']],
+  [['Build', 'add a little weight each week while the reps stay clean'], ['Heavy', 'one top set, then back-off sets about 10% lighter'], ['Peak', 'your heaviest sets of the phase, full rest between']],
+  [['Fast', 'pair the main lift with a jump or throw straight after'], ['Sharp', 'fewer reps, every one as fast as you can move it']],
+  [['Keep', 'short and crisp, leave 2 reps in the tank'], ['Maintain', 'hold your numbers, nothing new on race weeks'], ['Taper', 'fewer sets, same speed, arrive fresh for the Finals']],
+  [['Reset', 'one side at a time, even up your weak side'], ['Rebuild', 'back to steady 8-10s, then retest']],
+];
+// Same movement, different exercise
+const ROT = {
+  'px-split': ['px-lunge', 'px-stepup', 'px-slrdl'], 'px-lunge': ['px-stepup', 'px-split'], 'px-stepup': ['px-split', 'px-lunge'], 'px-slrdl-step': ['px-stepup', 'px-slrdl'], 'px-slrdl': ['px-stepup', 'px-split'],
+  'px-pallof': ['px-pallof-hold', 'px-deadbug', 'px-woodchop'], 'px-pallof-hold': ['px-pallof', 'px-sideplank'], 'px-hipthrust': ['px-slrdl', 'px-calf', 'px-stepup'], 'px-copenhagen': ['px-sideplank', 'px-pallof-hold'],
+  'px-kcablerow': ['px-sadbrow', 'px-seatedrow', 'px-csrow'], 'px-paddlepull': ['px-sadbrow', 'px-kcablerow', 'px-seatedrow'], 'px-sadbrow': ['px-seatedrow', 'px-csrow'],
+  'px-facepull': ['px-reardelt', 'px-cuff', 'px-bander'], 'px-reardelt': ['px-facepull', 'px-cuff'], 'px-hammer': ['px-curl', 'px-hammer'], 'px-curl': ['px-hammer'],
+  'px-landmine': ['px-seateddb', 'px-inclinedb', 'px-landmine'], 'px-woodchop': ['px-mbthrow', 'px-pallof', 'px-woodchop'], 'px-bander': ['px-cuff', 'px-facepull'], 'px-cuff': ['px-bander', 'px-reardelt'],
+  'px-deadbug': ['px-sideplank', 'px-pallof-hold'], 'px-sideplank': ['px-deadbug', 'px-copenhagen'], 'px-calf': ['px-stepup', 'px-calf'], 'px-pushdown': ['px-cgbench', 'px-pushdown'], 'px-ropes': ['px-explosive', 'px-ropes'],
+};
+// learn from the written plan whether an exercise is per leg / arm / side and whether it is timed
+const SX_UNIT = {}, SX_TIMED = {'px-sideplank': '20-30s', 'px-pallof-hold': '20-30s', 'px-copenhagen': '15-20s', 'px-hang': '20-30s', 'px-ropes': '30s'};
+PHASES5.forEach(ph => ph.sessions.forEach(se => se.rxStd.forEach(r => { const m = String(r.sx).match(/\/(leg|arm|side)\s*$/); if (m && !SX_UNIT[r.id]) SX_UNIT[r.id] = m[1]; })));
+Object.assign(SX_UNIT, {'px-lunge': 'leg', 'px-stepup': 'leg', 'px-slrdl': 'leg', 'px-split': 'leg', 'px-sadbrow': 'arm', 'px-csrow': 'arm', 'px-kcablerow': 'arm', 'px-landmine': 'arm', 'px-woodchop': 'side', 'px-mbthrow': 'side', 'px-pallof': 'side', 'px-pallof-hold': 'side', 'px-deadbug': 'side', 'px-sideplank': 'side', 'px-copenhagen': 'side'});
+['px-bbrow', 'px-seatedrow', 'px-wpullup', 'px-pullups', 'px-latpd', 'px-cgbench', 'px-ohp', 'px-ohp-push', 'px-inclinedb', 'px-seateddb', 'px-hipthrust', 'px-calf', 'px-facepull', 'px-reardelt', 'px-cuff', 'px-bander', 'px-curl', 'px-hammer', 'px-pushdown', 'px-jumpkb', 'px-explosive', 'px-ropes', 'px-hang'].forEach(id => { SX_UNIT[id] = ''; });
+function swapSx(sx, id) {
+  let t = String(sx).replace(/\s*\/(leg|arm|side)\s*$/, '');
+  const m = t.match(/^([^x]*x\s*)(.*)$/); if (!m) return sx;
+  let reps = m[2]; const timed = /s$/.test(reps.trim());
+  if (SX_TIMED[id] && !timed) reps = SX_TIMED[id]; else if (!SX_TIMED[id] && timed) reps = '10-12';
+  const u = SX_UNIT[id]; return m[1] + reps + (u ? ' /' + u : '');
+}
+function rotRows(rows, k) {
+  if (!k) return rows.map(r => ({...r}));
+  const out = rows.map(r => ({...r}));
+  out.forEach((r, i) => { if (i < 2 || !ROT[r.id]) return; const alts = ROT[r.id];
+    for (let j = 0; j < alts.length; j++) { const id = alts[(k - 1 + j) % alts.length]; if (id === r.id || out.some(x => x.id === id)) continue;
+      out[i] = {...r, id, sx: swapSx(r.sx, id), name: '', note: '', adapt: '', adaptV: undefined}; break; } });
+  return out;
+}
+PREMS_PLAN.phases = PHASES5.flatMap((ph, P) => WAVE_SPLIT[P].map(([a, b], k) => {
+  const [cue, how] = WAVE_CUE[P][k];
+  return {...ph, weeks: `${a}-${b}`, parent: P, wave: k, waves: WAVE_SPLIT[P].length, cue, how,
+    desc: `${ph.desc} Weeks ${a}-${b} · ${cue}: ${how}.`,
+    sessions: ph.sessions.map(se => { const rx = rotRows(se.rxStd, k).map((r, i) => i < 2 && !TRACK_POWER.includes(r.id) ? {...r, note: `${cue}: ${how}${r.note ? ' · ' + r.note : ''}`} : r);
+      return {...se, desc: `${se.desc} · ${cue}`, rxStd: rx, rx: rx.map(r => ({...r})), exercises: rx.map(r => r.id)}; })};
+}));
 let STD_MAIN_LIFTS = null;   // set once MAIN_LIFTS exists (further down the page)
 const SENIOR_MAIN_LIFTS = [
   {name:'Leg press', ids:['px-legpress']}, {name:'Trap bar deadlift', ids:['px-trapbar','px-deadlift']}, {name:'DB bench press', ids:['px-dbbench']},
@@ -1979,9 +2027,29 @@ const GYM_FOCUS = {
 };
 const focusOf = () => (S.prof && GYM_FOCUS[S.prof.focus]) ? S.prof.focus : 'balanced';
 const FX_RE = /^(\d+)(?:-(\d+))?\s*x\s*(\d+)(?:-(\d+))?(s?)(.*)$/i;
-function focusRows(rows, t, si, pi) {
+
+const FOCUS_ACC = {
+  strength:  [['px-slrdl', 'px-hipthrust', 'px-stepup'], ['px-wpullup', 'px-bbrow', 'px-sadbrow'], ['px-cgbench', 'px-ohp', 'px-inclinedb']],
+  power:     [['px-jumpkb', 'px-stepup', 'px-slrdl'], ['px-explosive', 'px-sadbrow', 'px-ropes'], ['px-mbthrow', 'px-ohp-push', 'px-landmine']],
+  endurance: [['px-lunge', 'px-stepup', 'px-calf'], ['px-seatedrow', 'px-sadbrow', 'px-ropes'], ['px-woodchop', 'px-inclinedb', 'px-deadbug']],
+  prehab:    [['px-slrdl', 'px-copenhagen', 'px-pallof-hold'], ['px-facepull', 'px-bander', 'px-sadbrow'], ['px-cuff', 'px-reardelt', 'px-deadbug']],
+};
+const FOCUS_SAFE = {junior: {'px-wpullup': 'px-pullups', 'px-ohp': 'px-seateddb', 'px-bbrow': 'px-csrow', 'px-cgbench': 'px-pushdown'}, senior: {'px-wpullup': 'px-latpd', 'px-ohp': 'px-seateddb', 'px-bbrow': 'px-csrow', 'px-ohp-push': 'px-seateddb', 'px-jumpkb': 'px-stepup', 'px-explosive': 'px-sadbrow'}};
+function focusPick(rows, f, t, si, wave) {
+  const pool = FOCUS_ACC[f] && FOCUS_ACC[f][si % 3]; if (!pool) return rows;
+  const safe = FOCUS_SAFE[t] || {}, slots = rows.map((r, i) => i).filter(i => i >= 2 && !/s\b|s \//.test(String(rows[i].sx).replace(/^[^x]*x\s*/, '')) && rows[i].order !== 'P' && rows[i].order !== 'X');
+  let used = 0;
+  for (let j = 0; j < pool.length && used < 2 && slots.length; j++) {
+    const id = safe[pool[(wave + j) % pool.length]] || pool[(wave + j) % pool.length];
+    if (rows.some(r => r.id === id)) continue;
+    const i = slots.shift(); rows[i] = {...rows[i], id, sx: swapSx(rows[i].sx, id), name: '', adapt: '', adaptV: undefined, note: `${GYM_FOCUS[f].name} focus pick`}; used++;
+  }
+  return rows;
+}
+function focusRows(rows, t, si, pi, wave) {
+  wave = wave || 0;
   const f = focusOf(); if (f === 'balanced') return rows;
-  const out = rows.map(r => ({...r})), add = (r, txt) => { r.note = (r.note ? r.note + ' · ' : '') + txt; };
+  const out = focusPick(rows.map(r => ({...r})), f, t, si, wave), add = (r, txt) => { r.note = (r.note ? r.note + ' · ' : '') + txt; };
   const isMain = r => { const m = String(r.sx).match(FX_RE); return m && !m[5] && !TRACK_POWER.includes(r.id); };
   const mains = out.filter(isMain).slice(0, 2), std = t === 'standard';
   const setSx = (r, sets, reps) => { const m = String(r.sx).match(FX_RE); r.sx = `${sets} x ${reps}${m[6]}`; };
@@ -1992,7 +2060,7 @@ function focusRows(rows, t, si, pi) {
   if (f === 'power') {
     const pw = out.find(r => TRACK_POWER.includes(r.id));
     if (pw) { const m = String(pw.sx).match(FX_RE); if (m) pw.sx = `${Math.min(4, +m[1] + 1)} x ${m[3]}${m[4] ? '-' + m[4] : ''}${m[6]}`; add(pw, 'Power focus: an extra set, full rest'); }
-    else out.push({order: 'P', id: ['px-jumpkb', 'px-explosive', 'px-mbthrow'][si % 3], sx: (t === 'junior' ? '3 x 5' : '4 x 3') + (si % 3 === 2 ? ' /side' : ''), note: 'Power focus: do this one first, straight after the warm-up, while you are fresh. Every rep fast' + (t === 'junior' ? ', light ball or bodyweight' : '')});
+    else if (!out.some(r => TRACK_POWER.includes(r.id))) out.push({order: 'P', id: ['px-jumpkb', 'px-explosive', 'px-mbthrow'][(si + wave) % 3], sx: (t === 'junior' ? '3 x 5' : '4 x 3') + (si % 3 === 2 ? ' /side' : ''), note: 'Power focus: do this one first, straight after the warm-up, while you are fresh. Every rep fast' + (t === 'junior' ? ', light ball or bodyweight' : '')});
     if (mains[0]) { const x = next(mains[0]); if (std && pi > 0 && x.hi > 5) setSx(mains[0], x.sets, '3-5'); add(mains[0], 'Power focus: about 70-80%, move it fast, stop when the speed drops'); }
   }
   if (f === 'endurance') out.forEach((r, i) => { const m = String(r.sx).match(FX_RE); if (!m || m[5]) return; const hi = +(m[4] || m[3]);
@@ -2000,7 +2068,7 @@ function focusRows(rows, t, si, pi) {
     if (i === 0) add(r, 'Endurance focus: 45-60 s rest, keep moving'); });
   if (f === 'prehab') {
     mains.forEach(r => add(r, 'Injury-proof focus: RPE 7 at most, perfect form'));
-    const pick = [['px-sideplank', 'px-pallof-hold'], ['px-bander', 'px-cuff'], ['px-facepull', 'px-reardelt']][si % 3], id = out.some(r => r.id === pick[0]) ? pick[1] : pick[0];
+    const pick = [['px-sideplank', 'px-pallof-hold', 'px-copenhagen'], ['px-bander', 'px-cuff', 'px-hang'], ['px-facepull', 'px-reardelt', 'px-deadbug']][si % 3].slice(), rr = wave % pick.length, ord = [...pick.slice(rr), ...pick.slice(0, rr)], id = ord.find(x => !out.some(r => r.id === x)) || ord[0];
     out.push({order: 'X', id, sx: /plank|hold/.test(id) ? '2 x 30s /side' : '2 x 15', note: 'Injury-proof extra: back, shoulder and wrist health'});
   }
   return out;
@@ -2014,19 +2082,40 @@ const FOCUS_DAY = {
 };
 const FD_SWAP = {junior: {'px-bench': 'px-dbbench', 'px-wpullup': 'px-pullups', 'px-ohp-push': 'px-seateddb'}, senior: {'px-bench': 'px-dbbench', 'px-wpullup': 'px-latpd', 'px-bbrow': 'px-csrow', 'px-ohp-push': 'px-seateddb', 'px-trapbar': 'px-legpress', 'px-jumpkb': 'px-jumpkb'}};
 function gymCount() { const c = S.commit; return c && c.mode === 'own' ? c.gym : 3; }
+
+// Fit a gym session to the time you have: keep the main lifts and focus extras first; 30 min = 4 exercises at most 3 sets
+function fitGym(rx) {
+  const c = S.commit, mins = c && c.mode === 'own' ? c.mins : 75; if (mins >= 75) return rx;
+  const max = mins <= 30 ? 4 : mins <= 45 ? 5 : 6; let keep = rx;
+  if (rx.length > max) { const pri = (r, i) => i < 2 ? 0 : (r.order === 'P' || r.order === 'X') ? 1 : 2 + i / 100;
+    const chosen = new Set(rx.map((r, i) => [pri(r, i), i]).sort((a, b) => a[0] - b[0]).slice(0, max).map(x => x[1])); keep = rx.filter((r, i) => chosen.has(i)); }
+  return mins <= 30 ? keep.map(r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 3 ? {...r, sx: r.sx.replace(/^\d+/, '3')} : r; }) : keep;
+}
 function deriveSessions(ph, pi, t, gl) {
   const b = ph.base, n = gymCount(), letters = 'ABCDEFGHIJ';
-  const mk = (name, desc, rows) => { const rx = rows.map((r, i) => ({...r, order: i < 9 && /^[A-Z]\d?$/.test(r.order) && rows.findIndex(x => x.order === r.order) === i ? r.order : letters[i]})); return {name, desc, rx, exercises: rx.map(r => r.id)}; };
-  if (n === 1) return [mk('Session 1: Full body', 'Drive, pull and press in one session', [...b[0].rx.slice(0, 3), ...b[1].rx.slice(0, 2), ...b[2].rx.slice(0, 2)])];
-  if (n === 2) return [mk('Session 1: Drive + Press', 'Legs, hips and pressing', [...b[0].rx.slice(0, 4), ...b[2].rx.slice(0, 2)]), mk('Session 2: Pull + Rotate', 'Back, grip and trunk rotation', [...b[1].rx.slice(0, 4), ...b[2].rx.slice(2, 4)])];
-  if (n < 4) return b.slice();
-  const [nm, desc, rows] = FOCUS_DAY[focusOf()], sw = FD_SWAP[t] || {};
+  const extra = i => b[i].rx.filter(r => r.order === 'P' || r.order === 'X');
+  const mk = (name, desc, rows) => { rows = fitGym(rows); const rx = rows.map((r, i) => ({...r, order: i < 9 && /^[A-Z]\d?$/.test(r.order) && rows.findIndex(x => x.order === r.order) === i ? r.order : letters[i]})); return {name, desc, rx, exercises: rx.map(r => r.id)}; };
+  if (n === 1) return [mk('Session 1: Full body', `Drive, pull and press in one session${ph.cue ? ' · ' + ph.cue : ''}`, [...b[0].rx.slice(0, 3), ...b[1].rx.slice(0, 2), ...b[2].rx.slice(0, 2), ...[...extra(0), ...extra(1), ...extra(2)].slice(0, 1)])];
+  if (n === 2) return [mk('Session 1: Drive + Press', `Legs, hips and pressing${ph.cue ? ' · ' + ph.cue : ''}`, [...b[0].rx.slice(0, 4), ...b[2].rx.slice(0, 2), ...extra(0)]), mk('Session 2: Pull + Rotate', `Back, grip and trunk rotation${ph.cue ? ' · ' + ph.cue : ''}`, [...b[1].rx.slice(0, 4), ...b[2].rx.slice(2, 4), ...[...extra(1), ...extra(2)].slice(0, 1)])];
+  const keepOrder = se => { const rx = fitGym(se.rx); return {...se, rx, exercises: rx.map(r => r.id)}; };
+  if (n < 4) return b.map(keepOrder);
+  const [nm, desc, rows0] = FOCUS_DAY[focusOf()], sw = FD_SWAP[t] || {}, rows = rotRows(rows0.map(([id, sx]) => ({id, sx})), ph.wave || 0).map(r => [r.id, r.sx]);
   const fr = rows.map(([id, sx], i) => levelRow(t === 'standard' ? {order: letters[i], id: sw[id] || id, sx, note: ''} : (r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 4 ? {...r, sx: r.sx.replace(/^\d+/, '4')} : r; })(trackRow(t, {order: letters[i], id: sw[id] || id, sx, note: ''}, pi, 9)), gl));
-  return [...b, {name: `Session 4: ${nm}`, desc, rx: fr, exercises: fr.map(r => r.id)}];
+  const fr2 = fitGym(fr);
+  return [...b.map(keepOrder), {name: `Session 4: ${nm}`, desc: `${desc}${ph.cue ? ' · ' + ph.cue : ''}`, rx: fr2, exercises: fr2.map(r => r.id)}];
 }
 
 // Gym focus on the water and the erg: endurance = longer steady sessions, power = race starts or power strokes in the
 // steady sessions, injury-proof = one rep fewer on hard intervals. Tests never change.
+
+function fitRx(rx, kind) {
+  const c = S.commit; if (!c || c.mode !== 'own' || c.mins >= 75 || typeof rx !== 'string' || /test|trial/i.test(kind || '') || /test/i.test(rx)) return rx;
+  const cap = Math.max(25, c.mins - 5);
+  let t = rx.replace(/^(\d{2,3}) min/, (x, n) => +n > cap ? `${Math.floor(cap / 5) * 5} min` : x);
+  const m = t.match(/^(\d+) × (\d+) min.*?; (\d+) min/);
+  if (m) { let n = +m[1]; const per = +m[2] + +m[3]; while (n > 2 && n * per > cap - 10) n--; if (n !== +m[1]) t = t.replace(/^\d+ × /, `${n} × `); }
+  return t;
+}
 function focusRx(rx, kind, planId) {
   const f = typeof focusOf === 'function' ? focusOf() : 'balanced';
   if (f === 'balanced' || f === 'strength' || typeof rx !== 'string' || /test|trial/i.test(kind || '') || /test/i.test(rx)) return rx;
@@ -2043,11 +2132,11 @@ function trackDeloads() {
 function applyTrack() {
   const t = TRACKS[S.track] ? S.track : 'standard', gl = levelOf('gym');
   PREMS_PLAN.phases.forEach((ph, pi) => {
-    ph.reps = t === 'standard' ? ph.repsStd : TRACK_REPS[t][pi];
-    (ph.base || (ph.base = ph.sessions.slice())).forEach((s, si) => { s.rx = focusRows(s.rxStd.map(r => t === 'standard' ? {...r} : trackRow(t, r, pi, si)), t, si, pi).map(r => levelRow(r, gl)); s.exercises = s.rx.map(r => r.id); });
+    ph.reps = t === 'standard' ? ph.repsStd : TRACK_REPS[t][ph.parent ?? pi];
+    (ph.base || (ph.base = ph.sessions.slice())).forEach((s, si) => { s.rx = focusRows(s.rxStd.map(r => t === 'standard' ? {...r} : trackRow(t, r, ph.parent ?? pi, si)), t, si, ph.parent ?? pi, ph.wave || 0).map(r => levelRow(r, gl)); s.exercises = s.rx.map(r => r.id); });
     ph.sessions = deriveSessions(ph, pi, t, gl);
   });
-  Object.entries(TRAINING).forEach(([key, pl]) => { const lv = levelOf(key); pl.blocks.forEach(b => b.weeks.forEach(w => w.s.forEach(x => { x[1] = levelRx(focusRx(trackRx(x.std, t), x[0], key), lv, x[0]); }))); });
+  Object.entries(TRAINING).forEach(([key, pl]) => { const lv = levelOf(key); pl.blocks.forEach(b => b.weeks.forEach(w => w.s.forEach(x => { x[1] = fitRx(levelRx(focusRx(trackRx(x.std, t), x[0], key), lv, x[0]), x[0]); }))); });
   applyTrackLifts();
 }
 function applyTrackLifts() {
@@ -2520,13 +2609,13 @@ function tplPrograms() {
     <div class="page-header" style="padding-top:0"><h1>Gym programme</h1><p>The Anaconda programme and your own custom plans</p></div>
     <div class="section-title">Featured</div>
     <div class="plan-hero gb" style="background:linear-gradient(135deg,${PREMS_PLAN.color} 0%,${PREMS_PLAN.color2} 100%)" onclick="openPlan('anaconda')">
-      <div class="plan-badge">Dragon Boat · 52 weeks · 4 phases</div>
+      <div class="plan-badge">Dragon Boat · 52 weeks · 5 phases · 12 blocks</div>
       <h2>${PREMS_PLAN.name}</h2>
       <p>${PREMS_PLAN.subtitle}</p>
     </div>
     <div class="card-flush">${PREMS_PLAN.phases.map((ph,i) => `<div class="list-row" onclick="S.activePlanId='anaconda';S.phaseIdx=${i};S.sessionIdx=0;S.view='week-select';save();render()">
       <div class="lr-left"><div class="lr-icon" style="background:${ph.color}22;color:${ph.color};font-weight:800;font-size:15px">${i+1}</div>
-      <div><div class="lr-title">${ph.name} <span style="font-weight:600;color:var(--text-muted);font-size:11px">Wk ${ph.weeks}</span></div><div class="lr-sub">${ph.focus} · ${ph.reps}</div></div></div>
+      <div><div class="lr-title">${ph.name}${ph.cue ? ' · ' + ph.cue : ''} <span style="font-weight:600;color:var(--text-muted);font-size:11px">Wk ${ph.weeks}</span></div><div class="lr-sub">${ph.focus} · ${ph.reps}</div></div></div>
       <div class="chevron">${I.chevron}</div></div>`).join('')}</div>
     <div class="section-title" style="display:flex;align-items:center;justify-content:space-between;padding-right:16px">
       <span>My plans</span>
@@ -5046,7 +5135,9 @@ const commitN = t => ownPlan() ? S.commit[t] : 99;
 // Which core sessions of a cardio week are in your plan (tests first, then in order)
 function pickCore(type, core) {
   const n = commitN(type); if (n >= core.length) return core;
-  const pick = [...core.filter(x => x.test), ...core.filter(x => !x.test)].slice(0, n);
+  const tests = core.filter(x => x.test), rest = core.filter(x => !x.test), w = (core[0] || {}).w || 1;
+  if (!tests.length && n === 1 && rest.length > 1) { const one = rest[w % 2 === 0 ? rest.length - 1 : 0]; return core.filter(x => x === one); }
+  const pick = [...tests, ...rest].slice(0, n);
   return core.filter(x => pick.includes(x));
 }
 const inPlanCardio = (type, w, s) => s.optional ? false : pickCore(type, strandSessions(STRANDS[type], w).filter(x => !x.optional)).some(x => x.n === s.n);
@@ -5072,6 +5163,7 @@ function suFinish(mode) {
   const next = mode === 'full' ? {gym: true, oc1: true, erg: true} : {gym: c.gym > 0, oc1: c.oc1 > 0, erg: c.erg > 0};
   S.strands = cleanStrands(next); applyStrandTargets(); store.set('gv_strands_set', '1'); markBlocksSeen();
   if (S.planner.club) delete S.planner.club[plMon()];   // this week's club count follows your club days
+  if (S.plannerOn || (mode === 'own' && c.days.length)) { const sl = plSlots().map(k => { const it = k && plItem(k); return it && (it.done || it.custom) ? k : ''; }); plSet(sl); if (S.planner.auto) delete S.planner.auto[plMon()]; if (!sl.some(Boolean)) plAutoFill(); else plReflow(); }
   if ((mode === 'own' && c.days.length) || (c.club && c.club.length)) { S.plannerOn = true; store.set('gv_planner_on', 'on'); if (S.planner.auto) delete S.planner.auto[plMon()]; }
   if (mode === 'full') { S.plannerOn = true; store.set('gv_planner_on', 'on'); if (S.planner.auto) delete S.planner.auto[plMon()]; }
   save(); S.su = null; S.view = 'tab'; S.tab = 'home'; render(); window.scrollTo(0, 0);
@@ -5084,20 +5176,40 @@ function commitSummary(c) {
   return cl.replace(/^ · /, '') ? [c.gym ? `Gym ${c.gym}` : '', c.oc1 ? `Paddle ${c.oc1}` : '', c.erg ? `Erg ${c.erg}` : ''].filter(Boolean).join(' · ') + ` a week · ${c.mins} min${cl}` : [c.gym ? `Gym ${c.gym}` : '', c.oc1 ? `Paddle ${c.oc1}` : '', c.erg ? `Erg ${c.erg}` : ''].filter(Boolean).join(' · ') + ` a week · ${c.mins} min`;
 }
 // Auto-place this week's sessions on your training days (once a week, only into an empty planner)
+
+// Planner placement like a coach: hard sessions (gym, intervals, tests, club) first, never two of the same type on one day,
+// avoid two hard sessions on one day or on back-to-back days, then fill the easy sessions onto the lightest days.
+const EASY_KINDS = ['long haul', 'recovery paddle', 'skills', 'steady state', 'easy row', 'fartlek', 'race eve', 'easy', 'cross-train', 'power tens'];
+function itemHard(it) {
+  if (!it) return 0; if (it.club || it.type === 'gym') return 2; if (it.onemin) return 1; if (it.custom) return 0;
+  const s = STRANDS[it.type] && strandSessions(STRANDS[it.type], it.w).find(x => x.n === it.n); if (!s) return 1;
+  return s.test ? 2 : EASY_KINDS.includes(String(s.kind).toLowerCase()) ? 0 : 2;
+}
+function plCoachPlace(items, slots, mon, days) {
+  const more = ((S.planner.more || {})[mon] || [0, 0, 0, 0, 0, 0, 0]).slice();
+  const tOf = it => it.club ? 'club' : it.onemin ? 'onemin' : it.custom ? 'custom' : it.type;
+  const on = d => plDayIdx(d).map(i => slots[i]).filter(Boolean).map(k => plItem(k)).filter(Boolean);
+  items.slice().sort((a, b) => itemHard(b) - itemHard(a)).forEach(it => {
+    const h = itemHard(it), t = tOf(it); let best = -1, bs = 1e9;
+    days.forEach(d => { const di = on(d); if (di.length >= 4) return;
+      const hard = di.filter(x => itemHard(x) >= 2).length, adj = [d - 1, d + 1].filter(x => x >= 0 && x <= 6).reduce((a, x) => a + on(x).filter(y => itemHard(y) >= 2).length, 0);
+      let sc = di.length * 3 + (di.some(x => tOf(x) === t) ? 25 : 0);
+      if (h >= 2) sc += hard * 12 + adj * 4; else if (h === 1) sc += hard * 2;
+      if (sc < bs) { bs = sc; best = d; } });
+    if (best < 0) return;
+    const idx = plDayIdx(best), j = idx.findIndex(x => !slots[x]); slots[idx[j]] = it.key; if (j >= 2) more[best] = Math.max(more[best], j - 1);
+  });
+  return more;
+}
 function plAutoFill() {
   const cd = (S.commit && S.commit.club) || [];
   if (!S.commit || (!(ownPlan() && S.commit.days.length) && !cd.length)) return;
   const mon = plMon(); S.planner.auto = S.planner.auto || {};
   if (S.planner.auto[mon] || plSlots().some(Boolean)) return;
   const items = ownPlan() ? plWeekItems(false).filter(x => !x.done && !x.club && !x.custom) : [];
-  const byType = ['gym', 'oc1', 'erg', 'onemin'].map(t => items.filter(x => (x.onemin ? 'onemin' : x.type) === t)), order = [];
-  while (byType.some(a => a.length)) byType.forEach(a => { if (a.length) order.push(a.shift()); });
-  const days = S.commit.days.length ? S.commit.days : cd, slots = Array(28).fill(''), more = [0, 0, 0, 0, 0, 0, 0];
+  const days = S.commit.days.length ? S.commit.days : cd, slots = Array(28).fill('');
   cd.forEach((d, i) => { if (i < clubCount(mon)) slots[plDayIdx(d)[0]] = `club_${mon}_${i + 1}`; });
-  order.forEach((it, i) => {
-    const d = days[i % days.length], idx = plDayIdx(d), j = idx.findIndex(k => !slots[k]); if (j < 0) return;
-    slots[idx[j]] = it.key; if (j >= 2) more[d] = Math.max(more[d], j - 1);
-  });
+  const more = plCoachPlace(items, slots, mon, days);
   S.planner.auto[mon] = 1;
   if (slots.some(Boolean)) { S.planner.weeks[mon] = slots; if (more.some(Boolean)) { S.planner.more = S.planner.more || {}; S.planner.more[mon] = more; } }
   save();
@@ -5235,11 +5347,9 @@ function plReflow() {
       if (j >= 2) { S.planner.more = S.planner.more || {}; const m = (S.planner.more[mon] || [0, 0, 0, 0, 0, 0, 0]).slice(); m[d] = Math.max(m[d], j - 1); S.planner.more[mon] = m; } return; } } };
   items.filter(x => !x.done && !slots.includes(x.key)).forEach(x => {
     if (x.club) { const cd = c.club || [], n = +x.key.split('_').pop(); if (cd[n - 1] !== undefined) place(x.key, [cd[n - 1]]); return; }
-    if (x.custom || !(c.days && c.days.length)) return;
-    // the training day with the fewest sessions so far
-    const load = d => plDayIdx(d).filter(i => slots[i]).length;
-    place(x.key, c.days.slice().sort((a, b) => load(a) - load(b) || a - b));
   });
+  if (c.days && c.days.length) { const todo = items.filter(x => !x.done && !x.club && !x.custom && !slots.includes(x.key));
+    if (todo.length) { const m = plCoachPlace(todo, slots, mon, c.days); if (m.some(Boolean)) { S.planner.more = S.planner.more || {}; S.planner.more[mon] = m; } } }
   plSet(slots);
 }
 const mpStep = (k, label, sub, val) => `<div class="mp-row"><div style="min-width:0"><div class="mp-t">${label}</div><div class="mp-s">${sub}</div></div>
@@ -5554,7 +5664,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (35) · Anaconda Vault 1.8 · fresh Anaconda paddle and erg plans';
+const APP_VERSION = '29 Nov 2026 (36) · Anaconda Vault 1.9 · smarter builder: rotating blocks, focus exercises, time-fitted sessions, spaced hard days';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -5852,7 +5962,7 @@ const mondayOf = iso => { const d = new Date(iso); d.setHours(0, 0, 0, 0); d.set
 function strandSessions(plan, w) {
   const wk = plan.weeks[w - 1];
   if (!wk) return [];
-  const out = wk.s.map((x, i) => ({n: i + 1, kind: x[0], rx: x[1], test: x[2] || '', optional: false}));
+  const out = wk.s.map((x, i) => ({n: i + 1, kind: x[0], rx: x[1], test: x[2] || '', optional: false, w}));
   (wk.o || []).forEach((rx, i) => out.push({n: wk.s.length + i + 1, kind: plan.optName || 'Optional', rx, test: '', optional: true}));
   return out;
 }
@@ -6050,7 +6160,7 @@ function tplSeasonHero() {
   const main = RACES.find(r => r.main && daysUntil(r.end || r.d) >= 0);
   const next = RACES.find(r => daysUntil(r.end || r.d) >= 0 && r !== main);
   const sw = seasonWeekNow(), wk = Math.min(52, Math.max(1, sw));
-  const phases = PREMS_PLAN.phases.map(ph => { const [a, b] = ph.weeks.split('-').map(Number); return {name: ph.name, a, b, color: ph.color}; });
+  const phases = PHASES5.map(ph => { const [a, b] = ph.weeks.split('-').map(Number); return {name: ph.name, a, b, color: ph.color}; });
   const cur = phases.find(p => wk >= p.a && wk <= p.b) || phases[0];
   const dd = main ? daysUntil(main.d) : null;
   const when = r => { const n = daysUntil(r.d); return n <= 0 ? 'Today!' : n === 1 ? 'Tomorrow' : n < 14 ? `${n} days` : shortDay(r.d); };
