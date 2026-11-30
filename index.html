@@ -1439,16 +1439,15 @@ const TRAINING = {
   erg: {
     id: 'erg', name: 'Rowing erg', short: 'Erg', label: 'Rowing erg', icon: 'erg', color: '#B18CFF', ink: '#1A0B3A',
     sub: 'Steady State, pyramids, rate builders and race pieces · whole season', food: 12000, verb: 'rowed', testLabel: '2k', distHint: '6000', fields: ['split', 'rate', 'drag'], screen: 'erg screen', timeHint: '30:00.0',
-    logTip: 'Drag factor about 125. {warmup} Take a photo of the erg screen for your coach.',
-    reminder: 'Remember to send your coach the saved workout or a photo of the erg screen.',
+    logTip: 'Drag factor about 125. {warmup} Log the time, distance and split from the monitor when you finish.',
     tipsTitle: 'Erg set-up and tips',
     tips: [
       ['Why the erg?', 'Winter fitness that works the same legs-back-arms chain as paddling and gives the squad a fair, comparable test (the 2k).'],
       ['Drag factor 125', 'Menu → More options → Display drag factor, take a few strokes, adjust the damper until it reads about 125. Damper on 10 is not the aim.'],
       ['Technique', 'Drive with legs, then body, then arms. Return arms, body, legs. Keep the grip relaxed.'],
       ['Zones', 'UT2 easy (55-70% max HR, conversational) · UT1 steady (70-80%) · AT threshold (80-85%, 3-4 words) · TR very hard (85-95%) · AN max (95-100%). Max HR ≈ 220 − age.'],
-      ['2k tests', 'Warm up 8-12 min easy at 18-22 spm, rest 3-5 min, set the monitor to 2,000 m, hold an even pace, cool down 5-10 min. Take a photo of the screen for your coach.'],
-      ['Logging', 'Use ErgData with your Concept2 Logbook, and send your coach the saved workout or a photo of the erg screen.'],
+      ['2k tests', 'Warm up 8-12 min easy at 18-22 spm, rest 3-5 min, set the monitor to 2,000 m, hold an even pace, cool down 5-10 min. Log your time in the app straight after.'],
+      ['Logging', 'Log each row in the app straight after: time, distance and how hard it felt. ErgData and the Concept2 Logbook are optional extras if you like them.'],
     ],
     gap: 'No erg plan this week. Keep 2 easy rows (UT2, 18-22 spm, 20 min) until the next block comes out.',
     blocks: [
@@ -5672,7 +5671,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '29 Nov 2026 (37) · Anaconda Vault 1.9.1 · Monday circuit class in setup, planner and diary';
+const APP_VERSION = '30 Nov 2026 (38) · Anaconda Vault 1.9.2 · no erg-screen photos for the coach';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6748,7 +6747,7 @@ function tplCardioLog() {
       ${chips('motivation', 'Motivation', 5, '1 low · 5 high')}
       ${chips('fatigue', 'Fatigue', 5, '1 fresh · 5 exhausted')}
       <div class="input-group" style="margin-bottom:0"><label class="input-label" for="c_comments">Comments</label>
-        <textarea class="input" id="c_comments" rows="3" maxlength="500" placeholder="Conditions, how it went, anything for your coach…" oninput="cSet('comments',this.value)" style="resize:vertical">${h(d.comments || '')}</textarea></div>
+        <textarea class="input" id="c_comments" rows="3" maxlength="500" placeholder="Conditions, how it went, anything to remember…" oninput="cSet('comments',this.value)" style="resize:vertical">${h(d.comments || '')}</textarea></div>
     </div>
     <div class="sticky-cta"><button class="btn btn-success" onclick="saveCardio()">${I.checkW.replace('28', '20').replace('28', '20')} Save session</button></div>
   </div>`;
