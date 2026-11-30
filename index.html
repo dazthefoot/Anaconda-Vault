@@ -2542,7 +2542,7 @@ const I = {
 const app = document.getElementById('app');
 
 function render() {
-  document.body.classList.toggle('welcome-on', S.tab === 'welcome');
+  document.body.classList.toggle('welcome-on', S.tab === 'welcome' || (S.view === 'setup' && !!(S.su && S.su.first)));
   if (S.tab === 'welcome') { app.innerHTML = tplWelcome(); return; }
   if (S.view !== 'workout' && GL.on) glStop();
   if (S.view === 'workout') { app.innerHTML = tplWorkout(); syncNav(); setTimeout(() => { glPaintBtn(); glUpdate(); }, 0); return; }
@@ -5743,7 +5743,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '30 Nov 2026 (41) · Anaconda Vault 2.1.2 · simpler welcome screen: no email, Get started appears once your name is in';
+const APP_VERSION = '30 Nov 2026 (44) · Anaconda Vault 2.1.3 · bottom bar stays hidden until first-time setup is finished';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
