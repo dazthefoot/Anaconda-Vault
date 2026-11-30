@@ -914,7 +914,6 @@ body::before{content:'';position:fixed;inset:0;background-image:var(--scale-pat)
 :root{--radius-lg:22px;--tile:#0D211D;--tile-b:rgba(255,255,255,.06)}
 html,body,button,input,select,textarea{font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif!important}
 html,body{background:radial-gradient(110% 50% at 50% -10%,rgba(51,195,93,.16),transparent 60%),#061311}
-body::before{display:none}
 .page{padding-bottom:130px}
 .page-header h1,.today-head h1{font-size:32px;font-weight:800;letter-spacing:-.8px;text-transform:none;background:none;-webkit-text-fill-color:#fff}
 .today-head .kick{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px}
@@ -5743,7 +5742,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '30 Nov 2026 (45) · Anaconda Vault 2.1.4 · Vault Trumps starts closed: open it to discover the cards';
+const APP_VERSION = '30 Nov 2026 (46) · Anaconda Vault 2.1.5 · the dark scale wallpaper is back';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
