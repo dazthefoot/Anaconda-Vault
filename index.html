@@ -1353,7 +1353,7 @@ const TRAINING = {
       ['Stroke rate', 'Steady sessions 52-58 spm, long and connected. Race-pace pieces 60-70 spm, starts higher. Use the paddle timer\'s beat to hold the rate.'],
       ['Technique focus', 'Reach long from the hips, bury the blade before you pull, drive with the legs through the footrest, exit at the hip. Paddle on both sides in OC1 / K1 to balance the dragon boat side.'],
       ['No water?', 'Use a paddle erg or ski erg. On a rowing erg, swap the session for the same time in Z2.'],
-      ['Logging', 'Log each session straight after: completed, time, distance, heart rate, RPE and how you feel. Export it for your coach from this page.'],
+      ['Logging', 'Log each session straight after: completed, time, distance, how hard it felt (RPE) and any notes.'],
     ],
     gap: 'No paddle plan this week. Keep 2 easy Z2 sessions (45-60 min) until the next block comes out.',
     blocks: [
@@ -1818,7 +1818,7 @@ let S = {
   restSound: store.get('gv_rest_sound') !== 'off',   // beeps at the end of the rest timer
   lockTimer: store.get('gv_lock_timer') === 'on',   // rest timer + what's next on the lock screen (off: it pauses other apps' music)
   shareKg: store.get('gv_share_kg') !== 'off',      // include weights in the Strava/Garmin text
-  shareProg: store.get('gv_share_prog') === 'on',   // when weights are hidden, still show "+2.5kg vs last week"
+  shareProg: false,   // when weights are hidden, still show "+2.5kg vs last week"
   lastBackup: store.get('gv_last_backup') || '',
   builderStep: 0, builderDraft: {}, builderSesIdx: 0,
   abStep: 0, abAnswers: {}, abResults: [], abOpenIdx: null,
@@ -4730,7 +4730,7 @@ function tplStrandProgress(id, tabs) {
   const ents = Object.entries(S.cardio).map(([k, e]) => { const m = k.match(CKEY_RE); return m && m[1] === id && cDone(e) ? {k, e, w: +m[2], n: +m[3]} : null; }).filter(Boolean)
     .sort((a, b) => (a.e.date || '').localeCompare(b.e.date || ''));
   const head = `<div class="page-header"><h1>Progress</h1><p>${h(plan.name)}</p></div>${tplProgTabs(tabs, id)}`;
-  const exportCard = `<div class="section-title">Data</div><div class="card exp-card"><div class="exp-top"><div class="exp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div><div class="exp-t">Export training data</div><div class="exp-s">A spreadsheet of your gym, paddle, erg and bodyweight logs to share with your coach.</div></div></div><button class="btn btn-primary exp-btn" onclick="doExport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Excel file</button></div>`;
+  const exportCard = '';
   if (!ents.length) return `<div class="page">${head}<div class="card prog-empty" style="text-align:center;padding:24px;color:${plan.color}"><span class="sicon" style="--m:url(${STRAND_ICON_IMG[id] || STRAND_ICON_IMG.oc1});width:52px;height:52px;margin:0 auto"></span><p style="font-size:14px;color:var(--text-muted);margin-top:6px">Log your first ${h(plan.short)} session to see your progress here.</p><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="openStrand('${id}')">Open ${h(plan.short)} plan</button></div>${exportCard}</div>`;
   const mins = ents.reduce((a, x) => a + (+x.e.dur || 0), 0), km = ents.reduce((a, x) => a + (+x.e.dist || 0), 0) / 1000;
   const rpes = ents.map(x => x.e.rpe).filter(v => v !== '' && v !== undefined), avgRpe = rpes.length ? rpes.reduce((a, b) => a + +b, 0) / rpes.length : 0;
@@ -4759,11 +4759,8 @@ function tplStrandProgress(id, tabs) {
     <div class="section-title">Minutes by squad week</div>
     <div class="card">${bars('min', 'min', plan.color)}
       <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-top:10px"><span>This week: ${thisWk ? thisWk.min : 0} min</span><span>${prevWk ? `Last week: ${prevWk.min} min` : ''}</span></div></div>
-    <div class="section-title">Training load · minutes × RPE</div>
-    <div class="card">${bars('load', 'load', 'var(--amber)')}
-      <p style="font-size:11.5px;color:var(--text-muted);line-height:1.45;margin-top:10px">A big jump in load from one week to the next (more than about a third) raises the risk of injury and illness. Steady build-ups are best.</p></div>
     ${tests.length ? `<div class="section-title">Test results</div><div class="card-flush">${tests.slice().reverse().map(x => `<div class="list-row" style="cursor:default"><div><div class="lr-title">${h(x.s.kind)}${bestBy[x.s.kind] && bestBy[x.s.kind].k === x.k && tests.filter(y => y.s.kind === x.s.kind).length > 1 ? ' <span class="badge badge-green">Best</span>' : ''}</div><div class="lr-sub">Week ${x.w} · ${x.e.date ? new Date(x.e.date).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) : ''}</div></div><div class="pb-val"><div class="pb-kg">${h(res(x))}</div></div></div>`).join('')}</div>` : ''}
-    ${wb.length ? `<div class="section-title">How you've been feeling · weekly average</div><div class="card"><table class="wb-table"><tr><th>Week</th><th>Sleep</th><th>Mood</th><th>Motivation</th><th>Fatigue</th></tr>
+    ${false ? `<div class="section-title">How you've been feeling · weekly average</div><div class="card"><table class="wb-table"><tr><th>Week</th><th>Sleep</th><th>Mood</th><th>Motivation</th><th>Fatigue</th></tr>
       ${wb.map(r => `<tr><td>W${r.w}</td><td>${dot(r.sleep)}</td><td>${dot(r.mood)}</td><td>${dot(r.motivation)}</td><td>${dot(r.fatigue, true)}</td></tr>`).join('')}</table>
       <p style="font-size:11.5px;color:var(--text-muted);line-height:1.45;margin-top:8px">1–5 from your session logs. Green is good (for fatigue, low is good). Several red weeks in a row? Have a word with your coach.</p></div>` : ''}
     ${tplClubDiary()}
@@ -4908,15 +4905,11 @@ function tplProgress() {
     <div class="page-header"><h1>Progress</h1><p>Your training data at a glance</p></div>
     ${tplProgTabs(ptabs, 'gym')}
 
-    <!-- 4-stat header row -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin:0 16px 12px;border-radius:var(--radius-lg);overflow:hidden">
+    <!-- 3-stat header row -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin:0 16px 12px;border-radius:var(--radius-lg);overflow:hidden">
       <div style="background:var(--surface);padding:14px 8px;text-align:center">
         <div style="font-size:22px;font-weight:800;color:var(--accent);letter-spacing:-1px">${done}</div>
         <div style="font-size:9px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:3px">Sessions</div>
-      </div>
-      <div style="background:var(--surface);padding:14px 8px;text-align:center">
-        <div style="font-size:${vol >= 10000 ? '16' : '22'}px;font-weight:800;color:var(--text-primary);letter-spacing:-1px">${vol >= 1000 ? (vol/1000).toFixed(1)+'k' : Math.round(vol)}</div>
-        <div style="font-size:9px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-top:3px">Total kg</div>
       </div>
       <div style="background:var(--surface);padding:14px 8px;text-align:center">
         <div style="font-size:22px;font-weight:800;color:${totalImprovements > 0 ? 'var(--green)' : 'var(--text-muted)'};letter-spacing:-1px">${totalImprovements}</div>
@@ -4940,7 +4933,7 @@ function tplProgress() {
       </div>
     </div>` : ''}
 
-    ${exVolData.length > 0 ? `
+    ${false ? `
     <!-- Per-exercise volume breakdown for latest session -->
     <div class="section-title">Volume breakdown — latest session</div>
     <div class="card">
@@ -4958,29 +4951,6 @@ function tplProgress() {
         Total: ${Math.round(exVolData.reduce((a,e)=>a+e.vol,0)).toLocaleString()} kg
       </div>
     </div>` : ''}
-
-    <!-- Volume by week chart -->
-    <div class="section-title">Volume by week · ${h(activePlan().id === 'anaconda' ? premsTitle() : activePlan().name)}</div>
-    <div class="card">
-      ${weekEntries.length === 0
-        ? `<div class="empty-state" style="padding:20px">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <p>Complete a workout to see data</p>
-          </div>`
-        : `<div class="bar-chart">
-            ${weekEntries.map(([wn, v]) => {
-              const h = Math.max(6, Math.round(v/maxWkVol*100));
-              return `<div class="bar-wrap">
-                <div class="bar" style="height:${h}%;background:var(--accent);opacity:0.75" title="Week ${wn}: ${Math.round(v).toLocaleString()}kg"></div>
-                <div class="bar-lbl">W${wn}</div>
-              </div>`;
-            }).join('')}
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px;margin-top:10px">
-            <span>Week volume (kg)</span>
-            <span>Total: ${Math.round(vol).toLocaleString()} kg</span>
-          </div>`}
-    </div>
 
     ${tplClubDiary()}
     <!-- Recent workouts -->
@@ -5012,8 +4982,8 @@ function tplProgress() {
                 </div>
               </div>
               <div style="text-align:right;flex-shrink:0;margin-left:8px">
-                <div style="font-size:14px;font-weight:800;color:var(--accent)">${sesVol > 0 ? Math.round(sesVol).toLocaleString()+'kg' : '—'}</div>
-                <div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:0.4px">volume</div>
+                <div style="font-size:14px;font-weight:800;color:var(--accent)">${Object.values(wkt.exercises || {}).reduce((a, e2) => a + (e2.sets || []).filter(x => x.r).length, 0) || '✓'}</div>
+                <div style="font-size:9px;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:0.4px">sets</div>
               </div>
             </div>`;
           }).join('')}
@@ -5042,9 +5012,6 @@ function tplProgress() {
           </div>`).join('')}
         </div>`}
 
-    <!-- Export -->
-    <div class="section-title">Data</div>
-    <div class="card exp-card"><div class="exp-top"><div class="exp-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><div><div class="exp-t">Export training data</div><div class="exp-s">A spreadsheet of your gym, paddle, erg and bodyweight logs to share with your coach.</div></div></div><button class="btn btn-primary exp-btn" onclick="doExport()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download Excel file</button></div>
   </div>`;
 }
 
@@ -5567,7 +5534,6 @@ function tplProfile() {
     <div class="section-title" style="padding:6px 0 8px">Statistics</div>
     <div class="card" style="padding:0">
       <div class="list-row" style="cursor:default"><div class="lr-title">Workouts completed</div><div style="font-size:14px;font-weight:800;color:var(--accent)">${Object.values(S.workouts).filter(w=>w.completed).length}</div></div>
-      <div class="list-row" style="cursor:default"><div class="lr-title">Total volume lifted</div><div style="font-size:14px;font-weight:800;color:var(--accent)">${Math.round(totalVol()).toLocaleString()}kg</div></div>
       <div class="list-row" style="cursor:default"><div class="lr-title">Dragon food eaten</div><div style="font-size:14px;font-weight:800;color:var(--amber)">${fmtFood(dragonFood())}</div></div>
     </div>
     </div></div>` : ''}
@@ -5625,23 +5591,19 @@ function tplProfile() {
       </div>` : ''}
     </div>
     `)}
-    ${group('sharing', 'Strava / Garmin sharing', S.shareKg ? 'Weights included in copied text' : S.shareProg ? 'Weight progress only' : 'No weights in copied text', `
+    ${group('sharing', 'Strava / Garmin sharing', S.shareKg ? 'Weights included in copied text' : 'No weights in copied text', `
     <div class="card" style="padding:0">
       <div class="list-row" onclick="toggleShareKg()" role="switch" aria-checked="${S.shareKg}">
         <div style="padding-right:12px"><div class="lr-title">Include weights</div><div class="lr-sub">Show the kg you lifted in the workout you copy</div></div>
         <span class="toggle ${S.shareKg ? 'on' : ''}"><span></span></span>
       </div>
-      ${S.shareKg ? '' : `<div class="list-row" onclick="toggleShareProg()" role="switch" aria-checked="${S.shareProg}">
-        <div style="padding-right:12px"><div class="lr-title">Share weight progress only</div><div class="lr-sub">Show how much you went up, without the actual weights</div></div>
-        <span class="toggle ${S.shareProg ? 'on' : ''}"><span></span></span>
-      </div>`}
       <div style="padding:10px 16px 12px;font-size:12px;color:var(--text-muted);line-height:1.5">
         <div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px">Example</div>
-        <span style="color:var(--text-secondary)">${S.shareKg ? 'Set 1: 60 kg x 10 ▲ (+2.5kg vs last week)' : S.shareProg ? 'Set 1: 10 reps ▲ (+2.5kg vs last week)' : 'Set 1: 10 reps'}</span>
+        <span style="color:var(--text-secondary)">${S.shareKg ? 'Set 1: 60 kg x 10 ▲ (+2.5kg vs last week)' : 'Set 1: 10 reps'}</span>
       </div>
     </div>
     `)}
-    ${group('data', 'Your data', S.lastBackup ? `Last backup ${new Date(S.lastBackup).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})} · restore · Excel for your coach` : 'Not backed up yet · save a backup', `
+    ${group('data', 'Your data', S.lastBackup ? `Last backup ${new Date(S.lastBackup).toLocaleDateString('en-GB', {day: 'numeric', month: 'short'})} · restore` : 'Not backed up yet · save a backup', `
     <p style="font-size:12px;color:var(--text-muted);margin:0 0 8px;line-height:1.5">Your log is saved in this browser only. Save a backup every few weeks so you don't lose it if you clear your browser or change phone.</p>
     ${S.persisted === null ? '' : `<p style="font-size:12px;margin:0 0 8px;line-height:1.5;color:${S.persisted ? 'var(--green)' : 'var(--text-muted)'}">${S.persisted ? '🔒 Storage protected: this phone won\'t clear your log to free up space.' : (IS_IOS && !isStandalone() ? '⚠️ Add Anaconda Vault to your Home Screen so iPhone keeps your log.' : 'Your browser decides when to protect storage. Installing the app and backups keep you safe.')}</p>`}
     <div class="card" style="padding:0">
@@ -5653,10 +5615,6 @@ function tplProfile() {
         <div><div class="lr-title">Restore from backup</div><div class="lr-sub">Load a backup file — replaces what's in the app</div></div>
         <div class="chevron">${I.chevron}</div>
       </label>
-      <div class="list-row" onclick="doExport()" role="button">
-        <div><div class="lr-title">Excel file for your coach</div><div class="lr-sub">Gym, paddle, erg and bodyweight in one spreadsheet</div></div>
-        <span class="link-ext">${I.download}</span>
-      </div>
     </div>
     `, backupDue())}
     <button class="pgroup fb-row" onclick="openMyPlan()"><span class="pg-t">🎯 Your training plan</span><span class="pg-s">${h(commitSummary(S.commit))} · step up or ease off</span>${I.chevron}</button>
@@ -5671,7 +5629,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '30 Nov 2026 (38) · Anaconda Vault 1.9.2 · no erg-screen photos for the coach';
+const APP_VERSION = '30 Nov 2026 (39) · Anaconda Vault 1.10 · club-level: no coach export, wellness scores, heart rate, drag, load or volume pages';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6021,7 +5979,7 @@ function cardioFoodBase(key) {
   if (!durOk) return {sub: 0, parts: [{label: `Add the duration (at least ${CFOOD.minDur} min) to earn food`, pts: 0}], zero: true};
   const mod = e.status === 'Modified';
   const parts = [{label: ses.optional ? `${STRANDS[m[1]].optName || 'Optional session'}${mod ? ' (modified)' : ''}` : `Session completed${mod ? ' (modified)' : ''}`, pts: ses.optional ? (mod ? CFOOD.optMod : CFOOD.opt) : (mod ? CFOOD.coreMod : CFOOD.core)}];
-  const full = e.rpe && e.sleep && e.mood && e.motivation && e.fatigue && (e.dist || e.avgHr || e.testTime);
+  const full = e.rpe && (e.dist || e.dur) && (e.dist || e.testTime || e.comments);
   if (full) parts.push({label: 'Full details logged', pts: CFOOD.details});
   if (ses.test === 'test2k' && e.testTime) {
     const prev = Object.entries(S.cardio).filter(([k, x]) => k !== key && strandOf(k) === m[1] && x.testTime && x.date < e.date && strandSessions(STRANDS[m[1]], +k.match(/_w(\d+)_/)[1]).find(s => s.n === +k.slice(-1) && s.test === 'test2k'));
@@ -6541,11 +6499,6 @@ function tplStrand() {
       <div><div style="font-size:14px;font-weight:700;color:var(--text-primary)">🥁 Stroke-rate beat, intervals, GPS</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">${S.pt && S.pt.phase !== 'done' ? 'Running now' : 'Tap 🥁 on a session above, or paddle freely'}</div></div>
       <button class="btn btn-ghost btn-sm" onclick="openPaddle('${plan.id}')">${S.pt && S.pt.phase !== 'done' ? 'Return' : 'Open'}</button>
     </div>` : ''}
-    <div class="section-title">For your coach</div>
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-      <div><div style="font-size:14px;font-weight:700;color:var(--text-primary)">Export for coach</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">${cardioExportCount(plan.id, true)} new · ${cardioExportCount(plan.id, false)} logged · spreadsheet format</div></div>
-      <button class="btn btn-ghost btn-sm" onclick="openCoachExport('${plan.id}')">Export</button>
-    </div>
     <div class="card" style="padding:0">
       <div class="list-row" onclick="S.strandTips=!S.strandTips;render()"><div class="lr-title">${h(plan.tipsTitle || 'Notes')}</div><div class="chevron" style="transform:rotate(${S.strandTips ? 90 : 0}deg)">${I.chevron}</div></div>
       ${S.strandTips ? `<div style="padding:4px 16px 14px">${tips.map(([k, v]) => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="font-size:11px;font-weight:800;color:${plan.color};text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px">${k}</div><div style="font-size:13px;color:var(--text-secondary);line-height:1.5">${v}</div></div>`).join('')}</div>` : ''}
@@ -6575,7 +6528,6 @@ function openCardioLog(strand, w, n) {
     if (s.test === 'time500') d.dist = 500;
     if (s.test === 'dist20' && plan.fields.includes('split')) d.time = '20:00.0';
     if (plan.fields.includes('rate')) { const r = planRate(s.rx); if (r) d.rate = r; }
-    if (plan.fields.includes('drag')) d.drag = lastDrag(strand) || 125;
   }
   if (plan.timeEntry === 'hms' && +d.dist >= 100) d.dist = String(+(d.dist / 1000).toFixed(3));   // show km
   S.cLog = {strand, w, n, d, auto: null, rateOther: !!(d.rate && !RATE_CHIPS.includes(+d.rate)), t500: s.test === 'time500'};
@@ -6727,25 +6679,15 @@ function tplCardioLog() {
         ${distBox}
       </div>
       ${plan.kmOk || s.test === 'time500' ? `<p class="c-hint">${s.test === 'time500' ? 'Type the time as digits only: 2050 becomes 2:05.0. ' : ''}${plan.kmOk ? 'Distance can be in metres or km (8.6 = 8,600 m).' : ''}</p>` : ''}`}
-      <div class="c-sec">Heart rate</div>
-      <div class="cgrid">
-        ${num('avgHr', 'Average', 'e.g. 135')}
-        ${num('maxHr', 'Max', 'e.g. 160')}
-      </div>
-      ${plan.fields.includes('rate') || plan.fields.includes('drag') ? `<div class="c-sec">${plan.fields.includes('rate') ? 'Stroke rate and drag' : 'Drag factor'}</div>` : ''}
+      ${plan.fields.includes('rate') ? `<div class="c-sec">Stroke rate</div>` : ''}
       ${plan.fields.includes('rate') ? rateBox : ''}
       ${plan.timer ? `<div class="c-sec">Stroke rate</div><div class="input-group"><label class="input-label">Average stroke rate (spm) · optional</label>
         <input class="input" id="c_prate" type="text" inputmode="numeric" maxlength="2" placeholder="${h(plan.rateTarget ? 'e.g. ' + plan.rateTarget.split(/[–-]/)[0] : 'e.g. 52')}" value="${h(d.rate || '')}" oninput="this.value=this.value.replace(/\D/g,'').slice(0,2);S.cLog.d.rate=this.value?+this.value:''" style="max-width:140px"></div>` : ''}
-      ${plan.fields.includes('drag') ? `<div class="input-group"><label class="input-label" for="c_drag">Drag factor</label><div class="c-inline"><input class="input" id="c_drag" type="number" inputmode="numeric" placeholder="125" value="${h(d.drag === undefined ? '' : String(d.drag))}" oninput="cSet('drag',this.value)"><span>${d.drag && lastDrag(strand) === +d.drag ? 'Same as last time' : 'Usually about 125'}</span></div></div>` : ''}
       <div class="c-sec">Effort</div>
       ${chips('rpe', 'RPE', 10, '1 very easy · 10 max')}
     </div>
-    <div class="section-title">How you feel</div>
+    <div class="section-title">Notes</div>
     <div class="card">
-      ${chips('sleep', 'Sleep', 5, '1 poor · 5 great')}
-      ${chips('mood', 'Mood', 5, '1 low · 5 great')}
-      ${chips('motivation', 'Motivation', 5, '1 low · 5 high')}
-      ${chips('fatigue', 'Fatigue', 5, '1 fresh · 5 exhausted')}
       <div class="input-group" style="margin-bottom:0"><label class="input-label" for="c_comments">Comments</label>
         <textarea class="input" id="c_comments" rows="3" maxlength="500" placeholder="Conditions, how it went, anything to remember…" oninput="cSet('comments',this.value)" style="resize:vertical">${h(d.comments || '')}</textarea></div>
     </div>
@@ -8704,7 +8646,7 @@ window.addEventListener('storage', e => {
   S.lastBackup = store.get('gv_last_backup') || '';
   S.autoRest = store.get('gv_autorest') !== 'off';
   S.dragonName = store.get('gv_dragon_name') || ''; S.celebSound = store.get('gv_celeb_sound') !== 'off'; S.restSound = store.get('gv_rest_sound') !== 'off';
-  S.shareKg = store.get('gv_share_kg') !== 'off'; S.shareProg = store.get('gv_share_prog') === 'on';
+  S.shareKg = store.get('gv_share_kg') !== 'off'; S.shareProg = false;
   // Don't redraw under someone who is typing
   const a = document.activeElement;
   if (!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'))) render();
