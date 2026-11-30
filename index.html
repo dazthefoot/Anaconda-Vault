@@ -78,6 +78,7 @@ input,select,textarea{font-family:inherit}
 .sidebar-footer{padding:12px 12px 20px;border-top:1px solid var(--border)}
 
 /* Bottom nav */
+body.welcome-on #bottom-nav,body.welcome-on #sidebar{display:none!important}
 #bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
 .bnav{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 12px;font-size:9px;font-weight:700;color:var(--text-muted);cursor:pointer;flex:1;transition:color 0.15s;border:none;background:none;font-family:inherit;text-transform:uppercase;letter-spacing:0.5px}
 .bnav.active{color:var(--accent)}
@@ -2541,6 +2542,7 @@ const I = {
 const app = document.getElementById('app');
 
 function render() {
+  document.body.classList.toggle('welcome-on', S.tab === 'welcome');
   if (S.tab === 'welcome') { app.innerHTML = tplWelcome(); return; }
   if (S.view !== 'workout' && GL.on) glStop();
   if (S.view === 'workout') { app.innerHTML = tplWorkout(); syncNav(); setTimeout(() => { glPaintBtn(); glUpdate(); }, 0); return; }
@@ -2590,19 +2592,18 @@ function tplWelcome() {
     </div>
     <div style="width:100%;max-width:360px;margin:0 auto 18px;text-align:left"><div class="input-label" style="margin-bottom:8px">Your training group</div>${tplTrackPicker()}<div style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.4">${h(TRACKS[S.track].blurb)} You can change this in Profile.</div></div>
     <div class="welcome-form">
-      <div class="input-group"><label class="input-label">Your name</label><input class="input" id="wName" type="text" placeholder="e.g. Darren" autocomplete="given-name" value="${h(S.name)}"></div>
-      <div class="input-group"><label class="input-label">Email address</label><input class="input" id="wEmail" type="email" placeholder="you@example.com" autocomplete="email" value="${h(S.email)}"></div>
-      <button class="btn btn-primary" style="margin-top:4px" onclick="startApp()">Get started</button>
+      <div class="input-group"><label class="input-label">Your name</label><input class="input" id="wName" type="text" placeholder="e.g. Darren" autocomplete="given-name" value="${h(S.name)}" oninput="wReady()" onkeydown="if(event.key==='Enter'&&this.value.trim())startApp()"></div>
+      <button class="btn btn-primary" id="wGo" style="margin-top:4px${S.name.trim() ? '' : ';display:none'}" onclick="startApp()">Get started</button>
       <button class="btn btn-ghost" style="margin-top:8px" onclick="startApp(true)">Continue as guest</button>
     </div>
   </div>`;
 }
+function wReady() { const n = document.getElementById('wName'), b = document.getElementById('wGo'); if (n && b) b.style.display = n.value.trim() ? '' : 'none'; }
 function startApp(guest) {
   if (!guest) {
     const n = document.getElementById('wName').value.trim();
-    const e = document.getElementById('wEmail').value.trim();
-    if (n) { S.name = n; store.set('gv_name', n); }
-    if (e) { S.email = e; store.set('gv_email', e); }
+    if (!n) return;
+    S.name = n; store.set('gv_name', n);
   }
   store.set('gv_seen', '1');
   S.tab = 'home'; S.view = 'tab';
@@ -5642,10 +5643,6 @@ function tplProfile() {
         <div class="lr-title">Name</div>
         <input style="border:none;outline:none;text-align:right;font-size:14px;color:var(--text-secondary);background:none;max-width:200px" value="${h(S.name)}" placeholder="Add name" oninput="S.name=this.value;store.set('gv_name',this.value)">
       </div>
-      <div class="list-row" style="cursor:default">
-        <div class="lr-title">Email</div>
-        <input style="border:none;outline:none;text-align:right;font-size:14px;color:var(--text-secondary);background:none;max-width:200px" value="${h(S.email)}" placeholder="Add email" oninput="S.email=this.value;store.set('gv_email',this.value)">
-      </div>
     </div>
     ${tplBodyweight()}
     <div class="section-title" style="padding:6px 0 8px">Statistics</div>
@@ -5746,7 +5743,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '30 Nov 2026 (41) · Anaconda Vault 2.1.1 · new art: Hengistbury Smugglers card, No Faff Friday, other training and anaconda pictures';
+const APP_VERSION = '30 Nov 2026 (41) · Anaconda Vault 2.1.2 · simpler welcome screen: no email, Get started appears once your name is in';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
