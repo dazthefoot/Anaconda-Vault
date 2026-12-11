@@ -12,6 +12,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
+// DEMO SEASON: when the athlete switches on "See a full season of demo data" (Today), gv_demo_on is set and the page reloads.
+// The demo keeps its own data (gv_dx_ keys) and the app's clock reads Thu 25 Nov 2027 (week 52) so the whole season is in the past.
+// The athlete's own data is never touched; switching the demo off clears the gv_dx_ keys and the real clock comes back.
+(function () { var on = false; try { on = window.localStorage.getItem('gv_demo_on') === '1'; } catch (e) {} if (!on) return;
+  var R = Date, now = new R(), t = new R(now.getTime()); t.setFullYear(2027, 10, 25); var off = t.getTime() - now.getTime();
+  function D() { var a = arguments; if (!(this instanceof D)) return new R(R.now() + off).toString();
+    if (a.length === 0) return new R(R.now() + off);
+    return new (Function.prototype.bind.apply(R, [null].concat(Array.prototype.slice.call(a))))(); }
+  D.prototype = R.prototype; D.now = function () { return R.now() + off; }; D.UTC = R.UTC; D.parse = R.parse;
+  window.Date = D; window.__demoData = true; })();
+</script>
+<script>
 // DEMO COPY: every Trumps card and every training session unlocked. Delete the next line to turn demo mode off.
 window.__demo = true;
 // Preview copy (opened inside claude.ai or straight from a phone's files): pop-up questions are blocked there,
@@ -790,7 +802,7 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .fb-send{width:calc(100% - 32px);margin:6px 16px 0}.fb-alt{width:calc(100% - 32px);margin:8px 16px 0}.fb-note{font-size:11.5px;color:var(--text-muted);text-align:center;margin:10px 20px 4px;line-height:1.45}
 .fb-sent{margin-left:16px!important;margin-right:16px!important;background:rgba(51,195,93,.12);border:1px solid rgba(51,195,93,.4);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--text-primary);margin:4px 0 8px}
 .fb-page{padding-bottom:110px}.fb-row .pg-t{display:block}
-.demo-tag{margin:0 16px 12px;padding:9px 12px;border-radius:12px;border:1px dashed #F2E205;background:rgba(242,226,5,.08);color:var(--text-secondary);font-size:12.5px;line-height:1.45}.demo-tag b{color:#F2E205;letter-spacing:.6px}.demo-tag .link-btn{color:#F2E205;font-weight:800}
+.demo-tag{margin:0 16px 12px;padding:9px 12px;border-radius:12px;border:1px dashed #F2E205;background:rgba(242,226,5,.08);color:var(--text-secondary);font-size:12.5px;line-height:1.45}.demo-tag b{color:#F2E205;letter-spacing:.6px}.demo-tag .link-btn{color:#F2E205;font-weight:800}.demo-btn{display:block;width:100%;margin-top:9px;padding:10px 12px;border-radius:10px;background:#F2E205;color:#1F1D00;font-weight:800;font-size:13.5px}.demo-tag-on{border-style:solid;background:rgba(242,226,5,.14)}.demo-tag-on .demo-btn{background:transparent;color:#F2E205;border:1.5px solid #F2E205}.demo-pill{position:fixed;z-index:9000;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 10px);left:10px;padding:3px 10px;border-radius:999px;background:#F2E205;color:#1F1D00;font-size:10.5px;font-weight:900;letter-spacing:.6px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .cl-rpe{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:6px}.cl-rpe button{padding:9px 0;border-radius:8px;border:1.5px solid var(--border-light);background:var(--surface-2);color:var(--text-primary);font:800 13px/1 inherit}.cl-rpe button.on{background:#FF8A3D;border-color:#FF8A3D;color:#2B1300}
 .mp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}.mp-row:last-of-type{border-bottom:0}.mp-t{font-size:15px;font-weight:800;color:var(--text-primary)}.mp-s{font-size:12px;color:var(--text-muted)}
 .mp-step{display:flex;align-items:center;gap:6px;flex-shrink:0}.mp-step b{min-width:26px;text-align:center;font-size:20px;font-weight:900;color:var(--text-primary)}.mp-step button{width:42px;height:42px;border-radius:12px;border:1.5px solid var(--border-light);background:var(--surface-2);color:var(--text-primary);font-family:inherit;font-size:24px;font-weight:900;line-height:1;padding:0}.mp-step button:disabled{opacity:.3}
@@ -1477,24 +1489,25 @@ const PREMS_GUIDE = [
 // Never let blocked / full / corrupted browser storage crash the app.
 // DEMO MODE: on only in the demo copy (window.__demo set in its <head>). Unlocks every Trumps card and every training session.
 const DEMO = !!window.__demo;
+const DEMO_DATA = !!window.__demoData;   // demo season on: every gv_ key is read and written as gv_dx_… instead (see demoSeed)
 const store = (() => {
-  const mem = {};
+  const mem = {}, K = k => DEMO_DATA && /^gv_/.test(k) && k !== 'gv_demo_on' ? 'gv_dx_' + k.slice(3) : k;
   let ls = null, warned = false;
   try { ls = window.localStorage; const t = '__gv_test'; ls.setItem(t, '1'); ls.removeItem(t); } catch (e) { ls = null; }
   const warn = msg => { if (warned) return; warned = true; setTimeout(() => typeof showCopyToast === 'function' && showCopyToast(msg), 600); };
   if (!ls) warn("This browser is blocking storage (private mode?), so nothing will be saved after you close the page.");
   return {
-    get(k) { try { return ls ? ls.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+    get(k) { k = K(k); try { return ls ? ls.getItem(k) : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
     set(k, v) {
-      mem[k] = String(v);
+      k = K(k); mem[k] = String(v);
       if (!ls) return;
       try { ls.setItem(k, v); } catch (e) { warn("Couldn't save — your browser storage is full or blocked. Save a backup from Profile now."); }
     },
-    remove(k) { delete mem[k]; try { ls && ls.removeItem(k); } catch (e) {} },
+    remove(k) { k = K(k); delete mem[k]; try { ls && ls.removeItem(k); } catch (e) {} },
     clear() {
       // Only remove Anaconda Vault's own data (keys starting gv_), never anything else saved on this site
       Object.keys(mem).forEach(k => delete mem[k]);
-      try { if (ls) Object.keys(ls).filter(k => k.startsWith('gv_')).forEach(k => ls.removeItem(k)); } catch (e) {}
+      try { if (ls) Object.keys(ls).filter(k => DEMO_DATA ? k.startsWith('gv_dx_') : k.startsWith('gv_')).forEach(k => ls.removeItem(k)); } catch (e) {}
     },
   };
 })();
@@ -2520,6 +2533,7 @@ function fmtSet(eff, s, i) {
 }
 
 function backupData() {
+  if (DEMO_DATA) { showCopyToast('Demo data is on. Switch it off on Today to back up your own log.'); return; }
   const data = {app: 'Anaconda Vault', version: 1, savedAt: new Date().toISOString(),
     workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, trophySeen: S.trophySeen, trophySets: S.trophySets, trophyMs: readJSON('gv_trophy_ms', [], Array.isArray), custom: S.custom, feedback: S.fb, commit: S.commit, profile: S.prof, clubLog: S.clubLog, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
     activePlanId: S.activePlanId, name: S.name, email: S.email, autoRest: S.autoRest, lockTimer: S.lockTimer, shareKg: S.shareKg, shareProg: S.shareProg, snakeSex: S.snakeSex, dragonName: S.dragonName, celebSound: S.celebSound, restSound: S.restSound, plannerOn: S.plannerOn, seenBlocks: S.seenBlocks, trumpsOn: S.trumpsOn, trumps: S.trumps, collapsed: S.collapsed, seasons: S.seasons, installSnooze: store.get('gv_install_snooze') || '', paddle: S.paddle, paddleRun: readJSON('gv_paddle_run', null, isObj)};
@@ -2535,6 +2549,7 @@ function backupData() {
 function restoreData(input) {
   const f = input.files && input.files[0];
   input.value = '';
+  if (DEMO_DATA) { showCopyToast('Demo data is on. Switch it off on Today before restoring a backup.'); return; }
   if (!f) return;
   const r = new FileReader();
   r.onload = () => {
@@ -2709,6 +2724,7 @@ function comingNotes(plan, w) {
 }
 
 function backupDue() {
+  if (DEMO_DATA) return false;
   const n = Object.values(S.workouts).filter(w => w.completed).length;
   if (n < 3) return false;
   return !S.lastBackup || (Date.now() - new Date(S.lastBackup)) > 21 * 86400000;
@@ -5913,7 +5929,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '11 Dec 2026 (2) · Anaconda Vault 2.4 · timer, charts, share cards, Concept2';
+const APP_VERSION = '11 Dec 2026 (3) · Anaconda Vault 2.4.1 · demo season';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6182,6 +6198,7 @@ function toggleShareProg() {
 }
 // Reset: removes only Anaconda Vault's own gv_ data, after a confirm
 function resetAppData() {
+  if (DEMO_DATA) { demoDataOff(); return; }
   if (!confirm('Reset all Anaconda Vault data?\n\nEvery workout you have logged will be deleted. Tip: tap Cancel and Save backup first.\n\nThis cannot be undone.')) return;
   store.clear();
   location.reload();
@@ -6966,7 +6983,7 @@ function tplHub() {
       <div class="nc-btns">${t.next.btns.map(b => tBtn(b, t)).join('')}</div></div>`;
   return `<div class="page">
 
-    ${DEMO ? `<div class="demo-tag"><b>DEMO VERSION</b> · for your approval. Things may change before the full release. <button class="link-btn" onclick="openFeedback()">Send feedback</button></div>` : ''}
+    ${tplDemoTag()}
     ${tplDash()}
     ${tplInstall()}
     ${tplNewBlocks()}
@@ -9540,6 +9557,154 @@ window.addEventListener('storage', e => {
   if (!(a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA'))) render();
 });
 
+// ═══════════════ DEMO SEASON (Today → Demo Version → "Show a full season of demo data") ═══════════════
+// The demo has its own storage (gv_dx_… keys, see store), so the athlete's real log is never read or changed while it's on.
+// The clock is set to Thu 25 Nov 2027 (week 52) by the script in <head>, so the whole season is "done".
+function demoSeed() {
+  let seed = 2027;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)], between = (a, b) => a + rnd() * (b - a);
+  const real = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const now = new Date(), g = w => (w - 1) / 51;   // 0 at week 1, 1 at week 52
+  const at = (mon, day, hh, mm) => { const d = new Date(addDays(mon, day) + 'T00:00:00'); d.setHours(hh, mm || 0, 0, 0); return d; };
+  const mmss = s => { const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${String(Math.floor(r)).padStart(2, '0')}.${Math.floor((r * 10) % 10)}`; };
+  const start = SQUAD_START, weekMon = w => addDays(start, (w - 1) * 7), lastW = squadWeekOfDate(isoLocal(now));
+  // Who: the athlete's own name, anaconda and sounds, so it feels like theirs
+  const name = real('gv_name') || 'Demo Paddler';
+  S.name = name; S.track = 'standard'; applyTrack();
+  S.premsStart = start; PREMS_PLAN.startDate = start; S.activePlanId = 'anaconda'; S.seasons = [];
+  S.strands = {gym: true}; STRAND_IDS.forEach(k => { S.strands[k] = true; });
+  S.prof = {age: 34, fit: 2, exp: {gym: 'some', oc1: 'some', erg: 'some'}, focus: 'balanced', since: start};
+  S.commit = {mode: 'full', gym: 3, oc1: 2, erg: 2, onemin: true, mins: 60, days: [0, 2, 4], club: [1, 5], circuit: false, faff: true};
+  S.plannerOn = true; S.trumpsOn = true; S.swaps = {}; S.customPlans = []; S.planner = {weeks: {}, early: {}, club: {}, om: {}, more: {}, auto: {}};
+
+  // ── Gym: 3 sessions a week (Mon, Wed evenings, Fri morning), steady progress, lighter deload weeks ──
+  const BASE = [[/back squat/i, 70], [/trap bar/i, 95], [/romanian/i, 60], [/close-grip/i, 45], [/bench press|barbell bench/i, 55], [/db bench/i, 22], [/goblet/i, 20],
+    [/hip thrust/i, 70], [/calf/i, 40], [/lat pulldown/i, 50], [/paddle pulldown/i, 20], [/seated cable row/i, 50], [/cable row/i, 22], [/prone bench pull/i, 40],
+    [/db row/i, 24], [/single-leg rdl/i, 16], [/split squat|lunge|step-up/i, 14], [/face pull/i, 15], [/hammer|biceps curl/i, 11], [/triceps/i, 20], [/landmine/i, 15],
+    [/seated db press/i, 16], [/woodchop|pallof|core finisher/i, 12], [/external rotation|cuff/i, 5], [/rear delt fly/i, 7], [/med ball|slam/i, 5], [/swing|jump squat/i, 20], [/dead bug/i, 3]];
+  const baseKg = n => (BASE.find(([re]) => re.test(n)) || [0, 10])[1];
+  const range = sx => { const m = rxReps(sx).match(/(\d+)(?:\s*-\s*(\d+))?/); return m ? [+m[1], +(m[2] || m[1])] : [8, 10]; };
+  const kgRound = v => v >= 20 ? Math.round(v / 2.5) * 2.5 : Math.max(1, Math.round(v));
+  const GYM_NOTES = ['Felt strong today', 'Shoulder a bit tight, kept the press light', 'Busy gym, swapped the order round', 'New belt helped on squats', 'Tired after a long week', 'Great session with the crew', 'Grip went on the last set'];
+  const W = {}, gymAt = [[0, 18, 30], [2, 18, 30], [4, 7, 0]];
+  for (let w = 1; w <= Math.min(lastW, PREMS_PLAN.weeks); w++) {
+    const pi = phaseForWeek(PREMS_PLAN, w), type = weekType(PREMS_PLAN, w), skip = w === 4 ? 0.34 : w === 43 ? 0.5 : 0.07;
+    planSessions(PREMS_PLAN, pi).forEach((ses, si) => {
+      const [day, hh, mm] = gymAt[si] || [si * 2, 18, 0], when = at(weekMon(w), day, hh, mm + Math.floor(rnd() * 25));
+      if (when > now || rnd() < skip) return;
+      const ex = {};
+      ses.exercises.forEach((_, ei) => {
+        const eff = effectiveEx(PREMS_PLAN, pi, si, ei), sx = (eff.row && eff.row.sx) || '3 x 10', n = rxSets(sx), [lo, hi] = range(sx), sets = [];
+        const kg = eff.log === 'added' ? Math.round(((/weighted/i.test(eff.name) ? 5 : 0) + 7.5 * g(w)) / 2.5) * 2.5
+          : kgRound(baseKg(eff.name) * (1 + 0.16 * g(w)) * (40 / 30) / (1 + hi / 30) * (type === 'deload' ? 0.6 : 1));
+        for (let k = 0; k < n; k++) {
+          const r = Math.max(lo, Math.min(hi, Math.round(between(lo, hi + 0.6)) - (k === n - 1 && rnd() < 0.35 ? 1 : 0)));
+          sets.push(eff.log === 'sec' || eff.log === 'bw' ? {w: '', r: String(r)} : {w: String(kg), r: String(r)});
+        }
+        ex[ei] = {sets};
+      });
+      W[wKey('anaconda', w, pi, si)] = {exercises: ex, completed: true, completedDate: new Date(+when + 3e6).toISOString(), fed: false, ...(rnd() < 0.12 ? {notes: pick(GYM_NOTES)} : {})};
+    });
+  }
+
+  // ── Paddle and erg: core sessions most weeks, some extras, tests getting faster through the season ──
+  const C = {}, CDAYS = {oc1: [[1, 7, 0], [5, 14, 0]], erg: [[3, 7, 0], [6, 10, 0]]}, ODAYS = {oc1: [[2, 7, 0], [6, 15, 30]], erg: [[5, 16, 0], [1, 12, 30]]};
+  const mins = rx => {
+    let t = 0, iv = false; const s = String(rx).replace(/(\d+)\s*[×x]\s*\(?\s*(\d+(?:\.\d+)?)\s*min/g, (_, a, b) => { t += a * b * 1.5; iv = true; return ''; })
+      .replace(/(\d+)\s*[×x]\s*(\d+)\s*(?:s|sec)/g, (_, a, b) => { t += a * b * 2 / 60; iv = true; return ''; });
+    const m = s.match(/(\d+)(?:\s*[–-]\s*(\d+))?\s*min/); if (m && !iv) t += m[2] ? (+m[1] + +m[2]) / 2 : +m[1]; else if (m) t += Math.min(+m[1], 20);
+    if (iv) t += 18; return Math.max(20, Math.min(120, Math.round(t || 45)));
+  };
+  const KIND = {Tempo: [-7, 6, 3], Threshold: [-10, 7, 4], 'Race pace': [-12, 8, 6], Technical: [4, 4, -2], Recovery: [8, 3, -4], Aerobic: [0, 5, 0]};
+  const COMMENTS = ['Windy on the Trent, hard work into the wind', 'Felt smooth, long reach all session', 'Cold one! Gloves on', 'Lovely flat water at Holme Pierrepont', 'Legs heavy from the gym', 'Held the rate well', 'Rain all the way, still did it'];
+  STRAND_IDS.forEach(id => {
+    const pl = STRANDS[id], erg = id === 'erg';
+    for (let w = 1; w <= Math.min(lastW, (pl.weeks || []).length); w++) {
+      strandSessions(pl, w).forEach((s, i) => {
+        const core = !s.optional, ci = core ? i : i - pl.weeks[w - 1].s.length, slot = (core ? CDAYS : ODAYS)[id] || CDAYS.oc1;
+        const [day, hh, mm] = slot[ci % slot.length], when = at(weekMon(w), day, hh, mm + Math.floor(rnd() * 30));
+        if (when > now) return;
+        if (core ? rnd() < (w === 4 ? 0.3 : 0.08) : rnd() > 0.35) return;
+        const k = KIND[s.kind] || [0, 5, 0], e = {status: rnd() < 0.05 ? 'Modified' : 'Yes', date: when.toISOString(), fed: false};
+        let dur, dist, tsec = 0;
+        if (s.test === 'test2k') { tsec = 472 - 24 * g(w) + between(-2, 2); dist = 2000; e.testTime = mmss(tsec); }
+        else if (s.test === 'time500') { tsec = (erg ? 106 - 6 * g(w) : 148 - 12 * g(w)) + between(-1, 1); dist = 500; e.testTime = mmss(tsec); }
+        else if (s.test === 'dist20') { tsec = 1200; dist = Math.round((erg ? 4850 + 300 * g(w) : 3900 + 250 * g(w)) + between(-20, 20)); }
+        if (tsec) { dur = Math.max(1, Math.round(tsec / 60)); }
+        else {
+          dur = mins(s.rx) + (e.status === 'Modified' ? -15 : 0); dur = Math.max(15, dur); tsec = dur * 60 + Math.floor(rnd() * 50);
+          const split = (erg ? 134 - 7 * g(w) : 198 - 10 * g(w)) + k[0] * (erg ? 0.5 : 1) + between(-2, 2);
+          dist = Math.round(tsec / split * 500 / 10) * 10;
+        }
+        e.time = mmss(tsec); e.dur = dur; e.dist = dist; e.split = mmss(tsec / dist * 500);
+        e.rate = erg ? Math.round(20 + k[2] / 2 + between(0, 3)) : Math.min(60, Math.round(54 + k[2] + between(-2, 2)));
+        if (erg) e.drag = Math.round(between(115, 125));
+        e.avgHr = Math.round(138 + k[1] * 3 + between(-4, 4)); e.maxHr = e.avgHr + Math.round(between(10, 22));
+        e.rpe = s.test ? 9 : Math.max(2, Math.min(9, 4 + Math.round(k[1] / 2) + (rnd() < 0.2 ? 1 : 0)));
+        e.sleep = Math.round(between(3, 5)); e.mood = Math.round(between(3, 5)); e.motivation = Math.round(between(3, 5)); e.fatigue = Math.round(between(2, 4));
+        e.comments = e.status === 'Modified' ? 'Cut short, ran out of daylight' : rnd() < 0.15 ? pick(COMMENTS) : '';
+        C[cKey(id, w, s.n)] = e;
+      });
+    }
+  });
+
+  // ── Club sessions (Tue + Sat on the water), No Faff Fridays, 1-min tests, custom training, body weight ──
+  const club = {}, om = [], cu = [], bw = [], CU = [['Swim', 40, 'Easy lengths'], ['Yoga', 45, 'Hips and shoulders'], ['Club run', 30, '5k with the crew'], ['Bike ride', 60, 'Easy spin']];
+  for (let w = 1; w <= lastW; w++) {
+    const mon = weekMon(w), d = (n, hh) => at(mon, n, hh);
+    if (d(1, 20) <= now && rnd() > 0.12) club[`club_${mon}_1`] = {d: addDays(mon, 1), mins: 90, where: w < 14 && rnd() < 0.4 ? 'Land' : 'Water', rpe: Math.round(between(5, 8)), notes: ''};
+    if (d(5, 12) <= now && rnd() > 0.2) club[`club_${mon}_2`] = {d: addDays(mon, 5), mins: 120, where: 'Water', rpe: Math.round(between(5, 8)), notes: w >= 31 && w <= 42 && rnd() < 0.3 ? 'Race prep: starts and 200 m pieces' : ''};
+    if (d(4, 19) <= now && rnd() < 0.45) club[`faff_${addDays(mon, 4)}`] = {d: addDays(mon, 4), mins: 20, where: 'Water', rpe: 7, notes: '', ...(rnd() < 0.55 + 0.3 * g(w) ? {bridge: true} : {})};
+    if (w % 2 === 0 && d(2, 19) <= now) {
+      const sd = w % 4 === 0 ? 'R' : 'L', m = Math.round(255 + 35 * g(w) + between(-5, 5) - (sd === 'R' ? 6 : 0));
+      const best = om.filter(x => x.sd === sd).reduce((b, x) => Math.max(b, x.m), 0);
+      om.push({id: 'dm' + w, d: addDays(mon, 2), m, r: Math.round(between(36, 42)), pk: `onemin_${mon}`, e: 1, sd, f: OMFOOD.base + (best && m > best ? OMFOOD.pb : 0)});
+    }
+    if (w % 3 === 1 && d(6, 12) <= now) { const [n, mi, no] = CU[(w / 3 | 0) % CU.length]; cu.push({id: 'dmc' + w, mon, name: n, mins: mi, notes: no, d: addDays(mon, 6), f: CUFOOD.base}); }
+    if (d(0, 7) <= now) bw.push({d: mon, kg: Math.round((84 - 3.5 * g(w) + between(-0.4, 0.4)) * 10) / 10});
+  }
+  S.workouts = W; S.cardio = C; S.clubLog = cleanClubLog(club); S.onemin = cleanOneMin(om); S.custom = cleanCustom(cu); S.bodyweight = cleanBW(bw);
+  S.trumps = cleanTrumps({wins: 23, draws: 3, losses: 11});
+
+  // ── Feed the anaconda everything except the last day or two, so there's food waiting on Today ──
+  const keep = addDays(isoLocal(now), -2);
+  try {
+    feedPlan().items.forEach(x => {
+      const r = x.kind === 'cardio' ? S.cardio[x.key] : S.workouts[x.key]; if (!r) return;
+      const d = isoLocal(new Date(x.kind === 'cardio' ? r.date : r.completedDate)); if (d >= keep && x.total > 0) return;
+      r.fed = true; r.food = x.total; if (x.squad) r.squadWeek = x.squad;
+    });
+  } catch (e) {}
+
+  save();
+  const put = (k, v) => store.set(k, typeof v === 'string' ? v : JSON.stringify(v));
+  put('gv_onemin', S.onemin); put('gv_club_log', S.clubLog); put('gv_custom', S.custom); put('gv_profile', S.prof); put('gv_commit', S.commit);
+  put('gv_trumps', S.trumps); put('gv_track', 'standard'); put('gv_name', name); put('gv_seen', '1'); put('gv_strands_set', '1');
+  put('gv_planner_on', 'on'); put('gv_trumps_on', 'on'); put('gv_last_backup', now.toISOString());
+  ['gv_snake_sex', 'gv_dragon_name', 'gv_celeb_sound', 'gv_rest_sound', 'gv_autorest', 'gv_lock_timer', 'gv_paddle', 'gv_share_kg', 'gv_install_snooze'].forEach(k => { const v = real(k); if (v !== null) put(k, v); });
+  try { markBlocksSeen(false); } catch (e) {}
+  // Trophy Cabinet: everything already revealed except the three most recent, so there's still something to tap
+  try { const t = Object.values(trophyData()).sort((a, b) => String(a.first || '').localeCompare(String(b.first || ''))).map(x => x.id); put('gv_trophy_seen', t.slice(0, -3)); } catch (e) {}
+  put('gv_demo_seeded', '1');
+  return (store.get('gv_workouts') || '').length > 1000;   // false: the phone's storage is full
+}
+function demoDataOn() {
+  if (!confirm('Show a full season of demo data?\n\nThe app fills up with a made-up 52-week season (gym, paddle, erg, club sessions, 1-min tests, PBs, trophies and a fully grown anaconda), as it would look at the end of the season.\n\nYour own log is kept safe and isn\'t changed. Anything you do while the demo is on is thrown away when you switch it off.')) return;
+  try { localStorage.setItem('gv_demo_on', '1'); } catch (e) { showCopyToast("Couldn't switch the demo on: this browser is blocking storage."); return; }
+  location.reload();
+}
+function demoDataOff() {
+  if (!confirm('Switch the demo data off?\n\nThe demo season is cleared and your own log comes back exactly as you left it.')) return;
+  store.clear();   // with the demo on, this removes only the demo's own gv_dx_ keys
+  try { localStorage.removeItem('gv_demo_on'); } catch (e) {}
+  location.href = location.pathname;
+}
+const DEMO_DAY = () => new Date().toLocaleDateString('en-GB', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+const tplDemoTag = () => DEMO_DATA
+  ? `<div class="demo-tag demo-tag-on"><b>DEMO SEASON ON</b> · A made-up athlete's full season, as the app would look on ${DEMO_DAY()} (week 52). Have a look round every tab. Your own log is safe and comes back when you switch this off.<button class="demo-btn" onclick="demoDataOff()">Switch demo data off</button></div>`
+  : DEMO ? `<div class="demo-tag"><b>DEMO VERSION</b> · for your approval. Things may change before the full release. <button class="link-btn" onclick="openFeedback()">Send feedback</button><button class="demo-btn" onclick="demoDataOn()">👀 See a full season of demo data</button></div>` : '';
+
 // ═══════════════ BOOT ═══════════════
 // Ask the browser to keep our storage even when the phone runs low on space (granted silently, or not at all)
 S.persisted = null;
@@ -9555,7 +9720,16 @@ protectStorage();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
+if (DEMO_DATA && !store.get('gv_demo_seeded')) {
+  // First load with the demo on: build the season, then start again from storage
+  document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;z-index:99999;background:#061311;color:#F2E205;display:flex;align-items:center;justify-content:center;font:800 16px sans-serif">Building a demo season…</div>');
+  let ok = false; try { ok = demoSeed(); } catch (e) { console.error(e); }
+  if (!ok) { store.clear(); try { localStorage.removeItem('gv_demo_on'); } catch (e) {} alert("Couldn't build the demo: your phone's storage for this app is full. Your own log hasn't been changed."); }
+  location.reload();
+} else {
 render();
+if (DEMO_DATA) document.body.insertAdjacentHTML('beforeend', `<button class="demo-pill" onclick="S.view='tab';S.tab='home';render();window.scrollTo(0,0)" aria-label="Demo data is on. Go to Today to switch it off">DEMO DATA</button>`);
+}
 // Android (installed app): Concept2 → Share → Anaconda Vault arrives as ?c2title=&c2text=&c2url= (manifest share_target). Opens the next open erg session not yet logged, filled in.
 (function c2ShareIn() {
   let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
