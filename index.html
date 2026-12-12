@@ -650,6 +650,31 @@ select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .c2-link{color:#4CC9F0;font-weight:700;text-decoration:none}
 .dl-tag{font-style:normal;font-size:14px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#FF8A3D;background:rgba(255,138,61,.14);padding:1px 6px;border-radius:999px;margin-left:4px;vertical-align:1px}
 .lift-tip{display:none;position:absolute;top:-4px;transform:translate(-50%,0);background:var(--surface-3);border:1px solid var(--border-light);color:var(--text-primary);font-size:15px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:2}
+/* main lift charts, tidied (Dec 2026) */
+.lift-ch{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lift-ch.up{color:#33C35D;font-weight:700}
+.lift-ch.down{color:#FF8A3D;font-weight:700}
+.lift-plot2{height:92px;margin-top:2px}
+.lift-dot.sm{width:6px;height:6px;margin:-3px 0 0 -3px;box-shadow:none}
+.lift-dot.now{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:#F2E205;box-shadow:0 0 0 2px var(--surface),0 0 0 4px rgba(242,226,5,.3)}
+.lift-gap{stroke-dasharray:4 4;opacity:.7}
+.lift-dltick{stroke:#FF8A3D;stroke-width:2.5;stroke-linecap:round}
+.lift-lab{position:absolute;transform:translate(-50%,0);font-size:14px;font-weight:800;line-height:1;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 0 3px var(--surface),0 0 3px var(--surface)}
+.lift-lab.al-l{transform:translate(-6px,0)}
+.lift-lab.al-r{transform:translate(calc(-100% + 6px),0)}
+.lift-lab.lab-best{color:#F2E205;margin-top:-26px}
+.lift-lab.lab-start{color:var(--text-secondary);margin-top:-24px}
+.lift-lab.lab-start.below{margin-top:9px}
+.lift-range{display:flex;gap:6px;margin:0 16px 10px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px}
+.lift-range button{flex:1;border:0;background:none;color:var(--text-secondary);font:inherit;font-size:16px;font-weight:800;padding:9px 6px;border-radius:999px;cursor:pointer}
+.lift-range button.on{background:#17953E;color:#fff}
+.lift-key{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--text-secondary);margin:-2px 16px 14px}
+.lift-key span{display:inline-flex;align-items:center;gap:6px}
+.lift-key i{display:inline-block}
+.lift-key .k-now{width:11px;height:11px;border-radius:50%;background:#F2E205}
+.lift-key .k-dl{width:3px;height:11px;border-radius:2px;background:#FF8A3D}
+.lift-key .k-gap{width:18px;border-top:2px dashed #4CC9F0;opacity:.8}
+@media(min-width:768px){.lift-range,.lift-key{margin-left:0;margin-right:0}}
 /* Auto-build */
 .ab-question{margin:0 16px 12px}
 @media(min-width:768px){.ab-question{margin:0 0 12px}}
@@ -5063,31 +5088,64 @@ function mainLiftData() {
   return out;
 }
 
+// Main lift charts, tidied (Dec 2026): one line with small dots, a big dot on the latest week,
+// only the start and best weights labelled, light weeks as orange ticks on the base line (not on the line),
+// missed weeks as a dashed gap, last 12 weeks by default with a Full season switch.
+const LIFT_WINDOW = 12;
 function tplLiftChart(l, idx) {
   const kg = v => `${l.added ? '+' : ''}${Math.round(v * 10) / 10} kg`;
+  const num = v => `${l.added ? '+' : ''}${Math.round(v * 10) / 10}`;
   if (!l.pts.length) return `<div class="lift-card"><div class="lift-name">${l.name}</div><div class="lift-empty">No sets logged yet</div></div>`;
-  const first = l.pts[0], last = l.pts[l.pts.length - 1];
-  const W = 160, H = 64, pad = {l: 6, r: 6, t: 8, b: 8};
-  const w0 = Math.min(first.w, last.w - 3), w1 = Math.max(last.w, first.w + 3);
-  const vs = l.pts.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs);
+  const plan = activePlan();
+  const isDl = w => weekType(plan, w) === 'deload';
+  const lastW = l.pts[l.pts.length - 1].w;
+  const full = S.liftRange === 'full';
+  const vis = l.pts.filter(p => full || p.w > lastW - LIFT_WINDOW);
+  let main = vis.filter(p => !isDl(p.w));
+  const light = vis.filter(p => isDl(p.w));
+  if (!main.length) main = vis;                     // only light weeks logged so far
+  const first = main[0], last = main[main.length - 1];
+  const best = main.reduce((b, p) => p.v > b.v ? p : b, first);
+  const W = 160, H = 92, pad = {l: 10, r: 10, t: 26, b: 28}, baseY = H - 8;
+  const w0 = Math.min(vis[0].w, last.w - 3), w1 = Math.max(lastW, vis[0].w + 3);
+  const vs = main.map(p => p.v), lo = Math.min(...vs), hi = Math.max(...vs);
   const span = hi - lo || Math.max(hi * 0.1, 5);
-  const vlo = hi - lo ? lo - span * 0.15 : lo - span / 2, vhi = hi - lo ? hi + span * 0.15 : hi + span / 2;
+  const vlo = hi - lo ? lo : lo - span / 2, vhi = hi - lo ? hi : hi + span / 2;
   const x = w => pad.l + (w - w0) / (w1 - w0) * (W - pad.l - pad.r);
   const y = v => H - pad.b - (v - vlo) / (vhi - vlo) * (H - pad.t - pad.b);
-  const path = l.pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.w).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
+  // solid between weeks that follow on (light weeks in between don't count as missed), dashed over missed weeks
+  let solid = '', dash = '';
+  main.forEach((p, i) => {
+    const P = `${x(p.w).toFixed(1)},${y(p.v).toFixed(1)}`;
+    if (!i) { solid += `M${P}`; return; }
+    const q = main[i - 1], Q = `${x(q.w).toFixed(1)},${y(q.v).toFixed(1)}`;
+    let missed = false;
+    for (let w = q.w + 1; w < p.w; w++) if (!isDl(w)) { missed = true; break; }
+    if (missed) { dash += `M${Q} L${P} `; solid += ` M${P}`; } else solid += ` L${P}`;
+  });
   const ch = last.v - first.v;
-  const pts = JSON.stringify(l.pts.map(p => [p.w, p.v, +x(p.w).toFixed(1), +y(p.v).toFixed(1)]));
+  const chTxt = main.length > 1 ? `${ch > 0 ? '+' : ''}${Math.round(ch * 10) / 10} kg since wk ${first.w}` : `Week ${first.w}`;
+  const pts = JSON.stringify(vis.map(p => [p.w, p.v, +x(p.w).toFixed(1), isDl(p.w) ? 1 : 0]));
+  const pct = (v, of) => (v / of * 100).toFixed(2);
+  const dot = (p, cls) => `<span class="lift-dot${cls}" style="left:${pct(x(p.w), W)}%;top:${pct(y(p.v), H)}%"></span>`;
+  const lab = (p, cls) => { const lx = x(p.w) / W * 100; const al = lx < 25 ? 'al-l' : lx > 75 ? 'al-r' : ''; return `<span class="lift-lab ${cls} ${al}" style="left:${lx.toFixed(2)}%;top:${pct(y(p.v), H)}%">${num(p.v)}</span>`; };
+  const showDots = main.length <= 16;
   return `<div class="lift-card">
     <div class="lift-name">${l.name}</div>
     <div class="lift-val">${kg(last.v)}</div>
-    <div class="lift-ch">${l.pts.length > 1 ? `${ch > 0 ? '▲ ' : ch < 0 ? '▼ ' : ''}${ch > 0 ? '+' : ''}${Math.round(ch * 10) / 10} kg since week ${first.w}` : `Week ${first.w}`}</div>
-    <div class="lift-plot" data-pts='${pts}' data-added="${l.added ? 1 : 0}" onpointermove="liftHover(event,this)" onpointerleave="liftHover(null,this)">
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${l.name}: heaviest set by week, from ${kg(first.v)} in week ${first.w} to ${kg(last.v)} in week ${last.w}">
-        <line x1="0" x2="${W}" y1="${H - pad.b}" y2="${H - pad.b}" class="lift-base"/>
-        <path d="${path}" class="lift-line" vector-effect="non-scaling-stroke"/>
-        <line class="lift-cross" x1="0" x2="0" y1="${pad.t - 4}" y2="${H - pad.b}" vector-effect="non-scaling-stroke" style="display:none"/>
+    <div class="lift-ch${ch > 0 ? ' up' : ch < 0 ? ' down' : ''}">${chTxt}</div>
+    <div class="lift-plot lift-plot2" data-pts='${pts}' data-added="${l.added ? 1 : 0}" onpointermove="liftHover(event,this)" onpointerdown="liftHover(event,this)" onpointerleave="liftHover(null,this)">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${l.name}: heaviest set by week, from ${kg(first.v)} in week ${first.w} to ${kg(last.v)} in week ${last.w}, best ${kg(best.v)}">
+        <line x1="0" x2="${W}" y1="${baseY}" y2="${baseY}" class="lift-base"/>
+        ${light.map(p => `<line x1="${x(p.w).toFixed(1)}" x2="${x(p.w).toFixed(1)}" y1="${baseY - 5}" y2="${baseY}" class="lift-dltick" vector-effect="non-scaling-stroke"/>`).join('')}
+        ${dash ? `<path d="${dash}" class="lift-line lift-gap" vector-effect="non-scaling-stroke"/>` : ''}
+        <path d="${solid}" class="lift-line" vector-effect="non-scaling-stroke"/>
+        <line class="lift-cross" x1="0" x2="0" y1="4" y2="${baseY}" vector-effect="non-scaling-stroke" style="display:none"/>
       </svg>
-      ${l.pts.map(p => `<span class="lift-dot${weekType(activePlan(), p.w) === 'deload' ? ' dl' : ''}" style="left:${(x(p.w) / W * 100).toFixed(2)}%;top:${(y(p.v) / H * 100).toFixed(2)}%"></span>`).join('')}
+      ${showDots ? main.slice(0, -1).map(p => dot(p, ' sm')).join('') : ''}
+      ${dot(last, ' now')}
+      ${main.length > 1 && best !== first ? lab(first, y(first.v) > (H - pad.b + pad.t) / 2 ? 'lab-start' : 'lab-start below') : ''}
+      ${lab(best, 'lab-best')}
       <div class="lift-tip"></div>
     </div>
   </div>`;
@@ -5101,17 +5159,22 @@ function liftHover(ev, el) {
   let best = pts[0];
   pts.forEach(p => { if (Math.abs(p[2] - px) < Math.abs(best[2] - px)) best = p; });
   cross.setAttribute('x1', best[2]); cross.setAttribute('x2', best[2]); cross.style.display = '';
-  tip.textContent = `Week ${best[0]} · ${el.dataset.added === '1' ? '+' : ''}${kg1(best[1])} kg`;
+  tip.textContent = `Wk ${best[0]} · ${el.dataset.added === '1' ? '+' : ''}${kg1(best[1])} kg${best[3] ? ' · light' : ''}`;
   tip.style.display = 'block';
   const left = best[2] / 160 * 100;
-  tip.style.left = `${Math.min(Math.max(left, 18), 82)}%`;
+  tip.style.left = `${Math.min(Math.max(left, 30), 70)}%`;
 }
 
 function tplMainLifts() {
   const data = mainLiftData();
   const any = data.some(l => l.pts.length);
+  const long = data.some(l => l.pts.length && l.pts[l.pts.length - 1].w - l.pts[0].w >= LIFT_WINDOW);
+  const full = S.liftRange === 'full';
+  const anyLight = data.some(l => l.pts.some(p => weekType(activePlan(), p.w) === 'deload'));
   return `<div class="section-title">Main lifts · heaviest set each week</div>
-    ${any ? `<div class="lift-grid">${data.map(tplLiftChart).join('')}</div>`
+    ${any ? `${long ? `<div class="lift-range" role="group" aria-label="Weeks shown"><button class="${full ? '' : 'on'}" onclick="S.liftRange='12';render()">Last 12 weeks</button><button class="${full ? 'on' : ''}" onclick="S.liftRange='full';render()">Full season</button></div>` : ''}
+      <div class="lift-grid">${data.map(tplLiftChart).join('')}</div>
+      <div class="lift-key"><span><i class="k-now"></i>Latest</span>${anyLight ? '<span><i class="k-dl"></i>Light week</span>' : ''}<span><i class="k-gap"></i>Missed</span></div>`
       : `<div class="card"><p style="font-size:16px;color:var(--text-muted);line-height:1.5">These fill in from the Strength phase (week 9), when back squat, trap bar deadlift, bench press, bench pull and pull-ups start. Nothing extra to log — it uses your normal sets.</p></div>`}`;
 }
 
@@ -6048,7 +6111,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '11 Dec 2026 (4) · Anaconda Vault 2.5 · Big hero';
+const APP_VERSION = '12 Dec 2026 · Anaconda Vault 2.5.1 · Tidier lift charts';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
