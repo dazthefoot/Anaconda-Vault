@@ -20,7 +20,7 @@
   L.removeItem('gv_demo_on'); } catch (e) {} })();
 // First open on a phone: these features start switched on (once, so anything you turn off stays off).
 (function(){ try { var L = window.localStorage; if (L.getItem('gv_preview_seed')) return;
-  var on = {gv_planner_on:'on', gv_trumps_on:'on', gv_lock_timer:'on', gv_autorest:'on',
+  var on = {gv_trumps_on:'on', gv_lock_timer:'on', gv_autorest:'on',
             gv_celeb_sound:'on', gv_rest_sound:'on', gv_share_kg:'on', gv_share_prog:'on'};
   for (var k in on) L.setItem(k, on[k]);
   L.setItem('gv_preview_seed', '1'); } catch (e) {} })();
@@ -2130,7 +2130,6 @@ let S = {
   name: store.get('gv_name') || '',
   email: store.get('gv_email') || '',
   strands: initStrands(),
-  plannerOn: store.get('gv_planner_on') === 'on',   // week planner on Home (off unless switched on in Profile)   // which training the athlete does: gym / oc1 / erg
   planner: {weeks: {}, early: {}}, plSel: null, plTab: null,   // 7-day planner on Home (gv_planner)
   cardio: {}, strand: 'oc1', strandWeek: 1, strandTips: false, cLog: null, exportStrand: 'oc1', exportNew: true,   // water + erg sessions (gv_cardio)
 };
@@ -2647,7 +2646,7 @@ function fmtSet(eff, s, i) {
 function backupData() {
   const data = {app: 'Anaconda Vault', version: 1, savedAt: new Date().toISOString(),
     workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, trophySeen: S.trophySeen, trophySets: S.trophySets, trophyMs: readJSON('gv_trophy_ms', [], Array.isArray), custom: S.custom, feedback: S.fb, commit: S.commit, profile: S.prof, clubLog: S.clubLog, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
-    activePlanId: S.activePlanId, name: S.name, email: S.email, autoRest: S.autoRest, lockTimer: S.lockTimer, shareKg: S.shareKg, shareProg: S.shareProg, snakeSex: S.snakeSex, dragonName: S.dragonName, celebSound: S.celebSound, restSound: S.restSound, plannerOn: S.plannerOn, seenBlocks: S.seenBlocks, trumpsOn: S.trumpsOn, trumps: S.trumps, collapsed: S.collapsed, seasons: S.seasons, installSnooze: store.get('gv_install_snooze') || '', paddle: S.paddle, paddleRun: readJSON('gv_paddle_run', null, isObj)};
+    activePlanId: S.activePlanId, name: S.name, email: S.email, autoRest: S.autoRest, lockTimer: S.lockTimer, shareKg: S.shareKg, shareProg: S.shareProg, snakeSex: S.snakeSex, dragonName: S.dragonName, celebSound: S.celebSound, restSound: S.restSound, seenBlocks: S.seenBlocks, trumpsOn: S.trumpsOn, trumps: S.trumps, collapsed: S.collapsed, seasons: S.seasons, installSnooze: store.get('gv_install_snooze') || '', paddle: S.paddle, paddleRun: readJSON('gv_paddle_run', null, isObj)};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   // Share sheet on phones (Save to Files, Drive, email, WhatsApp): an iPhone home-screen app can get stuck on a plain download
   sendFile(blob, `AnacondaVault-backup-${isoLocal(new Date())}.json`, 'Backup saved to your downloads. Keep it somewhere safe.').then(sent => {
@@ -2686,7 +2685,6 @@ function restoreData(input) {
     if (isObj(d.feedback)) store.set('gv_feedback', JSON.stringify(cleanFeedback(d.feedback)));
     if (isObj(d.commit) && cleanCommit(d.commit)) store.set('gv_commit', JSON.stringify(cleanCommit(d.commit)));
     if (isObj(d.strands)) { store.set('gv_strands', JSON.stringify(cleanStrands(d.strands))); store.set('gv_strands_set', '1'); }
-    if (typeof d.plannerOn === 'boolean') store.set('gv_planner_on', d.plannerOn ? 'on' : 'off');
     if (typeof d.trumpsOn === 'boolean') store.set('gv_trumps_on', d.trumpsOn ? 'on' : 'off');
     store.set('gv_collapsed', JSON.stringify(cleanCollapsed(isObj(d.collapsed) ? d.collapsed : {})));
     store.set('gv_trumps', JSON.stringify(cleanTrumps(isObj(d.trumps) ? d.trumps : {})));
@@ -5590,9 +5588,9 @@ function suFinish(mode) {
   const next = mode === 'full' ? {gym: true, oc1: true, erg: true} : {gym: c.gym > 0, oc1: c.oc1 > 0, erg: c.erg > 0};
   S.strands = cleanStrands(next); applyStrandTargets(); store.set('gv_strands_set', '1'); markBlocksSeen();
   if (S.planner.club) delete S.planner.club[plMon()];   // this week's club count follows your club days
-  if (S.plannerOn || (mode === 'own' && c.days.length)) { const sl = plSlots().map(k => { const it = k && plItem(k); return it && (it.done || it.custom) ? k : ''; }); plSet(sl); if (S.planner.auto) delete S.planner.auto[plMon()]; if (!sl.some(Boolean)) plAutoFill(); else plReflow(); }
-  if ((mode === 'own' && c.days.length) || (c.club && c.club.length) || c.circuit || c.faff) { S.plannerOn = true; store.set('gv_planner_on', 'on'); if (S.planner.auto) delete S.planner.auto[plMon()]; }
-  if (mode === 'full') { S.plannerOn = true; store.set('gv_planner_on', 'on'); if (S.planner.auto) delete S.planner.auto[plMon()]; }
+  { const sl = plSlots().map(k => { const it = k && plItem(k); return it && (it.done || it.custom) ? k : ''; }); plSet(sl); if (S.planner.auto) delete S.planner.auto[plMon()]; if (!sl.some(Boolean)) plAutoFill(); else plReflow(); }
+  if ((mode === 'own' && c.days.length) || (c.club && c.club.length) || c.circuit || c.faff) { if (S.planner.auto) delete S.planner.auto[plMon()]; }
+  if (mode === 'full') { if (S.planner.auto) delete S.planner.auto[plMon()]; }
   save(); S.su = null; S.view = 'tab'; S.tab = 'home'; render(); window.scrollTo(0, 0);
   showCopyToast(mode === 'full' ? 'Full programme on · good luck!' : `Your plan is set · ${c.gym + c.oc1 + c.erg} sessions a week${c.days.length ? ', placed in your week planner' : ''}`, 'ok');
 }
@@ -6010,7 +6008,7 @@ function tplProfile() {
       <div class="list-row" style="cursor:default"><div class="lr-title">Dragon food eaten</div><div style="font-size:17px;font-weight:800;color:var(--amber)">${fmtFood(dragonFood())}</div></div>
     </div>
     </div></div>` : ''}
-    ${group('training', 'Your training', `${TRACKS[S.track].name} · ${types} · planner ${onOff(S.plannerOn)} · Vault Trumps ${onOff(S.trumpsOn)}`, `
+    ${group('training', 'Your training', `${TRACKS[S.track].name} · ${types} · Vault Trumps ${onOff(S.trumpsOn)}`, `
     <div class="card"><div class="lr-title" style="margin-bottom:2px">Training group</div><div class="lr-sub" style="margin-bottom:10px">${h(TRACKS[S.track].blurb)}</div>${tplTrackPicker()}</div>
     <div class="card" style="padding:0">
       ${[['gym', 'Gym', 'Anaconda Strength Programme · 3 sessions a week', '#33C35D', 'gym'], ...STRAND_IDS.map(k => [k, TRAINING[k].name, TRAINING[k].sub, TRAINING[k].color, TRAINING[k].icon])].map(([id, t, sub, col, ic]) => `
@@ -6019,11 +6017,6 @@ function tplProfile() {
           <div><div class="lr-title">${h(t)}</div><div class="lr-sub">${h(sub)}</div></div></div>
         <span class="toggle ${strandOn(id) ? 'on' : ''}"><span></span></span>${isLocked(id) ? `<div class="lock-note">🔒 ${LOCK_NOTE}</div>` : ''}
       </div>`).join('')}
-      <div class="list-row" onclick="togglePlanner()" role="switch" aria-checked="${S.plannerOn}">
-        <div style="display:flex;align-items:center;gap:12px;padding-right:12px"><div class="hub-ic" style="width:36px;height:36px;background:rgba(242,184,75,0.13);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M13 14h3M8 17h3"/></svg></div>
-          <div><div class="lr-title">Week planner</div><div class="lr-sub">Plan your week on the Plan tab: 7 days, 2 boxes a day, plus today's workouts</div></div></div>
-        <span class="toggle ${S.plannerOn ? 'on' : ''}"><span></span></span>
-      </div>
       <div class="list-row" onclick="toggleTrumps()" role="switch" aria-checked="${S.trumpsOn}">
         <div style="display:flex;align-items:center;gap:12px;padding-right:12px"><div class="hub-ic" style="width:36px;height:36px;background:rgba(201,162,39,0.15);color:#C9A227;font-size:20px">🃏</div>
           <div><div class="lr-title">Vault Trumps</div><div class="lr-sub">Collect Nottingham legend cards (and bonus horror cards) by training and play your teammates</div></div></div>
@@ -6102,7 +6095,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (3) · Anaconda Vault 3.2 · Turning Up trophies';
+const APP_VERSION = '1 Jan 2027 (4) · Anaconda Vault 3.3 · Week planner always shown';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6359,10 +6352,6 @@ function toggleStrand(id) {
   const after = dragonStage(dragonFood());
   render();
   showCopyToast(`${name} switched ${next[id] ? 'on' : 'off'} · ${after !== before ? `your anaconda is now a ${DRAGON_STAGES[after].name}` : `Anaconda Champion at ${fmtFood(CHAMPION_FOOD())} food`}`, 'ok');
-}
-function togglePlanner() {
-  S.plannerOn = !S.plannerOn; store.set('gv_planner_on', S.plannerOn ? 'on' : 'off'); S.plSel = null; render();
-  showCopyToast(S.plannerOn ? 'Week planner switched on · find it on Home' : 'Week planner switched off · your plan is kept for when you switch it back on', 'ok');
 }
 function toggleShareKg() {
   S.shareKg = !S.shareKg; store.set('gv_share_kg', S.shareKg ? 'on' : 'off'); render();
@@ -7160,7 +7149,7 @@ const artKind = it => !it ? '' : it.faff ? 'faff' : it.circuit ? 'circuit' : it.
 // ═══ Dragon Dashboard: Home tiles ═══
 function dashNext() {
   const slots = plSlots(), d = (new Date().getDay() + 6) % 7;
-  const its = S.plannerOn ? plDayIdx(d).map(i => slots[i]).map(k => k && plShown(k)).filter(it => it && !it.done) : [];
+  const its = plDayIdx(d).map(i => slots[i]).map(k => k && plShown(k)).filter(it => it && !it.done);
   if (its.length) { const it = its[0]; return {color: it.color, kick: it.club ? (it.faff ? 'Club race · today' : it.circuit ? 'Circuits · today' : 'Club · today') : it.onemin ? 'Test · today' : it.custom ? 'Your session · today' : `${it.type === 'gym' ? 'Gym' : TRAINING[it.type].short} · today`, title: it.type === 'gym' ? it.sub : it.long, sub: it.type === 'gym' ? 'Gym session · tap Start to begin' : it.rx, go: `plOpen('${it.key}')`, icon: it.club || it.onemin || it.custom ? '' : it.type, art: artKind(it)}; }
   const t = trainingWeek().find(x => x.next); if (!t) return null;
   return {color: t.color, kick: `${t.label} · up next`, title: t.next.title, sub: t.next.sub, go: t.next.btns[0].go, icon: t.id, art: t.id};
@@ -7195,8 +7184,8 @@ function tplDash() {
         <div class="sbar">${phases.map(p => `<i style="flex:${p.b - p.a + 1};background:${wk > p.b ? p.color : 'rgba(255,255,255,.08)'}">${p === cur && !before ? `<u style="width:${((wk - p.a + 0.5) / (p.b - p.a + 1) * 100).toFixed(0)}%;background:${p.color}"></u>` : ''}</i>`).join('')}</div>
         <div class="slbl">${phases.map(p => `<span style="flex:${p.b - p.a + 1};${p === cur ? 'color:#fff' : ''}">${h(p.name === 'Foundation' ? 'Found.' : p.name.split(' ')[0])}</span>`).join('')}</div></div>
     </div>
-    ${S.plannerOn ? `<div class="db-days">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((l, d) => { const dt = new Date(monD); dt.setDate(monD.getDate() + d); const its = plDayIdx(d).map(i => slots[i]).map(k => k && plShown(k)).filter(Boolean);
-      return `<button class="${d === td ? 'on' : ''}" onclick="document.getElementById('planner')&&document.getElementById('planner').scrollIntoView({behavior:'smooth',block:'start'})">${l}<b>${dt.getDate()}</b><i>${its.slice(0, 4).map(it => `<s style="background:${it.done ? 'rgba(255,255,255,.25)' : it.color}"></s>`).join('')}</i></button>`; }).join('')}</div>` : ''}`;
+    <div class="db-days">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((l, d) => { const dt = new Date(monD); dt.setDate(monD.getDate() + d); const its = plDayIdx(d).map(i => slots[i]).map(k => k && plShown(k)).filter(Boolean);
+      return `<button class="${d === td ? 'on' : ''}" onclick="document.getElementById('planner')&&document.getElementById('planner').scrollIntoView({behavior:'smooth',block:'start'})">${l}<b>${dt.getDate()}</b><i>${its.slice(0, 4).map(it => `<s style="background:${it.done ? 'rgba(255,255,255,.25)' : it.color}"></s>`).join('')}</i></button>`; }).join('')}</div>`;
 }
 function tplDashRings() {
   const parts = dashWeek(); if (!parts.length) return '';
@@ -7244,9 +7233,9 @@ function tplHub() {
   const tw = trainingWeek(), nexts = tw.filter(t => t.next);
   const dateL = new Date().toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'short'});
   trumpsAward();   // this week's card is waiting as soon as a workout is logged, even with Just for fun closed
-  if (S.plannerOn) try { plAutoFill(); } catch (e) {}
+  try { plAutoFill(); } catch (e) {}
   const slots = plSlots(), td = (new Date().getDay() + 6) % 7, monD = new Date(plMon() + 'T00:00:00');
-  const dayIts = d => S.plannerOn ? plDayIdx(d).map(i => slots[i]).map(k => k && plShown(k)).filter(Boolean) : [];
+  const dayIts = d => plDayIdx(d).map(i => slots[i]).map(k => k && plShown(k)).filter(Boolean);
   const todayIts = dayIts(td), todo = todayIts.filter(it => !it.done);
   const q = s => String(s).replace(/"/g, '&quot;');
   const itTitle = it => it.type === 'gym' ? `Gym: ${it.sub.replace(/^Session\s*\d+\s*[:·]\s*/i, '')}` : it.club || it.custom || it.onemin ? it.long : `${TRAINING[it.type].short}: ${it.sub}`;
@@ -7264,7 +7253,7 @@ function tplHub() {
     const it = todo[0]; kick = `Today · ${dateL}`; title = itTitle(it); sub = itSub(it); btns = itBtns(it);
     if (todo.length > 1) extra = `<div class="hx-also">${todo.slice(1).map(o => `<button class="hx-li" onclick="plOpen('${o.key}')"><i style="background:${o.color}"></i><span>Also today: <b>${h(itTitle(o))}</b></span>${I.chevron}</button>`).join('')}</div>`;
   } else if (nexts.length) {
-    const t = nexts[0]; kick = todayIts.length ? 'Today done ✓ · Up next' : S.plannerOn && slots.some(Boolean) ? `Rest day · ${dateL} · Up next` : `Up next · ${dateL}`; title = tName(t); sub = t.next.sub; btns = tBtns(t);
+    const t = nexts[0]; kick = todayIts.length ? 'Today done ✓ · Up next' : slots.some(Boolean) ? `Rest day · ${dateL} · Up next` : `Up next · ${dateL}`; title = tName(t); sub = t.next.sub; btns = tBtns(t);
   } else { kick = dateL; title = 'All done this week ✓'; sub = 'Enjoy the rest. Next week\'s plan opens on Monday.'; btns = ''; }
   const main2 = RACES.find(r => r.main && daysUntil(r.end || r.d) >= 0), dd = main2 ? daysUntil(main2.d) : null;
   const pill = main2 ? (dd <= 0 ? 'Race day!' : `Finals in ${dd} day${dd === 1 ? '' : 's'}`) : 'Season done ✓';
@@ -7286,7 +7275,7 @@ function tplHub() {
     ${tplNewBlocks()}
     ${backupDue() ? `<button class="backup-strip" onclick="backupData()"><span>${S.lastBackup ? `Last backup ${Math.floor((Date.now() - new Date(S.lastBackup)) / 86400000)} days ago` : 'Your log isn\'t backed up yet'}</span><b>Save now</b></button>` : ''}
     ${parts.length ? `<div class="hx-h2"><h2>This week</h2><span><b>${dn} of ${tot}</b> done</span></div>${days}
-      <div class="hx-card hx-list">${rows}${S.plannerOn ? `<button class="hx-li hx-plan" onclick="switchTab('train')"><span>See my week's plan</span>${I.chevron}</button>` : ''}</div>` : ''}
+      <div class="hx-card hx-list">${rows}<button class="hx-li hx-plan" onclick="switchTab('train')"><span>See my week's plan</span>${I.chevron}</button></div>` : ''}
     ${lt ? `<div class="hx-h2"><h2>Latest</h2></div><div class="hx-card hx-latest">${artImg(lt.art, 'hx-art')}<div style="flex:1;min-width:0"><b>${h(lt.title)}</b><span>${h(lt.when)}${lt.sub ? ' · ' + h(lt.sub) : ''}</span></div></div>` : ''}
     <button class="hx-card hx-fun" onclick="S.dlFun=!S.dlFun;render()">${artImg('badge', 'hx-art')}<div style="flex:1;min-width:0"><b>Just for fun</b><span>${S.trumpsOn && S.trumps.fresh.length ? `🎁 ${S.trumps.fresh.length === 1 ? 'A new Trumps card is' : `${S.trumps.fresh.length} new Trumps cards are`} waiting` : 'Your anaconda and Vault Trumps'}</span></div><span class="hx-chev${S.dlFun ? ' open' : ''}">${I.chevron}</span></button>
     ${S.dlFun ? `<div class="hx-fun-in">${tplDragonCard()}${tplTrumpsHome()}</div>` : ''}
@@ -7302,7 +7291,7 @@ function tplTrain() {
       <div><div class="kick">Your week and your plans</div><h1>Plan</h1></div>
       <button class="link-btn" onclick="openProfileGroup('training')">Edit types</button>
     </div>
-    ${S.plannerOn ? tplPlanner() : ''}${S.plannerOn ? '<div class="section-title">Your plans</div>' : ''}<div class="db-train">${tw.map(t => `<div class="tile ln" style="--c:${t.color}" onclick="${t.open}" role="button">
+    ${tplPlanner()}<div class="section-title">Your plans</div><div class="db-train">${tw.map(t => `<div class="tile ln" style="--c:${t.color}" onclick="${t.open}" role="button">
       <div class="ln-top"><div class="bub">${artImg(t.id, 'bub3d') || tIcon(t.id)}</div><div style="min-width:0;flex:1"><div class="ln-k">${h(t.kicker)}</div><div class="ln-t">${h(t.title)}</div></div>
         ${t.total ? `<div class="mr sm" style="background:conic-gradient(${t.color} 0 ${(t.done / t.total * 100).toFixed(0)}%,rgba(255,255,255,.08) 0)"><div>${t.done}/${t.total}</div></div>` : ''}</div>
       <div class="ln-s">${h(t.meta)}</div>
@@ -8271,8 +8260,8 @@ async function sendFile(blob, name, okMsg) {
 const fileStem = () => S.name ? S.name.trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') + '_' : '';
 
 S.cardio = cleanCardio(readJSON('gv_cardio', {}, isObj));
-// ── Hide / show for Home sections (week planner, Vault Trumps) · saved as gv_collapsed, in backup ──
-function cleanCollapsed(o) { const out = {}; if (isObj(o)) { if (o.planner === true) out.planner = true; if (o.trumps === false) out.trumps = false; } return out; }   // trumps: closed unless the user has opened it (false = open)
+// ── Hide / show for Vault Trumps (the week planner is always shown) · saved as gv_collapsed, in backup ──
+function cleanCollapsed(o) { const out = {}; if (isObj(o)) { if (o.trumps === false) out.trumps = false; } return out; }   // trumps: closed unless the user has opened it (false = open)
 S.collapsed = cleanCollapsed(readJSON('gv_collapsed', {}, isObj));
 const isCollapsed = k => k === 'trumps' ? !(S.collapsed && S.collapsed.trumps === false) : !!(S.collapsed && S.collapsed[k]);
 function toggleSection(k) {
@@ -8512,7 +8501,6 @@ function plTrayTabs(tab, tray, shelf, items, slots) {
 function tplPlanner() {
   plAutoFill();
   const mon = plMon(), slots = plSlots(), items = plWeekItems(false), todayIdx = (new Date().getDay() + 6) % 7;
-  if (!items.length && !slots.some(Boolean) && !plWeekItems(true).length) return '';
   const tray = items.filter(x => !x.done && !slots.includes(x.key)), edit = !!S.plEdit;
   const shelf = plShelf(), sug = plSuggestions(), last = S.planner.weeks[addDays(mon, -7)];
   const sel = S.plSel && (plItem(S.plSel) || null);
@@ -8537,14 +8525,7 @@ function tplPlanner() {
       ${sel.locked ? '' : `<button class="btn btn-primary btn-sm" onclick="plOpen('${sel.key}')">${sel.done ? 'View' : sel.custom || sel.club ? 'Open' : sel.type === 'gym' || sel.onemin ? 'Start' : 'Log'}</button>`}
       ${selPlaced ? `<button class="btn btn-ghost btn-sm" onclick="plRemove('${sel.key}')">Remove</button>` : ''}
       <button class="btn btn-ghost btn-sm" onclick="S.plSel=null;plRefresh()" aria-label="Cancel">✕</button></div>` : '';
-  if (isCollapsed('planner')) {
-    const planned = slots.filter(k => k && plShown(k)).length, todayIts = plDayIdx(todayIdx).map(i => slots[i]).map(k => k && plShown(k)).filter(Boolean);
-    return `${secHead('planner', 'Week planner')}
-  <div class="card" style="padding:0"><div class="sec-mini" onclick="toggleSection('planner')" role="button">
-    <div class="t"><b>${planned} planned</b> this week${tray.length ? ` · ${tray.length} still to plan` : ''}${todayIts.length ? `<br>Today: ${todayIts.map(x => h(x.title)).join(' + ')}` : ''}</div>
-    <span class="chevron">${I.chevron}</span></div></div>`;
-  }
-  return `${secHead('planner', 'Week planner')}
+  return `<div class="section-title">Week planner</div>
   <div class="card${edit ? ' pl-editing' : ' pl-locked'}" id="planner">
     <div class="pl-head"><div class="pl-range">${shortDay(mon)} – ${shortDay(addDays(mon, 6))}</div>
       <div class="pl-acts">${edit && last ? `<button class="btn btn-ghost btn-sm" onclick="plRepeat()">↻ Repeat last week</button>` : ''}${edit && slots.some(Boolean) ? `<button class="btn btn-ghost btn-sm" onclick="plClear()">Clear</button>` : ''}<button class="btn btn-sm pl-lockbtn${edit ? ' on' : ''}" onclick="plLock(${edit})" aria-pressed="${edit}">${edit ? '🔓 Done editing' : '🔒 Edit plan'}</button></div></div>
@@ -9830,7 +9811,7 @@ window.addEventListener('storage', e => {
   if (typeof cleanFeedback === 'function') S.fb = cleanFeedback(readJSON('gv_feedback', {}, isObj));
   S.planner = cleanPlanner(readJSON('gv_planner', {}, isObj)); S.plSel = null;
   S.seenBlocks = cleanSeenBlocks(readJSON('gv_seen_blocks', {}, isObj));
-  S.strands = initStrands(); applyStrandTargets(); S.plannerOn = store.get('gv_planner_on') === 'on'; S.trumpsOn = store.get('gv_trumps_on') === 'on'; S.trumps = cleanTrumps(readJSON('gv_trumps', {}, isObj)); S.collapsed = cleanCollapsed(readJSON('gv_collapsed', {}, isObj));
+  S.strands = initStrands(); applyStrandTargets(); S.trumpsOn = store.get('gv_trumps_on') === 'on'; S.trumps = cleanTrumps(readJSON('gv_trumps', {}, isObj)); S.collapsed = cleanCollapsed(readJSON('gv_collapsed', {}, isObj));
   const st = store.get('gv_prems_start'); if (isISODate(st)) { S.premsStart = st; PREMS_PLAN.startDate = st; }
   S.lockTimer = store.get('gv_lock_timer') === 'on';
   S.seasons = cleanSeasons(readJSON('gv_seasons', [], Array.isArray));
