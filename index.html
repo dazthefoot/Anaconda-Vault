@@ -2683,7 +2683,7 @@ function restoreData(input) {
     store.set('gv_trophy_sets', JSON.stringify(cleanTrophySets(d.trophySets)));
     if (Array.isArray(d.trophyMs)) store.set('gv_trophy_ms', JSON.stringify(d.trophyMs.filter(x => typeof x === 'string').slice(0, 200)));
     if (isObj(d.feedback)) store.set('gv_feedback', JSON.stringify(cleanFeedback(d.feedback)));
-    if (isObj(d.commit) && cleanCommit(d.commit)) store.set('gv_commit', JSON.stringify(cleanCommit(d.commit)));
+    if (isObj(d.commit) && cleanCommit(d.commit)) store.set('gv_commit', JSON.stringify(cleanCommit(clubUpgrade(d.commit))));
     if (isObj(d.strands)) { store.set('gv_strands', JSON.stringify(cleanStrands(d.strands))); store.set('gv_strands_set', '1'); }
     if (typeof d.trumpsOn === 'boolean') store.set('gv_trumps_on', d.trumpsOn ? 'on' : 'off');
     store.set('gv_collapsed', JSON.stringify(cleanCollapsed(isObj(d.collapsed) ? d.collapsed : {})));
@@ -5548,9 +5548,15 @@ function cleanCommit(o) {
   const oc1 = open('oc1', n(o.oc1, 2)), erg = open('erg', n(o.erg, 2)), gym = n(o.gym, 4) === 4 && o.gym !== 4 ? 3 : n(o.gym, 4);
   return {mode: o.mode, gym: gym + oc1 + erg ? gym : 3, oc1, erg, onemin: !isLocked('oc1') && o.onemin !== false, mins: SU_MINS.includes(o.mins) ? o.mins : 60,
     days: Array.isArray(o.days) ? [...new Set(o.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [],
-    club: Array.isArray(o.club) ? [...new Set(o.club.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : null, circuit: o.circuit === true, faff: o.faff === true};
+    club: Array.isArray(o.club) ? [...new Set(o.club.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))].sort() : [2, 6], circuit: o.circuit === true, faff: o.faff === true, cw: 1};
 }
-S.commit = cleanCommit(readJSON('gv_commit', null, isObj));
+// The standard club week, planned for everyone unless they change it in You > Your training plan:
+// Monday evening circuits, Wednesday evening dragon boat, No Faff Friday morning, Sunday morning dragon boat.
+const CLUB_WEEK = {club: [2, 6], circuit: true, faff: true}, CLUB_WHEN = {2: 'Wed evening', 6: 'Sun morning'};
+// Plans saved before 3.5 (no `cw`) start with the standard week once; club days someone had already picked are kept
+const clubUpgrade = o => !isObj(o) || o.cw ? o : {...o, club: Array.isArray(o.club) && o.club.length ? o.club : CLUB_WEEK.club.slice(), circuit: true, faff: true};
+S.commit = cleanCommit(clubUpgrade(readJSON('gv_commit', null, isObj)));
+const clubPlan = () => S.commit || CLUB_WEEK;   // no plan chosen yet = the standard club week
 const ownPlan = () => S.commit && S.commit.mode === 'own';
 applyTrack();
 const commitN = t => ownPlan() ? S.commit[t] : 99;
@@ -5572,7 +5578,7 @@ function fullCommitment() {
   return {gym, oc1, erg, weeks, total, hrs: Math.round(hrs * 2) / 2, end: main ? new Date(main.d + 'T00:00:00').toLocaleDateString('en-GB', {month: 'long', year: 'numeric'}) : ''};
 }
 function openSetup(first) {
-  const c = S.commit || {mode: '', gym: CARDIO_OPEN ? 2 : 3, oc1: fullN('oc1'), erg: isLocked('erg') ? 0 : 1, onemin: !isLocked('oc1'), mins: 60, days: [1, 3, 5, 6], club: [], circuit: false, faff: false};
+  const c = S.commit || {mode: '', gym: CARDIO_OPEN ? 2 : 3, oc1: fullN('oc1'), erg: isLocked('erg') ? 0 : 1, onemin: !isLocked('oc1'), mins: 60, days: [1, 3, 5, 6], ...CLUB_WEEK};
   if (!Array.isArray(c.club)) c.club = [];
   S.su = {step: 'a', first: !!first, full: false, ...JSON.parse(JSON.stringify(c)), mode: ''};
   S.view = 'setup'; render(); window.scrollTo(0, 0);
@@ -5590,9 +5596,7 @@ function suFinish(mode) {
   const next = mode === 'full' ? {gym: true, oc1: true, erg: true} : {gym: c.gym > 0, oc1: c.oc1 > 0, erg: c.erg > 0};
   S.strands = cleanStrands(next); applyStrandTargets(); store.set('gv_strands_set', '1'); markBlocksSeen();
   if (S.planner.club) delete S.planner.club[plMon()];   // this week's club count follows your club days
-  { const sl = plSlots().map(k => { const it = k && plItem(k); return it && (it.done || it.custom) ? k : ''; }); plSet(sl); if (S.planner.auto) delete S.planner.auto[plMon()]; if (!sl.some(Boolean)) plAutoFill(); else plReflow(); }
-  if ((mode === 'own' && c.days.length) || (c.club && c.club.length) || c.circuit || c.faff) { if (S.planner.auto) delete S.planner.auto[plMon()]; }
-  if (mode === 'full') { if (S.planner.auto) delete S.planner.auto[plMon()]; }
+  { const sl = plSlots().map(k => { const it = k && plItem(k); return it && (it.done || it.custom) ? k : ''; }); plSet(sl); const m = plMon(); if (sl.some(Boolean)) { plReflow(); S.planner.auto = {...S.planner.auto, [m]: 1}; S.planner.std = {...S.planner.std, [m]: 1}; } else { if (S.planner.auto) delete S.planner.auto[m]; if (S.planner.std) delete S.planner.std[m]; plAutoFill(); } }
   save(); S.su = null; S.view = 'tab'; S.tab = 'home'; render(); window.scrollTo(0, 0);
   showCopyToast(mode === 'full' ? 'Full programme on · good luck!' : `Your plan is set · ${c.gym + c.oc1 + c.erg} sessions a week${c.days.length ? ', placed in your week planner' : ''}`, 'ok');
 }
@@ -5628,20 +5632,25 @@ function plCoachPlace(items, slots, mon, days) {
   });
   return more;
 }
+// Club sessions go on their own days, in the first free box: nothing already there is moved
+function plPlaceClub(slots, mon) {
+  const P = clubPlan(), put = (k, d) => { if (slots.includes(k) || S.clubLog[k]) return; const i = plDayIdx(d).find(x => !slots[x]); if (i !== undefined) slots[i] = k; };
+  if (!slots.some(k => k && PL_CLUB_RE.test(k))) P.club.forEach((d, i) => { if (i < clubCount(mon)) put(`club_${mon}_${i + 1}`, d); });   // already arranged their own dragon boat days: leave them
+  if (P.circuit) put(`circ_${mon}`, CIRCUIT.day);
+  if (P.faff) put(`faff_${mon}`, FAFF.day);
+}
+// Once a week: the club sessions, then your own plan's sessions around them if the week is empty.
+// auto[mon] / std[mon] remember it was done, so anything you remove stays removed.
 function plAutoFill() {
-  const cd = (S.commit && S.commit.club) || [];
-  if (!S.commit || (!(ownPlan() && S.commit.days.length) && !cd.length && !S.commit.circuit && !S.commit.faff)) return;
-  const mon = plMon(); S.planner.auto = S.planner.auto || {};
-  if (S.planner.auto[mon] || plSlots().some(Boolean)) return;
-  const items = ownPlan() ? plWeekItems(false).filter(x => !x.done && !x.club && !x.custom) : [];
-  const days = S.commit.days.length ? S.commit.days : cd, slots = Array(28).fill('');
-  cd.forEach((d, i) => { if (i < clubCount(mon)) slots[plDayIdx(d)[0]] = `club_${mon}_${i + 1}`; });
-  if (S.commit.circuit) { const idx = plDayIdx(CIRCUIT.day), j = idx.findIndex(x => !slots[x]); if (j >= 0) slots[idx[j]] = `circ_${mon}`; }
-  if (S.commit.faff) { const idx = plDayIdx(FAFF.day), j = idx.findIndex(x => !slots[x]); if (j >= 0) slots[idx[j]] = `faff_${mon}`; }
-  const more = plCoachPlace(items, slots, mon, days);
-  S.planner.auto[mon] = 1;
-  if (slots.some(Boolean)) { S.planner.weeks[mon] = slots; if (more.some(Boolean)) { S.planner.more = S.planner.more || {}; S.planner.more[mon] = more; } }
-  save();
+  const mon = plMon(), A = S.planner.auto = S.planner.auto || {}, C = S.planner.std = S.planner.std || {};
+  if (C[mon]) return;
+  const slots = plSlots().slice(), fresh = !A[mon] && !slots.some(Boolean);
+  plPlaceClub(slots, mon);
+  if (fresh && ownPlan() && S.commit.days.length) {
+    const more = plCoachPlace(plWeekItems(false).filter(x => !x.done && !x.club && !x.custom), slots, mon, S.commit.days);
+    if (more.some(Boolean)) { S.planner.more = S.planner.more || {}; S.planner.more[mon] = more; }
+  }
+  A[mon] = 1; C[mon] = 1; plSet(slots);
 }
 const CIRCUIT = {name: 'Club circuit class', short: 'Circuits', color: '#E0457B', day: 0};
 const PL_CIRC_RE = /^circ_(\d{4}-\d{2}-\d{2})$/;
@@ -5666,7 +5675,7 @@ function tplSetup() {
         ${F.erg.n ? `<li><b>Rowing erg:</b> ${F.erg.n} sessions a week, about ${F.erg.mins} min each</li>` : ''}${F.oc1.n ? '<li><b>1-minute paddle erg test</b> once a week</li>' : ''}
         <li>Plus club dragon boat sessions</li></ul>
       <div class="su-total">About <b>${F.total} sessions</b> and <b>${F.hrs} hours</b> a week, for <b>${F.weeks} weeks</b> until the Finals. Lighter weeks are built in, and there are ${CARDIO_OPEN ? 'fitness tests along the way' : 'strength retests at the end'}.</div>
-      <div class="su-q2" style="font-size:17px">Which days do you go to club dragon boat sessions? <small style="font-weight:600;color:var(--text-muted)">(optional)</small></div>${suClubDays()}${suCircuit()}${suFaff()}
+      <div class="su-q2" style="font-size:17px">Which days do you go to club dragon boat sessions? <small style="font-weight:600;color:var(--text-muted)">(the usual club days are ticked, change them if you need to)</small></div>${suClubDays()}${suCircuit()}${suFaff()}
       <label class="su-check"><input type="checkbox" ${su.full ? 'checked' : ''} onchange="S.su.full=this.checked;render()"> I can commit to this</label>
       <button class="btn btn-primary su-btn" ${su.full ? '' : 'disabled'} onclick="suFinish('full')">Choose the full programme</button></div>
     <div class="card su-opt">
@@ -5683,7 +5692,7 @@ function tplSetup() {
   if (su.step === 3) return Q('How many rowing erg sessions a week?', 'Concept2-style rowing machine sessions.', suChips('erg', [[0, 'None'], [1, '1'], [2, '2']], su.erg), true);
   if (su.step === 4) return Q('How long do you usually have for a session?', 'Including warm-up. Longer sessions show a tip on what to trim.', suChips('mins', SU_MINS.map(m => [m, m === 75 ? '75+ min' : m + ' min']), su.mins));
   if (su.step === 5) return Q('Which days can you usually train?', 'Your sessions are spread across these days in your week planner each week. You can move them any time.', `<div class="su-chips su-days">${SU_DAYS.map((d, i) => `<button type="button" class="${su.days.includes(i) ? 'on' : ''}" onclick="suSet('days',${i})">${d}</button>`).join('')}</div>`);
-  if (su.step === 6) return Q('Which days do you go to club dragon boat sessions?', 'They go in your week planner on these days, ready to tick off. Leave them all off if you don\'t go to club sessions. The Monday circuit class goes in on Mondays and counts as a hard session, and so does No Faff Friday.', suClubDays() + suCircuit() + suFaff());
+  if (su.step === 6) return Q('Which days do you go to club dragon boat sessions?', 'The usual club week is ticked for you: Wednesday evening and Sunday morning, plus Monday circuits and No Faff Friday. They go in your week planner, ready to tick off. Turn them all off if you don\'t go to club sessions. The Monday circuit class goes in on Mondays and counts as a hard session, and so does No Faff Friday.', suClubDays() + suCircuit() + suFaff());
   // step 7: summary
   const n = su.gym + su.oc1 + su.erg, mins = n * su.mins + (su.oc1 && su.onemin ? 15 : 0);
   return `<div class="page su-page">${back}${head('Your plan')}
@@ -5752,7 +5761,7 @@ function tplAbout(back, head, su) {
 // ── Your training plan page: change how much you do at any time. Logs, PBs, progress and dragon food are keyed by session,
 // so nothing logged is touched. Changes apply from this week: the planner drops planned-not-done sessions that left your plan
 // and puts new ones on your training days (or in the tray).
-const curCommit = () => S.commit && S.commit.mode === 'own' ? S.commit : {mode: 'full', gym: 3, oc1: fullN('oc1'), erg: fullN('erg'), onemin: !isLocked('oc1'), mins: 60, days: [], club: S.commit && S.commit.club || [], circuit: !!(S.commit && S.commit.circuit), faff: !!(S.commit && S.commit.faff)};
+const curCommit = () => S.commit && S.commit.mode === 'own' ? S.commit : {mode: 'full', gym: 3, oc1: fullN('oc1'), erg: fullN('erg'), onemin: !isLocked('oc1'), mins: 60, days: [], club: clubPlan().club, circuit: clubPlan().circuit, faff: clubPlan().faff};
 function commitLoad(c) {
   if (c.mode === 'full') { const F = fullCommitment(); return {n: F.total, hrs: F.hrs}; }
   const F = fullCommitment(), n = c.gym + c.oc1 + c.erg, m = x => Math.min(x, c.mins);
@@ -5780,7 +5789,7 @@ function mpSet(k, v) {
 function plReflow() {
   const mon = plMon(), items = plWeekItems(false), keys = new Set(items.map(x => x.key)), slots = plSlots().slice();
   slots.forEach((k, i) => { if (!k) return; const it = plItem(k); if (!keys.has(k) && !(it && it.done)) slots[i] = ''; });
-  const c = S.commit || {}, place = (k, days) => { for (const d of days) { const idx = plDayIdx(d), j = idx.findIndex(x => !slots[x]); if (j >= 0) { slots[idx[j]] = k;
+  const c = S.commit || CLUB_WEEK, place = (k, days) => { for (const d of days) { const idx = plDayIdx(d), j = idx.findIndex(x => !slots[x]); if (j >= 0) { slots[idx[j]] = k;
       if (j >= 2) { S.planner.more = S.planner.more || {}; const m = (S.planner.more[mon] || [0, 0, 0, 0, 0, 0, 0]).slice(); m[d] = Math.max(m[d], j - 1); S.planner.more[mon] = m; } return; } } };
   items.filter(x => !x.done && !slots.includes(x.key)).forEach(x => {
     if (x.circuit) { place(x.key, [CIRCUIT.day]); return; }
@@ -5811,7 +5820,7 @@ function tplMyPlan() {
     <div class="section-title">Your training days</div>
     <div class="card"><p class="su-p" style="margin-top:0">Your sessions go on these days in the week planner.${full ? ' Pick days to turn the full programme into your own plan.' : ''}</p>${days('days', c.days)}</div>
     <div class="section-title">Club dragon boat days</div>
-    <div class="card">${days('club', c.club)}</div>
+    <div class="card"><p class="su-p" style="margin-top:0">Usually Wednesday evening and Sunday morning. They go in your planner every week on the days ticked here.</p>${days('club', c.club)}</div>
     <div class="section-title">Monday circuit class</div>
     <div class="card"><p class="su-p" style="margin-top:0">The club's Monday evening circuits. It goes in your planner on Mondays and counts as a hard session, so gym and intervals are spaced around it.</p><div class="su-chips" style="grid-template-columns:1fr 1fr">${[[true, '🔥 I go'], [false, "I don't go"]].map(([v, l]) => `<button type="button" class="${!!c.circuit === v ? 'on' : ''}" onclick="mpSet('circuit',${v})">${l}</button>`).join('')}</div></div>
     <div class="section-title">No Faff Friday</div>
@@ -6097,7 +6106,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (5) · Anaconda Vault 3.4 · New web address';
+const APP_VERSION = '1 Jan 2027 (6) · Anaconda Vault 3.5 · Club week in the planner';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -7159,8 +7168,8 @@ function dashNext() {
 function dashWeek() {
   const tw = trainingWeek(), mon = plMon(), parts = tw.filter(t => t.total).map(t => ({c: t.color, d: t.done, n: t.total, l: t.id === 'gym' ? 'Gym' : TRAINING[t.id].short, open: t.open}));
   const cn = clubCount(mon); if (cn) { const ks = Array.from({length: cn}, (_, i) => `club_${mon}_${i + 1}`); parts.push({c: CLUB.color, d: ks.filter(k => S.clubLog[k]).length, n: cn, l: 'Club', open: `openClub('${ks.find(k => !S.clubLog[k]) || ks[0]}')`}); }
-  if (S.commit && S.commit.circuit) parts.push({c: CIRCUIT.color, d: S.clubLog[`circ_${mon}`] ? 1 : 0, n: 1, l: 'Circuits', open: `openClub('circ_${mon}')`});
-  if (S.commit && S.commit.faff) parts.push({c: FAFF.color, d: S.clubLog[`faff_${mon}`] ? 1 : 0, n: 1, l: 'No Faff', open: `openClub('faff_${mon}')`});
+  if (clubPlan().circuit) parts.push({c: CIRCUIT.color, d: S.clubLog[`circ_${mon}`] ? 1 : 0, n: 1, l: 'Circuits', open: `openClub('circ_${mon}')`});
+  if (clubPlan().faff) parts.push({c: FAFF.color, d: S.clubLog[`faff_${mon}`] ? 1 : 0, n: 1, l: 'No Faff', open: `openClub('faff_${mon}')`});
   return parts;
 }
 const dashRing = (parts, size) => { const n = parts.reduce((a, p) => a + p.n, 0) || 1; let at = 0; const segs = [];
@@ -7198,8 +7207,8 @@ function openQuickLog() {
   const mon = plMon(), rows = [], nx = dashNext();
   if (nx) rows.push([nx.color, `▶ ${nx.title}`, nx.kick, nx.go, nx.art]);
   const cn = clubCount(mon); if (cn) { const ks = Array.from({length: cn}, (_, i) => `club_${mon}_${i + 1}`), k = ks.find(x => !S.clubLog[x]) || ks[0]; rows.push([CLUB.color, 'Club dragon boat', 'Log a club session', `openClub('${k}')`, 'club']); }
-  if (S.commit && S.commit.circuit) rows.push([CIRCUIT.color, 'Circuit class', 'Monday evening circuits', `openClub('circ_${mon}')`, 'circuit']);
-  if (S.commit && S.commit.faff) rows.push([FAFF.color, 'No Faff Friday', '6:15am race to Clifton Bridge', `openClub('faff_${mon}')`, 'faff']);
+  if (clubPlan().circuit) rows.push([CIRCUIT.color, 'Circuit class', 'Monday evening circuits', `openClub('circ_${mon}')`, 'circuit']);
+  if (clubPlan().faff) rows.push([FAFF.color, 'No Faff Friday', '6:15am race to Clifton Bridge', `openClub('faff_${mon}')`, 'faff']);
   if (strandOn('oc1')) rows.push(['#4CC9F0', '1-minute test', 'Paddle erg · as far as you can', `openOneMin('')`, 'oc1']);
   rows.push([CU_COLOR, 'Other training', 'Swim, run, yoga, anything', 'openCustom()', 'custom']);
   trumpsSheet(`<div class="cu-sheet"><div class="cu-h">Start or log</div>${rows.map(([c, t, sub, go, a]) => `<button class="qk-row" onclick="closeExChart(true);${go.replace(/"/g, '&quot;')}">${a ? artImg(a, 'qk3d') : `<span class="qi" style="background:${c}"></span>`}<div><b>${h(t)}</b><span>${h(sub)}</span></div></button>`).join('')}
@@ -8279,13 +8288,13 @@ const secHead = (k, title) => `<div class="sec-row"><div class="section-title">$
 //   S.planner.weeks['<Monday ISO>'] = 14 session keys ('' = empty box), Mon box 1, Mon box 2, Tue box 1 …
 //   S.planner.early[key] = 1 → a session from NEXT week pulled into this week (unlocks it early).
 // Keys are the real session keys: gym workout key ("anaconda_w16_p1_s0") or water/erg key ("oc1_w3_s2").
-// Each week starts empty; "Repeat last week" copies last week's layout and empty boxes suggest what you usually do.
+// Each week starts with the club sessions planned (plAutoFill); "Repeat last week" copies last week's layout and empty boxes suggest what you usually do.
 // Next week's sessions of a type unlock once this week's core sessions of that type are done or planned.
 // Test sessions always stay in their own week. Food rules are unchanged (2 a day still applies).
-// Club Dragon boat: cards you tick off and log in gv_club_log (no dragon food) for club dragon boat sessions. 2 in the tray every week,
+// Club Dragon boat: cards you tick off and log in gv_club_log (no dragon food) for club dragon boat sessions. The standard club week (CLUB_WEEK) is planned every week,
 // "+ Add club session" adds more (S.planner.club['<Monday ISO>'] = count, 0-7). Keys: "club_<Monday ISO>_<n>".
-const PL_CLUB_RE = /^club_(\d{4}-\d{2}-\d{2})_(\d{1,2})$/, CLUB = {name: 'Club Dragon boat', color: '#FF8A3D', ink: '#2B1300', perWeek: 2, max: 7};
-const clubCount = mon => { const n = S.planner.club && S.planner.club[mon]; return Number.isInteger(n) ? n : S.commit && Array.isArray(S.commit.club) ? S.commit.club.length : CLUB.perWeek; };
+const PL_CLUB_RE = /^club_(\d{4}-\d{2}-\d{2})_(\d{1,2})$/, CLUB = {name: 'Club Dragon boat', color: '#FF8A3D', ink: '#2B1300', max: 7};
+const clubCount = mon => { const n = S.planner.club && S.planner.club[mon]; return Number.isInteger(n) ? n : clubPlan().club.length; };
 function clubAdd(k) {
   const mon = plMon(), n = Math.max(0, Math.min(CLUB.max, clubCount(mon) + k));
   if (k < 0) { const key = `club_${mon}_${clubCount(mon)}`, slots = plSlots().slice(), i = slots.indexOf(key); if (i >= 0) { slots[i] = ''; plSet(slots); } }
@@ -8295,7 +8304,7 @@ const PL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const PL_GYM_RE = /^(.+)_w(\d+)_p(\d+)_s(\d+)$/, PL_CAR_RE = CKEY_RE;
 const plInk = t => t === 'gym' ? '#04170C' : t === 'club' ? CLUB.ink : t === 'onemin' ? OM_INK : t === 'custom' ? CU_INK : (TRAINING[t] && TRAINING[t].ink) || '#fff';
 function cleanPlanner(o) {
-  const out = {weeks: {}, early: {}, club: {}, om: {}, more: {}, auto: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || /^circ_\d{4}-\d{2}-\d{2}$/.test(k) || /^faff_\d{4}-\d{2}-\d{2}$/.test(k) || PL_OM_RE.test(k) || /^custom_[a-z0-9]{3,16}$/.test(k));
+  const out = {weeks: {}, early: {}, club: {}, om: {}, more: {}, auto: {}, std: {}}, ok = k => typeof k === 'string' && k.length < 80 && (PL_GYM_RE.test(k) || PL_CAR_RE.test(k) || PL_CLUB_RE.test(k) || /^circ_\d{4}-\d{2}-\d{2}$/.test(k) || /^faff_\d{4}-\d{2}-\d{2}$/.test(k) || PL_OM_RE.test(k) || /^custom_[a-z0-9]{3,16}$/.test(k));
   if (!isObj(o)) return out;
   const cut = addDays(mondayISO(), -7 * 16);
   if (isObj(o.weeks)) Object.entries(o.weeks).forEach(([m, a]) => {
@@ -8306,19 +8315,22 @@ function cleanPlanner(o) {
   if (isObj(o.early)) Object.keys(o.early).forEach(k => { if (ok(k) && !PL_CLUB_RE.test(k) && !/^circ_/.test(k) && !/^faff_/.test(k) && !PL_OM_RE.test(k)) out.early[k] = 1; });
   if (isObj(o.om)) Object.entries(o.om).forEach(([m, n]) => { if (isISODate(m) && Number.isInteger(n) && n >= 1 && n <= OM_MAX) out.om[m] = n; });
   if (isObj(o.auto)) Object.keys(o.auto).forEach(m => { if (isISODate(m) && m >= cut) out.auto[m] = 1; });
+  if (isObj(o.std)) Object.keys(o.std).forEach(m => { if (isISODate(m) && m >= cut) out.std[m] = 1; });
   if (isObj(o.more)) Object.entries(o.more).forEach(([m, a]) => { if (isISODate(m) && m >= cut && Array.isArray(a) && a.length === 7 && a.every(n => n === 0 || n === 1 || n === 2) && a.some(Boolean)) out.more[m] = a.slice(); });
   if (isObj(o.club)) Object.entries(o.club).forEach(([m, n]) => { if (isISODate(m) && m >= cut && Number.isInteger(n) && n >= 0 && n <= CLUB.max) out.club[m] = n; });
   return out;
 }
 const plEarly = k => !!(S.planner && S.planner.early && S.planner.early[k]);
 const squadWeekOfDate = iso => Math.floor((new Date(mondayOf(iso) + 'T00:00:00') - new Date(SQUAD_START + 'T00:00:00')) / (7 * 86400000) + 0.5) + 1;
+// 'Wed evening' / 'Sun morning' while a club session sits on its usual day
+function clubWhen(k) { const a = S.planner.weeks[k.match(PL_CLUB_RE)[1]], i = a ? a.indexOf(k) : -1; return i < 0 ? '' : CLUB_WHEN[(i % 14) >> 1] || ''; }
 function plItem(k) {
   if (PL_OM_RE.test(k)) return omPlItem(k);
   if (PL_CU_RE.test(k)) return cuItem(k);
   if (PL_FAFF_RE.test(k)) return {key: k, type: 'club', n: 0, color: FAFF.color, opt: false, test: false, desc: 'faff', title: FAFF.name, sub: 'Friday 6:15am', long: FAFF.name, rx: '6:15am · 20-minute race to Clifton Bridge', done: !!S.clubLog[k], club: true, faff: true};
-  if (PL_CIRC_RE.test(k)) return {key: k, type: 'club', n: 0, color: CIRCUIT.color, opt: false, test: false, desc: 'circuit', title: CIRCUIT.name, sub: 'Monday evening', long: CIRCUIT.name, rx: 'Monday evening circuits with the club', done: !!S.clubLog[k], club: true, circuit: true};
+  if (PL_CIRC_RE.test(k)) return {key: k, type: 'club', n: 0, color: CIRCUIT.color, opt: false, test: false, desc: 'circuit', title: CIRCUIT.short, sub: 'Mon evening', long: CIRCUIT.name, rx: 'Monday evening circuits with the club', done: !!S.clubLog[k], club: true, circuit: true};
   const c = k.match(PL_CLUB_RE);
-  if (c) return {key: k, type: 'club', n: +c[2], color: CLUB.color, opt: false, test: false, desc: 'club:' + c[2], title: CLUB.name, sub: 'With your club', long: CLUB.name, rx: 'Dragon boat session with your club', done: !!S.clubLog[k], club: true};
+  if (c) return {key: k, type: 'club', n: +c[2], color: CLUB.color, opt: false, test: false, desc: 'club:' + c[2], title: 'Dragon boat', sub: clubWhen(k) || 'With your club', long: CLUB.name, rx: clubWhen(k) ? `${clubWhen(k)} dragon boat with the club` : 'Dragon boat session with your club', done: !!S.clubLog[k], club: true};
   let m = k.match(PL_CAR_RE);
   if (m && STRANDS[m[1]]) {
     const plan = STRANDS[m[1]], s = strandSessions(plan, +m[2]).find(x => x.n === +m[3]);
@@ -8346,8 +8358,8 @@ function plWeekItems(next) {
   STRAND_IDS.filter(strandOn).forEach(id => { const w = squadWeekNow() + (next ? 1 : 0); if (w >= 1) { const ss = strandSessions(STRANDS[id], w), core = pickCore(id, ss.filter(x => !x.optional)); ss.filter(x => x.optional || core.includes(x)).forEach(s => out.push(cKey(id, w, s.n))); } });
   if (!next && strandOn('oc1') && !(ownPlan() && !S.commit.onemin)) for (let i = 1; i <= omCount(plMon()); i++) out.push(omKeyN(plMon(), i));
   if (!next) for (let i = 1; i <= clubCount(plMon()); i++) out.push(`club_${plMon()}_${i}`);
-  if (!next && S.commit && S.commit.circuit) out.push(`circ_${plMon()}`);
-  if (!next && S.commit && S.commit.faff) out.push(`faff_${plMon()}`);
+  if (!next && clubPlan().circuit) out.push(`circ_${plMon()}`);
+  if (!next && clubPlan().faff) out.push(`faff_${plMon()}`);
   if (!next) S.custom.filter(x => x.mon === plMon()).forEach(x => out.push('custom_' + x.id));
   return out.map(plItem).filter(x => x && !x.opt);   // optional extras stay on the plan pages, not in the planner
 }
@@ -8463,8 +8475,8 @@ function plTrayTabs(tab, tray, shelf, items, slots) {
   const open = shelf.filter(x => !x.locked), types = ['gym', ...STRAND_IDS].filter(strandOn);
   const nm = t => t === 'gym' ? 'Gym' : t === 'club' ? 'Club' : (STRANDS[t] && STRANDS[t].short) || t;
   const lbl = (t, c) => `<div class="pl-tl" style="--c:${c}"><span></span>${h(nm(t))}</div>`;
-  // Short tray chips: "Legs & Core" not "Session 1: Legs & Core"; club = "Club · Dragon boat"
-  const chip = x => plChip(x.club ? {...x, title: 'Club', sub: 'Dragon boat'} : x.onemin ? x : {...x, sub: String(x.sub || '').replace(/^Session\s*\d+\s*:\s*/i, '')}, {tray: true});
+  // Short tray chips: "Legs & Core" not "Session 1: Legs & Core"
+  const chip = x => plChip(x.club || x.onemin ? x : {...x, sub: String(x.sub || '').replace(/^Session\s*\d+\s*:\s*/i, '')}, {tray: true});
   const colour = t => t === 'gym' ? '#33C35D' : t === 'club' ? CLUB.color : STRANDS[t].color;
   const seg = `<div class="pl-seg" role="tablist">
       <button role="tab" aria-selected="${tab === 'this'}" class="${tab === 'this' ? 'on' : ''}" onclick="S.plTab='this';S.plSel=null;plRefresh()">This week<b>${tray.length}</b></button>
@@ -9821,7 +9833,7 @@ window.addEventListener('storage', e => {
   if (typeof cleanCustom === 'function') S.custom = cleanCustom(readJSON('gv_custom', [], Array.isArray));
   if (typeof cleanProfile === 'function') { S.prof = cleanProfile(readJSON('gv_profile', null, isObj)); applyTrack(); }
   if (typeof cleanClubLog === 'function') S.clubLog = cleanClubLog(readJSON('gv_club_log', {}, isObj));
-  if (typeof cleanCommit === 'function') { S.commit = cleanCommit(readJSON('gv_commit', null, isObj)); applyTrack(); }
+  if (typeof cleanCommit === 'function') { S.commit = cleanCommit(clubUpgrade(readJSON('gv_commit', null, isObj))); applyTrack(); }
   if (typeof cleanFeedback === 'function') S.fb = cleanFeedback(readJSON('gv_feedback', {}, isObj));
   S.planner = cleanPlanner(readJSON('gv_planner', {}, isObj)); S.plSel = null;
   S.seenBlocks = cleanSeenBlocks(readJSON('gv_seen_blocks', {}, isObj));
