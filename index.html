@@ -1591,7 +1591,7 @@ const RACES = [
 const PREMS_GUIDE = [
   ['Why this plan','Written for Notts Anaconda. A dragon boat 200 m is about half aerobic and a 500 m about two-thirds, so the water and erg build your engine while the gym builds force, speed and a body that copes with a season. Every session is named after part of the stroke: Drive (legs push the footrest), Pull (catch and pull) and Rotate (trunk rotation and shoulders).'],
   ['The season','Week 1 is Mon 30 Nov 2026 for the whole squad. Foundation (wk 1-8) → Strength (9-20, pursuit season) → Power (21-30, first regattas) → Race Season (31-42) → Recharge (43-52). Week 42 is the National Finals at Holme Pierrepont, our home water.'],
-  ['Order','Letters show the order. Same letter + number (C1/C2) = superset: do C1, rest 30-45s, do C2, rest, repeat. Keeps sessions near 45 minutes. If you can\'t superset, do them one after the other.'],
+  ['Order','Letters show the order. Do every set of one exercise, resting between sets, then move on to the next. P is a power move: do it first. Only the Endurance plan has supersets, marked with the same letter and a number (C1/C2): do C1, rest about 45 s, do C2, rest, repeat.'],
   ['Logging','Log the weight for every set. For timed holds and the race-pace finisher, log seconds; for pull-ups, log added kg (0 = bodyweight).'],
   ['Light weeks','Weeks 4 (Christmas), 8, 12 … 40, 48, plus 42 (Finals week) and 43 (rest after the Finals). Do all the sets at about 60% of your normal weights. Weeks 51-52 are the light retest.'],
   ['Progression','When you hit the top of the rep range on all sets, add about 2.5-5% next session. RPE keeps it fair for everyone: the same plan works for a first-season paddler and a 10-year veteran.'],
@@ -1599,7 +1599,7 @@ const PREMS_GUIDE = [
   ['Both sides','You paddle on one side. In every single-arm or single-leg move start with your weaker side and match the reps on the other. It evens out the imbalance one-sided paddling builds.'],
   ['Stay on the water','The most common dragon boat injuries are the lower back, shoulder and wrist. That is why hinges, anti-rotation core, face pulls, rotator cuff and grip work appear all year. Pain that is sharp or lasts into the next day: stop that exercise and tell a coach.'],
   ['Race weeks','Racing at the weekend? Do Drive and Pull early in the week and skip Rotate. Nothing heavy in the 48 hours before a race.'],
-  ['Session structure','Warm-up 8 min (band pull-aparts, hip hinges, thoracic rotations, 2 light sets of the first lift), then the exercises in order. Rest 2-3 min after main lifts and power moves, 60-90 s otherwise.'],
+  ['Session structure','Warm-up 8 min (band pull-aparts, hip hinges, thoracic rotations, 2 light sets of the first lift), then the exercises in order. Rest 2-3 min after heavy lifts and power moves, 60-90 s after everything else; the rest timer sets this for you. Endurance rests are shorter: 45-60 s.'],
   ['Training groups','Pick yours in Profile → Your training. Junior (under 18): technique first, main lifts 8-10 reps at RPE 6-7, light power work, bodyweight pull-ups, DB pressing; under 16s lift only with adult supervision. Standard (18-49): the programme as written. Senior (50+): joint-friendly choices (leg press, goblet squat, lat pulldown, DB bench, kettlebell swings), 6-8 reps at RPE 7, and a light week every 3rd week. Paddle and erg sessions scale too: juniors cap steady sessions at 60 min and do about 3/4 of the intervals, seniors cap at 70 min and do one interval fewer.'],
   ['Recovery by age','Juniors: 8-10 hours of sleep, eat within an hour of training, and never train through pain while growing. Seniors: 48 hours between gym sessions, a 10-12 minute warm-up, and the light weeks are part of the plan, not optional. Everyone: one full rest day a week.'],
   ['Seated / adapted','For anyone with a walking disability or limited leg function: seated or supported swaps for standing, single-leg and jumping exercises. Tap the swap button on any exercise. Check the final list with a physio or adaptive-sport coach.'],
@@ -2231,7 +2231,7 @@ const WAVE_SPLIT = [[[1, 4], [5, 8]], [[9, 12], [13, 16], [17, 20]], [[21, 25], 
 const WAVE_CUE = [
   [['Learn', '3-second lowering on every rep, own the position'], ['Control', 'pause 2 seconds at the bottom of the main lifts']],
   [['Build', 'add a little weight each week while the reps stay clean'], ['Heavy', 'one top set, then back-off sets about 10% lighter'], ['Peak', 'your heaviest sets of the phase, full rest between']],
-  [['Fast', 'pair the main lift with a jump or throw straight after'], ['Sharp', 'fewer reps, every one as fast as you can move it']],
+  [['Fast', 'do the jump or throw first while you are fresh, take a full rest, then move the main lift fast'], ['Sharp', 'fewer reps, every one as fast as you can move it']],
   [['Keep', 'short and crisp, leave 2 reps in the tank'], ['Maintain', 'hold your numbers, nothing new on race weeks'], ['Taper', 'fewer sets, same speed, arrive fresh for the Finals']],
   [['Reset', 'one side at a time, even up your weak side'], ['Rebuild', 'back to steady 8-10s, then retest']],
 ];
@@ -2349,7 +2349,7 @@ const GYM_FOCUS = {
   balanced:  {icon: '🐉', name: 'Balanced', sub: 'The Anaconda programme as written: strength, power and a healthy body for the whole season.'},
   strength:  {icon: '🏋️', name: 'Strength', sub: 'Heavier main lifts, fewer reps and longer rest. For more pull on the paddle.'},
   power:     {icon: '⚡', name: 'Power', sub: 'Explosive jumps, throws and fast lifts. For starts and 200 m sprints.'},
-  endurance: {icon: '🔁', name: 'Endurance', sub: 'More reps and shorter rest. For 500 m, 2 km and the pursuit races.'},
+  endurance: {icon: '🔁', name: 'Endurance', sub: 'More reps, shorter rest and supersets. For 500 m, 2 km and the pursuit races.'},
   prehab:    {icon: '🛡️', name: 'Injury-proof', sub: 'Lighter main lifts at 8-12 reps, no jumps or throws from week 9, and extra back, shoulder and wrist work. For anyone with niggles or coming back.'},
 };
 const focusOf = () => (S.prof && GYM_FOCUS[S.prof.focus]) ? S.prof.focus : 'balanced';
@@ -2545,6 +2545,28 @@ function fitGym(rx) {
     const chosen = new Set(rx.map((r, i) => [pri(r, i), i]).sort((a, b) => a[0] - b[0]).slice(0, max).map(x => x[1])); keep = rx.filter((r, i) => chosen.has(i)); }
   return mins <= 30 ? keep.map(r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 3 ? {...r, sx: r.sx.replace(/^\d+/, '3')} : r; }) : keep;
 }
+// Supersets are for the Endurance focus only (3.8). Every other plan is straight sets: one exercise at a time, lettered A, B, C...
+// Endurance keeps a pair only when both halves are still there (a shorter session can trim one). P = the power move to do first.
+function orderRows(rx) {
+  const pairs = focusOf() === 'endurance'; let n = 0;
+  return rx.map((r, i) => {
+    if (r.order === 'P') return r;
+    const L = String(r.order)[0], d = String(r.order).slice(1), mate = k => rx[k] && String(rx[k].order)[0] === L && /\d/.test(rx[k].order);
+    if (pairs && d === '1' && mate(i + 1)) return {...r, order: 'ABCDEFGHIJ'[n] + '1'};
+    if (pairs && d === '2' && mate(i - 1)) return {...r, order: 'ABCDEFGHIJ'[n++] + '2'};
+    return {...r, order: 'ABCDEFGHIJ'[n++]};
+  });
+}
+// Seconds of rest after each set: long after heavy and explosive sets, short after the small supporting work
+function restFor(r, i) {
+  const m = String(r.sx).match(FX_RE), hi = m ? +(m[4] || m[3]) : 10, role = ROLE_OF[r.id];
+  if (/\d/.test(r.order)) return 45;
+  if (r.id === 'px-ropes') return 30;
+  if (focusOf() === 'endurance' && !TRACK_POWER.includes(r.id)) return 60;
+  if (TRACK_POWER.includes(r.id)) return 120;
+  if (!role || i < 2) return m && m[5] ? 60 : hi <= 6 ? 150 : hi <= 8 ? 120 : 90;
+  return ['leg', 'hip', 'pull', 'press'].includes(role) ? 75 : 60;
+}
 function deriveSessions(ph, pi, t, gl, ctx) {
   const b = ph.base, n = gymCount(), letters = 'ABCDEFGHIJ';
   const extra = i => b[i].rx.filter(r => r.order === 'P' || r.order === 'X');
@@ -2596,6 +2618,9 @@ function applyTrack() {
     last = new Set(ph.base.flatMap(s => s.exercises)); last.forEach(id => { count[id] = (count[id] || 0) + 1; });
     // Session 4 keeps its own tally, so going from 3 to 4 sessions a week never changes the first three
     ph.sessions = deriveSessions(ph, pi, t, glx, {count: c4, last: last4, week: new Set(last)});
+    ph.sessions = ph.sessions.map(s => ({...s, rx: orderRows(s.rx)}));
+    if (!ph.descStd) ph.descStd = ph.desc;
+    ph.desc = f === 'prehab' && pi >= VARY_FROM ? `Injury-proof version, weeks ${ph.weeks}: light main lifts for 8-12 reps, 3 seconds down, pain-free range only. No heavy sets, jumps or throws, plus extra back, shoulder and trunk work.` : ph.descStd;
     last4 = new Set((ph.sessions[3] || {exercises: []}).exercises); last4.forEach(id => { c4[id] = (c4[id] || 0) + 1; });
   });
   Object.entries(TRAINING).forEach(([key, pl]) => { const lv = levelOf(key); pl.blocks.forEach(b => b.weeks.forEach(w => w.s.forEach(x => { x[1] = fitRx(levelRx(focusRx(trackRx(x.std, t), x[0], key), lv, x[0]), x[0]); }))); });
@@ -3383,7 +3408,7 @@ function tplExCard(plan, ei, wkt, prev, isDeload) {
   const fullSets = row ? rxSets(row.sx) : 3;
   const SETS = fullSets;   // deload weeks keep every set; the weight drops to ~60% (coach's correction, 26 Nov 2026)
   const superset = row && /\d/.test(row.order);
-  const restSecs = row ? (superset ? 45 : 150) : 120;
+  const restSecs = row ? restFor(row, ei) : 120;
   const sug = suggestFor(plan, ei, eff, row, isDeload, SETS);
   _sugg[ei] = {weights: sug ? sug.weights : [], rest: restSecs, sets: SETS};
 
@@ -6332,7 +6357,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (8) · Anaconda Vault 3.7 · Remove your plan and start a new one';
+const APP_VERSION = '1 Jan 2027 (9) · Anaconda Vault 3.8 · Straight sets, supersets only in Endurance';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
