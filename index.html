@@ -2071,7 +2071,22 @@ function cleanPlans(arr) {
 // Finished Anaconda seasons, oldest first: [{n: 1, start: 'YYYY-MM-DD', end: 'YYYY-MM-DD'}]
 function cleanSeasons(arr) {
   if (!Array.isArray(arr)) return [];
-  return arr.filter(x => isObj(x) && isISODate(x.start)).slice(0, 20).map((x, i) => ({n: i + 1, start: x.start, end: isISODate(x.end) ? x.end : x.start}));
+  return arr.filter(x => isObj(x) && isISODate(x.start)).slice(0, 100).map((x, i) => { const out = {n: i + 1, start: x.start, end: isISODate(x.end) ? x.end : x.start}, ses = cleanLayout(x.ses); if (ses) out.ses = ses; if (x.cut) out.cut = 1; return out; });
+}
+// ses = the sessions as they were when the season was put away: {phase: [{name, desc, rx: [rows]}]}, only phases with logged workouts.
+// Logged sets are tied to a row's position, so without this a new plan (other focus, other number of sessions) would rename them.
+// cut = the plan was removed part-way (You > Your training plan), so it doesn't count as a finished season.
+function cleanLayout(o) {
+  if (!isObj(o)) return null;
+  const txt = v => String(v).replace(/[<>]/g, '').slice(0, 300), out = {};
+  Object.entries(o).forEach(([pi, a]) => {
+    if (!/^\d{1,2}$/.test(pi) || !Array.isArray(a) || !a.length) return;
+    out[pi] = a.slice(0, 6).map((x, i) => ({name: txt((x && x.name) || `Session ${i + 1}`), desc: txt((x && x.desc) || ''), rx: (x && Array.isArray(x.rx) ? x.rx : []).filter(q => isObj(q) && typeof q.id === 'string').slice(0, 20).map(q => {
+      const row = {}; ['order', 'id', 'sx', 'name', 'note', 'adapt'].forEach(k => { if (typeof q[k] === 'string') row[k] = txt(q[k]); });
+      if (typeof q.adaptV === 'string' && /^(https:\/\/[^\s"'<>]+)?$/.test(q.adaptV)) row.adaptV = q.adaptV;
+      return row; })}));
+  });
+  return Object.keys(out).length ? out : null;
 }
 function cleanBW(arr) {
   const byDay = {};
@@ -2658,7 +2673,7 @@ function tplStartDate() {
     </div>
     ${S.premsStart !== thisMon ? `<button class="btn btn-ghost btn-sm" style="width:100%" onclick="setPremsStart('${thisMon}')">Make this week Week 1</button>` : ''}
     <p style="font-size:15px;color:var(--text-muted);line-height:1.5;margin-top:10px">Weeks count on from this date. Tip: set it so Phase 3 (Power, weeks 25-36) lands about 8-12 weeks before your main racing season.</p>
-    <div class="season-row"><span>${seasonNow() > 1 ? `Season ${seasonNow()} · ${S.seasons.length} finished season${S.seasons.length > 1 ? 's' : ''} kept in your history` : 'Season 1'}</span><button class="link-btn" onclick="startNewSeason()">Start a new season</button></div>
+    <div class="season-row"><span>${seasonNo() > 1 ? `Season ${seasonNo()} · ${seasonNo() - 1} finished season${seasonNo() > 2 ? 's' : ''} kept in your history` : 'Season 1'}</span><button class="link-btn" onclick="startNewSeason()">Start a new season</button></div>
   </div>`;
 }
 
@@ -2667,28 +2682,85 @@ const ex = id => EX_LIB.find(e => e.id === id) || PX[id] || {id, name: id, muscl
 // ── Seasons: Anaconda can be run again. A finished season keeps its logs under 'anaconda-s<n>' (history, PBs, food, Excel) ──
 const seasonNow = () => (S.seasons || []).length + 1;
 const seasonId = n => `anaconda-s${n}`;
-const seasonPlans = () => (S.seasons || []).map(x => ({...PREMS_PLAN, id: seasonId(x.n), name: `${PREMS_PLAN.name} · Season ${x.n}`, startDate: x.start, archived: true}));
-const premsTitle = () => seasonNow() > 1 ? `${PREMS_PLAN.name} · Season ${seasonNow()}` : PREMS_PLAN.name;
+const seasonNo = () => (S.seasons || []).filter(x => !x.cut).length + 1;   // the number people see: removed plans don't count
+const frozenPhases = ses => PREMS_PLAN.phases.map((ph, pi) => ses && ses[pi] ? {...ph, sessions: ses[pi].map(x => ({...x, exercises: x.rx.map(q => q.id)}))} : ph);
+const seasonPlans = () => (S.seasons || []).map((x, i, all) => ({...PREMS_PLAN, id: seasonId(x.n), name: `${PREMS_PLAN.name} · ${x.cut ? `earlier plan, to ${shortDay(x.end)}` : `Season ${all.slice(0, i).filter(y => !y.cut).length + 1}`}`, startDate: x.start, phases: frozenPhases(x.ses), archived: true}));
+const premsTitle = () => seasonNo() > 1 ? `${PREMS_PLAN.name} · Season ${seasonNo()}` : PREMS_PLAN.name;
 const premsFinished = () => isISODate(S.premsStart) && planWeekNow(PREMS_PLAN) > PREMS_PLAN.weeks;
-function startNewSeason() {
-  const n = seasonNow(), id = seasonId(n), mon = mondayISO();
-  const keys = Object.keys(S.workouts).filter(k => k.startsWith('anaconda_')), done = keys.filter(k => S.workouts[k].completed).length;
-  const early = !premsFinished() ? `\n\nYou're only in week ${curWeek()} of ${PREMS_PLAN.weeks}, so only do this if you want to start the programme again from Week 1.` : '';
-  if (!confirm(`Start Season ${n + 1} of the Anaconda programme?\n\nYour ${done} workout${done === 1 ? '' : 's'} from Season ${n} stay in your history, PBs, dragon food and Excel export. Week 1 of Season ${n + 1} starts this week (Mon ${shortDay(mon)}); you can change the date afterwards.${early}`)) return;
-  const map = {};
-  keys.forEach(k => {
-    const w = S.workouts[k];
-    if (w.completed && w.fed !== false && typeof w.food !== 'number') { w.food = Math.min(wktFood(k).total, 1000); w.fed = true; }   // freeze the food it earned
-    const nk = id + k.slice('anaconda'.length); map[k] = nk; S.workouts[nk] = w; delete S.workouts[k];
-  });
+// The sessions of every phase with logged workouts under this plan id, as they are right now
+function layoutFor(id) {
+  const out = {};
+  Object.keys(S.workouts).forEach(k => { const m = k.match(/^(.+)_w\d+_p(\d+)_s\d+$/), ph = m && m[1] === id && PREMS_PLAN.phases[+m[2]];
+    if (ph && !out[m[2]]) out[m[2]] = ph.sessions.map(x => ({name: x.name, desc: x.desc, rx: x.rx})); });
+  return cleanLayout(JSON.parse(JSON.stringify(out)));
+}
+// Put the current programme's workouts away under 'anaconda-s<n>': they stay in history, PBs, food and Excel, and the plan starts clean
+function archivePlan(cut) {
+  const n = seasonNow(), id = seasonId(n), mon = mondayISO(), map = {}, keys = Object.keys(S.workouts).filter(k => k.startsWith('anaconda_'));
+  S.seasons.forEach(x => { if (!x.ses) { const l = layoutFor(seasonId(x.n)); if (l) x.ses = l; } });   // seasons put away before 3.7
+  const ses = layoutFor('anaconda');
+  keys.forEach(k => { const w = S.workouts[k]; if (w.completed && w.fed !== false && typeof w.food !== 'number') { w.food = Math.min(wktFood(k).total, 1000); w.fed = true; } });   // freeze the food they earned, before any move
+  keys.forEach(k => { const nk = id + k.slice('anaconda'.length); map[k] = nk; S.workouts[nk] = S.workouts[k]; delete S.workouts[k]; });
   Object.keys(S.swaps).filter(k => k.startsWith('anaconda_')).forEach(k => { S.swaps[id + k.slice('anaconda'.length)] = S.swaps[k]; });
   Object.values(S.planner.weeks || {}).forEach(a => a.forEach((k, i) => { if (map[k]) a[i] = map[k]; }));
   Object.keys(S.planner.early || {}).forEach(k => { if (map[k]) { S.planner.early[map[k]] = 1; delete S.planner.early[k]; } });
   for (const k in _foodMemo) delete _foodMemo[k];
-  S.seasons.push({n, start: isISODate(S.premsStart) ? S.premsStart : mon, end: isoLocal(new Date())});
+  const x = {n, start: isISODate(S.premsStart) ? S.premsStart : mon, end: isoLocal(new Date())};
+  if (ses) x.ses = ses; if (cut) x.cut = 1;
+  S.seasons.push(x);
+}
+function startNewSeason() {
+  const n = seasonNo(), mon = mondayISO();
+  const keys = Object.keys(S.workouts).filter(k => k.startsWith('anaconda_')), done = keys.filter(k => S.workouts[k].completed).length;
+  const early = !premsFinished() ? `\n\nYou're only in week ${curWeek()} of ${PREMS_PLAN.weeks}, so only do this if you want to start the programme again from Week 1.` : '';
+  if (!confirm(`Start Season ${n + 1} of the Anaconda programme?\n\nYour ${done} workout${done === 1 ? '' : 's'} from Season ${n} stay in your history, PBs, dragon food and Excel export. Week 1 of Season ${n + 1} starts this week (Mon ${shortDay(mon)}); you can change the date afterwards.${early}`)) return;
+  archivePlan(false);
   S.premsStart = mon; PREMS_PLAN.startDate = mon; S.activePlanId = 'anaconda'; store.set('gv_plan', 'anaconda');
   S.startOpen = false; save(); render();
   showCopyToast(`Season ${n + 1} started · Week 1 begins Mon ${shortDay(mon)}`, 'ok');
+}
+// ── Remove the training plan and set up a new one (You > Your training plan). Asks once more in a sheet first.
+// Goes: the plan's answers, this week's and later planned sessions, exercise swaps. Stays: everything logged, PBs, trophies, cards, the anaconda.
+// The new plan joins the club calendar like a new member's would (this week becomes Week 1 once that calendar has run out).
+const freshStart = () => seasonWeekNow() > PREMS_PLAN.weeks ? mondayISO() : SEASON_START;
+function askRemovePlan() {
+  const done = Object.values(S.workouts).filter(w => w.completed).length, open = Object.entries(S.workouts).filter(([k, w]) => k.startsWith('anaconda_') && !w.completed && Object.values(w.exercises || {}).some(hasSets)).length, wk = Math.max(1, seasonWeekNow() > PREMS_PLAN.weeks ? 1 : seasonWeekNow());
+  closeExChart(true);
+  const m = document.createElement('div');
+  m.id = 'exChartModal';
+  m.onclick = () => closeExChart();
+  m.innerHTML = `<div id="exChartSheet" onclick="event.stopPropagation()" role="alertdialog" aria-labelledby="rpT">
+    <div class="sheet-handle"></div>
+    <h3 id="rpT" style="font-size:22px;font-weight:800;color:var(--text-primary);margin-bottom:6px">Remove your training plan?</h3>
+    <p class="su-p" style="margin-top:0">You'll go straight on to setting up a new one. You can't undo this.</p>
+    <div class="su-q2" style="font-size:17px">What goes</div>
+    <ul class="su-list"><li>Your sessions a week, training days, club days, session length and gym focus</li><li>Planned sessions you haven't done yet</li><li>Exercise swaps you've made</li>${open ? `<li>${open === 1 ? 'A workout' : `${open} workouts`} you started but didn't finish</li>` : ''}</ul>
+    <div class="su-q2" style="font-size:17px">What stays</div>
+    <ul class="su-list"><li>${done ? `Your ${done} logged workout${done === 1 ? '' : 's'}` : 'Everything you log'}, history and personal bests</li><li>Your trophies, Trumps cards and anaconda</li></ul>
+    <p class="su-p">Your main lift charts start again. The new plan picks up at week ${wk} of the club season, in step with the squad.</p>
+    <button class="btn" style="width:100%;margin-top:6px;background:var(--red);color:#fff" onclick="removePlan()">Yes, remove my plan</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="closeExChart()">Keep my plan</button>
+  </div>`;
+  document.body.appendChild(m);
+  requestAnimationFrame(() => m.classList.add('open'));
+}
+function removePlan() {
+  closeExChart(true);
+  if (Object.keys(S.workouts).some(k => k.startsWith('anaconda_'))) archivePlan(true);
+  Object.keys(S.swaps).filter(k => k.startsWith('anaconda_')).forEach(k => delete S.swaps[k]);
+  // Planner: drop the old plan's sessions that were never done, and everything planned from this week on. Done and own sessions stay.
+  const P = S.planner, mon = mondayISO();
+  Object.entries(P.weeks || {}).forEach(([w, a]) => a.forEach((k, i) => { if (!k) return; const it = plItem(k); if (it && (it.done || it.custom)) return; if (w >= mon || k.startsWith('anaconda_')) a[i] = ''; }));
+  Object.keys(P.early || {}).forEach(k => { if (k.startsWith('anaconda_')) delete P.early[k]; });
+  ['auto', 'std', 'club', 'more'].forEach(x => Object.keys(P[x] || {}).forEach(w => { if (w >= mon) delete P[x][w]; }));
+  S.plSel = null;
+  S.commit = null; store.remove('gv_commit');
+  // Age, fitness and experience stay filled in as a starting point; the focus and the build-in weeks start again
+  if (S.prof) { S.prof = cleanProfile({...S.prof, focus: 'balanced', since: isoLocal(new Date())}); store.set('gv_profile', JSON.stringify(S.prof)); }
+  S.premsStart = PREMS_PLAN.startDate = freshStart(); S.activePlanId = 'anaconda'; S.phaseIdx = 0; S.sessionIdx = 0; S.startOpen = false;
+  applyTrack(); applyTrackLifts(); save();
+  S.tab = 'home'; openSetup(true);
+  showCopyToast('Plan removed · now set up your new one', 'ok');
 }
 const allPlans = () => [PREMS_PLAN, ...S.customPlans, ...seasonPlans()];
 const getAllPlans = allPlans;
@@ -2992,7 +3064,7 @@ function backupDue() {
 
 function gymHeroExtra(plan, w, pi) {
   return `      ${plan.id === 'anaconda' && S.startOpen ? `<div class="card" style="margin:12px 0 0">${tplStartDate()}</div>` : ''}
-      ${plan.id === 'anaconda' && premsFinished() ? `<div class="season-done"><div style="font-size:26px">🏆</div><div style="flex:1"><b>You've finished the ${PREMS_PLAN.weeks}-week programme!</b><div>Start Season ${seasonNow() + 1} to run it again from Week 1. Your logs and PBs are kept.</div></div><button class="btn btn-primary btn-sm" onclick="startNewSeason()">Start Season ${seasonNow() + 1}</button></div>` : ''}
+      ${plan.id === 'anaconda' && premsFinished() ? `<div class="season-done"><div style="font-size:26px">🏆</div><div style="flex:1"><b>You've finished the ${PREMS_PLAN.weeks}-week programme!</b><div>Start Season ${seasonNo() + 1} to run it again from Week 1. Your logs and PBs are kept.</div></div><button class="btn btn-primary btn-sm" onclick="startNewSeason()">Start Season ${seasonNo() + 1}</button></div>` : ''}
       ${plan.type==='featured' ? `<p style="font-size:15px;color:var(--text-muted);margin-top:6px">${plan.phases[pi].focus} · ${plan.phases[pi].reps}</p>` : ''}`;
 }
 function tplHome() {
@@ -3005,7 +3077,7 @@ function tplHome() {
   const done = Object.values(S.workouts).filter(wk => wk.completed).length;
 
   return `<div class="page">
-    ${trainHero('#33C35D', strandIcon('gym'), plan.id === 'anaconda' ? `Gym · Season ${seasonNow()}` : 'Gym · Custom plan', h(plan.id === 'anaconda' ? PREMS_PLAN.name : plan.name),
+    ${trainHero('#33C35D', strandIcon('gym'), plan.id === 'anaconda' ? `Gym · Season ${seasonNo()}` : 'Gym · Custom plan', h(plan.id === 'anaconda' ? PREMS_PLAN.name : plan.name),
       `<span class="th-chip">Week ${w} of ${plan.weeks}</span><span class="th-chip">${phase.name}</span>${plan.id === 'anaconda' ? levelChip('gym') : ''}${plan.id === 'anaconda' && S.track !== 'standard' ? `<span class="th-chip">${TRACKS[S.track].name}</span>` : ''}${weekType(plan,w)==='deload' ? '<span class="th-chip amber">Deload week</span>' : weekType(plan,w)==='test' ? '<span class="th-chip green">Retest week</span>' : weekType(plan,w+1)==='deload' ? '<span class="th-chip amber">Deload next week</span>' : ''}${plan.id === 'anaconda' ? `<button class="th-chip link" onclick="S.startOpen=!S.startOpen;render()">${S.startOpen ? 'Close' : 'Week 1 date / season'}</button>` : ''}`,
       gymHeroExtra(plan, w, pi))}
     ${comingNotes(plan, w).map(n => `<div class="coming">${I.info}<div>${n}</div></div>`).join('')}
@@ -5979,7 +6051,10 @@ function tplMyPlan() {
     <div class="section-title">About you</div>
     <div class="card">${abFields()}</div>
     <div class="card" id="abOut">${abOutcome()}${AB_SAFE}</div>
-    <div class="su-nav"><button class="btn btn-ghost su-btn" onclick="openSetup()">Answer the setup questions again</button></div>
+    <div class="su-nav"><button class="btn btn-ghost su-btn" onclick="openSetup()">${S.commit ? 'Answer the setup questions again' : 'Set up my plan'}</button></div>
+    ${S.commit ? `<div class="section-title">Start again</div>
+    <div class="card"><p class="su-p" style="margin-top:0">Remove this plan and set up a new one from scratch. Everything you've logged stays.</p>
+      <button class="btn btn-ghost su-btn" style="color:var(--red);border-color:var(--red)" onclick="askRemovePlan()">Remove plan and start a new one</button></div>` : ''}
   </div>`;
 }
 const suChipsMp = (k, opts, cur) => `<div class="su-chips" style="margin-top:0">${opts.map(([v, l]) => `<button type="button" class="${cur === v ? 'on' : ''}" onclick="mpSet('${k}',${JSON.stringify(v)})">${l}</button>`).join('')}</div>`;
@@ -6257,7 +6332,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (7) · Anaconda Vault 3.6 · Gym plans tuned, more exercises';
+const APP_VERSION = '1 Jan 2027 (8) · Anaconda Vault 3.7 · Remove your plan and start a new one';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -7224,7 +7299,7 @@ function trainingWeek() {
     const gn = Math.min(gses.length, commitN('gym')), done = Math.min(gn, gses.filter((_, si) => getWkt(gp.id, gw, gpi, si).completed).length), nx = done >= gn ? -1 : gses.findIndex((_, si) => !getWkt(gp.id, gw, gpi, si).completed);
     const ph = gp.type === 'featured' ? gp.phases[gpi] : {name: 'Training'}, wt = weekType(gp, gw);
     out.push({id: 'gym', color: '#33C35D', name: 'Gym', label: 'Gym', done, total: gn, open: 'openGym()',
-      kicker: gp.id === 'anaconda' && seasonNow() > 1 ? `Gym · Season ${seasonNow()}` : 'Gym', title: gp.id === 'anaconda' ? PREMS_PLAN.name : gp.name,
+      kicker: gp.id === 'anaconda' && seasonNo() > 1 ? `Gym · Season ${seasonNo()}` : 'Gym', title: gp.id === 'anaconda' ? PREMS_PLAN.name : gp.name,
       meta: `Week ${gw} of ${gp.weeks} · ${ph.name}`, notes: [wt === 'deload' ? 'Deload week · about 60% of your normal weights' : wt === 'test' ? 'Retest week' : weekType(gp, gw + 1) === 'deload' ? 'Deload next week' : ''].filter(Boolean),
       next: nx >= 0 ? {kicker: `Gym · Week ${gw} · Session ${nx + 1}`, title: gses[nx].name, sub: `${ph.name} · ${(gses[nx].exercises || []).length} exercises`,
         btns: [{label: 'Start workout', primary: true, go: `goWorkout(${gpi},${nx},${gw})`}]} : null,
