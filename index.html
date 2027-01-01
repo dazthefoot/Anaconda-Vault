@@ -1413,6 +1413,20 @@ PX_LIST.push(
   {id:'px-sideplank',name:'Side plank',muscle:'Core',video:V.sideplank,log:'sec',alt:[A('Copenhagen plank',V.copenhagen),A('Pallof press (hold)',V.pallof)]},
   {id:'px-ropes',name:'Race-pace finisher: battle ropes or ski erg',muscle:'Power',video:'',log:'sec',alt:[A('Medicine ball slam',V.mbslam),A('Kettlebell swing',V.kbswing)]},
 );
+// Opened up in 3.6: these were only swap options before. Same videos as the swap lists.
+PX_LIST.push(
+  {id:'px-tbar',name:'T-bar row',muscle:'Back',video:V.tbar,alt:[A('Meadow row',V.meadow),A('Chest-supported row',V.csrow),A('Seated cable row',V.seatedrow)]},
+  {id:'px-trxrow',name:'TRX row',muscle:'Back',video:YT('fAwrRJu5tw0'),log:'bw',alt:[A('Inverted row',YT('vZy_Eu_Z0WA')),A('Seated cable row',V.seatedrow)]},
+  {id:'px-sllegpress',name:'Single leg press',muscle:'Legs',video:V.sllegpress,alt:[A('Leg press',V.legpress),A('Split squat',V.split)]},
+  {id:'px-pullthrough',name:'Cable pull-through',muscle:'Legs',video:V.pullthrough,alt:[A('Hip thrust',V.hipthrust),A('Glute bridge',V.glutebridge)]},
+  {id:'px-glutebridge',name:'Glute bridge',muscle:'Legs',video:V.glutebridge,alt:[A('Hip thrust',V.hipthrust),A('Cable pull-through',V.pullthrough)]},
+  {id:'px-farmer',name:"Farmer's carry",muscle:'Core',video:YT('1uOs1hP3u4A'),log:'sec',alt:[A("Farmer's hold (heavy DBs)",''),A('Dead hang','')]},
+  {id:'px-abwheel',name:'Ab wheel rollout',muscle:'Core',video:YT('kISuoI7QCYk'),log:'bw',alt:[A('Dead bug',V.deadbug),A('Side plank',V.sideplank)]},
+  {id:'px-mbslam',name:'Med ball slam',muscle:'Power',video:V.mbslam,alt:[A('Med ball rotational throw',V.mbthrow),A('Kettlebell swing',V.kbswing)]},
+  {id:'px-kbswing',name:'Kettlebell swing',muscle:'Power',video:V.kbswing,alt:[A('Cable pull-through',V.pullthrough),A('Hip thrust',V.hipthrust)]},
+  {id:'px-bandpull',name:'Band pull-apart',muscle:'Shoulders',video:V.bandpull,alt:[A('Face pull',V.facepull),A('Rear delt fly',V.reardelt)]},
+  {id:'px-arnold',name:'Arnold press',muscle:'Shoulders',video:V.arnold,alt:[A('Seated DB press',V.seateddb),A('SA landmine press',V.landmine)]},
+);
 PX_LIST.forEach(e => { PX[e.id] = e; });
 
 const PREMS_PLAN = {
@@ -2166,7 +2180,7 @@ const TRACK_SWAPS = {
     '2.1.D': {sx: '3 x 20s', note: '20 s hard, 40 s easy · log seconds'},
   },
 };
-const TRACK_POWER = ['px-jumpkb', 'px-explosive', 'px-mbthrow', 'px-ropes'];
+const TRACK_POWER = ['px-jumpkb', 'px-explosive', 'px-mbthrow', 'px-ropes', 'px-mbslam', 'px-kbswing', 'px-ohp-push'];
 function trackRow(track, r, pi, si) {
   const sw = (TRACK_SWAPS[track] || {})[`${pi}.${si}.${r.order}`] || {};
   let id = sw.id || r.id, sx = r.sx, note = r.note || '', name = sw.name || (sw.id ? '' : r.name);
@@ -2206,7 +2220,7 @@ const WAVE_CUE = [
   [['Keep', 'short and crisp, leave 2 reps in the tank'], ['Maintain', 'hold your numbers, nothing new on race weeks'], ['Taper', 'fewer sets, same speed, arrive fresh for the Finals']],
   [['Reset', 'one side at a time, even up your weak side'], ['Rebuild', 'back to steady 8-10s, then retest']],
 ];
-// Same movement, different exercise
+// Same movement, different exercise. Used for weeks 1-8 and Session 4 there; from week 9 see POOLS below.
 const ROT = {
   'px-split': ['px-lunge', 'px-stepup', 'px-slrdl'], 'px-lunge': ['px-stepup', 'px-split'], 'px-stepup': ['px-split', 'px-lunge'], 'px-slrdl-step': ['px-stepup', 'px-slrdl'], 'px-slrdl': ['px-stepup', 'px-split'],
   'px-pallof': ['px-pallof-hold', 'px-deadbug', 'px-woodchop'], 'px-pallof-hold': ['px-pallof', 'px-sideplank'], 'px-hipthrust': ['px-slrdl', 'px-calf', 'px-stepup'], 'px-copenhagen': ['px-sideplank', 'px-pallof-hold'],
@@ -2220,6 +2234,8 @@ const SX_UNIT = {}, SX_TIMED = {'px-sideplank': '20-30s', 'px-pallof-hold': '20-
 PHASES5.forEach(ph => ph.sessions.forEach(se => se.rxStd.forEach(r => { const m = String(r.sx).match(/\/(leg|arm|side)\s*$/); if (m && !SX_UNIT[r.id]) SX_UNIT[r.id] = m[1]; })));
 Object.assign(SX_UNIT, {'px-lunge': 'leg', 'px-stepup': 'leg', 'px-slrdl': 'leg', 'px-split': 'leg', 'px-sadbrow': 'arm', 'px-csrow': 'arm', 'px-kcablerow': 'arm', 'px-landmine': 'arm', 'px-woodchop': 'side', 'px-mbthrow': 'side', 'px-pallof': 'side', 'px-pallof-hold': 'side', 'px-deadbug': 'side', 'px-sideplank': 'side', 'px-copenhagen': 'side'});
 ['px-bbrow', 'px-seatedrow', 'px-wpullup', 'px-pullups', 'px-latpd', 'px-cgbench', 'px-ohp', 'px-ohp-push', 'px-inclinedb', 'px-seateddb', 'px-hipthrust', 'px-calf', 'px-facepull', 'px-reardelt', 'px-cuff', 'px-bander', 'px-curl', 'px-hammer', 'px-pushdown', 'px-jumpkb', 'px-explosive', 'px-ropes', 'px-hang'].forEach(id => { SX_UNIT[id] = ''; });
+Object.assign(SX_TIMED, {'px-farmer': '30-40s'});
+Object.assign(SX_UNIT, {'px-sllegpress': 'leg', 'meadow-row': 'arm', 'sa-cable-fly': 'arm', 'sa-curl': 'arm', 'cable-tricep': 'arm', 'cable-lateral': 'arm', 'woodchoppers': 'side', 'px-farmer': '', 'px-csrow': ''});
 function swapSx(sx, id) {
   let t = String(sx).replace(/\s*\/(leg|arm|side)\s*$/, '');
   const m = t.match(/^([^x]*x\s*)(.*)$/); if (!m) return sx;
@@ -2239,7 +2255,7 @@ PREMS_PLAN.phases = PHASES5.flatMap((ph, P) => WAVE_SPLIT[P].map(([a, b], k) => 
   const [cue, how] = WAVE_CUE[P][k];
   return {...ph, weeks: `${a}-${b}`, parent: P, wave: k, waves: WAVE_SPLIT[P].length, cue, how,
     desc: `${ph.desc} Weeks ${a}-${b} · ${cue}: ${how}.`,
-    sessions: ph.sessions.map(se => { const rx = rotRows(se.rxStd, k).map((r, i) => i < 2 && !TRACK_POWER.includes(r.id) ? {...r, note: `${cue}: ${how}${r.note ? ' · ' + r.note : ''}`} : r);
+    sessions: ph.sessions.map(se => { const rx = rotRows(se.rxStd, P ? 0 : k).map((r, i) => i < 2 && !TRACK_POWER.includes(r.id) ? {...r, note: `${cue}: ${how}${r.note ? ' · ' + r.note : ''}`} : r);
       return {...se, desc: `${se.desc} · ${cue}`, rxStd: rx, rx: rx.map(r => ({...r})), exercises: rx.map(r => r.id)}; })};
 }));
 let STD_MAIN_LIFTS = null;   // set once MAIN_LIFTS exists (further down the page)
@@ -2319,10 +2335,121 @@ const GYM_FOCUS = {
   strength:  {icon: '🏋️', name: 'Strength', sub: 'Heavier main lifts, fewer reps and longer rest. For more pull on the paddle.'},
   power:     {icon: '⚡', name: 'Power', sub: 'Explosive jumps, throws and fast lifts. For starts and 200 m sprints.'},
   endurance: {icon: '🔁', name: 'Endurance', sub: 'More reps and shorter rest. For 500 m, 2 km and the pursuit races.'},
-  prehab:    {icon: '🛡️', name: 'Injury-proof', sub: 'Extra back, shoulder and wrist work at controlled loads. For anyone with niggles or coming back.'},
+  prehab:    {icon: '🛡️', name: 'Injury-proof', sub: 'Lighter main lifts at 8-12 reps, no jumps or throws from week 9, and extra back, shoulder and wrist work. For anyone with niggles or coming back.'},
 };
 const focusOf = () => (S.prof && GYM_FOCUS[S.prof.focus]) ? S.prof.focus : 'balanced';
 const FX_RE = /^(\d+)(?:-(\d+))?\s*x\s*(\d+)(?:-(\d+))?(s?)(.*)$/i;
+
+// ── Supporting exercises from week 9 (3.6). Every supporting row has a job; each block takes the least-used exercise for that job
+// from the focus's own list, so the whole library gets used and the five plans differ. Weeks 1-8 keep their exercises because
+// logged sets are tied to a row's position. Main lifts never rotate. Balanced uses the written rows in the first block of each phase.
+// Left out on purpose: loaded sit-ups and crunches, Russian twists and the Jefferson curl (they bend or twist a loaded lower back,
+// the most common dragon boat injury), the dumbbell snatch (its video shows a kettlebell swing), shrugs and the Smith kneeling press.
+const VARY_FROM = 2;
+const ROLE_IDS = {
+  leg: ['px-split', 'px-lunge', 'px-stepup', 'px-slrdl', 'px-slrdl-step', 'px-sllegpress'],
+  hip: ['px-hipthrust', 'px-pullthrough', 'px-glutebridge', 'px-calf', 'px-kbswing', 'leg-extension'],
+  pull: ['px-kcablerow', 'px-paddlepull', 'px-sadbrow', 'px-seatedrow', 'px-csrow', 'px-tbar', 'px-bbrow', 'px-trxrow', 'meadow-row', 'inverted-row', 'lat-pulldown-alt', 'lumbar-row', 'db-pullover'],
+  press: ['px-landmine', 'px-seateddb', 'px-inclinedb', 'px-ohp', 'px-ohp-push', 'px-arnold', 'px-lateral', 'press-ups', 'cable-x-press', 'incline-bench', 'sa-cable-fly', 'cable-lateral'],
+  health: ['px-facepull', 'px-reardelt', 'px-cuff', 'px-bander', 'px-bandpull', 'reverse-cable-fly'],
+  core: ['px-woodchop', 'px-pallof', 'px-pallof-hold', 'px-deadbug', 'px-sideplank', 'px-copenhagen', 'px-abwheel', 'px-mbthrow', 'woodchoppers', 'hanging-leg-raise'],
+  biceps: ['px-hammer', 'px-curl', 'cable-curl', 'preacher-curl', 'sa-curl'],
+  triceps: ['px-pushdown', 'px-cgbench', 'overhead-ext', 'cable-tricep', 'tricep-dips'],
+  grip: ['px-hang', 'px-farmer'],
+};
+const ROLE_OF = Object.fromEntries(Object.entries(ROLE_IDS).flatMap(([r, ids]) => ids.map(id => [id, r])));
+const POOLS = {
+  balanced: {
+    leg: ['px-stepup', 'px-split', 'px-sllegpress', 'px-slrdl', 'px-lunge'], hip: ['px-pullthrough', 'px-calf', 'px-glutebridge', 'px-hipthrust'],
+    pull: ['meadow-row', 'px-kcablerow', 'inverted-row', 'px-sadbrow', 'px-tbar', 'lat-pulldown-alt', 'px-csrow', 'db-pullover', 'px-seatedrow', 'px-paddlepull'],
+    press: ['press-ups', 'px-seateddb', 'px-arnold', 'px-inclinedb', 'cable-x-press', 'px-landmine'], core: ['px-abwheel', 'woodchoppers', 'px-sideplank', 'px-mbthrow', 'px-pallof', 'hanging-leg-raise', 'px-deadbug', 'px-pallof-hold', 'px-copenhagen', 'px-woodchop'],
+    triceps: ['overhead-ext', 'cable-tricep', 'px-cgbench', 'px-pushdown'],
+  },
+  strength: {
+    leg: ['px-split', 'px-stepup', 'px-sllegpress', 'px-slrdl', 'px-lunge'], hip: ['px-hipthrust', 'px-pullthrough', 'px-calf'],
+    pull: ['px-bbrow', 'px-tbar', 'meadow-row', 'px-csrow', 'lumbar-row', 'px-sadbrow'], press: ['px-ohp', 'incline-bench', 'px-inclinedb', 'px-seateddb', 'px-lateral'],
+    core: ['px-copenhagen', 'px-abwheel', 'px-woodchop', 'hanging-leg-raise', 'px-pallof-hold', 'woodchoppers', 'px-sideplank', 'px-pallof'], triceps: ['px-cgbench', 'tricep-dips', 'overhead-ext'],
+  },
+  power: {
+    leg: ['px-stepup', 'px-split', 'px-slrdl', 'px-lunge'], hip: ['px-hipthrust', 'px-pullthrough', 'px-calf'],
+    pull: ['px-trxrow', 'px-sadbrow', 'meadow-row', 'px-kcablerow', 'px-seatedrow', 'px-paddlepull'], press: ['px-ohp-push', 'press-ups', 'px-landmine', 'cable-x-press'],
+    core: ['woodchoppers', 'px-abwheel', 'px-woodchop', 'hanging-leg-raise', 'px-pallof', 'px-sideplank', 'px-copenhagen'],
+  },
+  endurance: {
+    leg: ['px-lunge', 'px-stepup', 'px-sllegpress', 'px-split'], hip: ['px-calf', 'px-kbswing', 'px-glutebridge', 'leg-extension', 'px-pullthrough'],
+    pull: ['px-seatedrow', 'inverted-row', 'lat-pulldown-alt', 'px-trxrow', 'db-pullover', 'px-sadbrow', 'px-paddlepull'], press: ['press-ups', 'px-inclinedb', 'px-lateral', 'sa-cable-fly', 'cable-x-press', 'px-seateddb'],
+    core: ['px-deadbug', 'woodchoppers', 'px-sideplank', 'px-woodchop', 'px-pallof', 'hanging-leg-raise', 'px-pallof-hold'],
+  },
+  prehab: {
+    leg: ['px-slrdl', 'px-stepup', 'px-split', 'px-sllegpress'], hip: ['px-glutebridge', 'px-pullthrough', 'px-calf', 'leg-extension', 'px-hipthrust'],
+    pull: ['px-csrow', 'px-kcablerow', 'px-seatedrow', 'px-trxrow', 'px-paddlepull'], press: ['px-landmine', 'press-ups', 'cable-lateral', 'px-inclinedb'],
+    core: ['px-deadbug', 'px-sideplank', 'px-pallof', 'px-copenhagen', 'px-pallof-hold'], biceps: ['px-hammer', 'px-curl', 'cable-curl'], triceps: ['px-pushdown', 'cable-tricep'],
+  },
+};
+// Not offered to these groups
+const NOT_FOR = {
+  junior: ['px-ohp', 'px-ohp-push', 'px-bbrow', 'px-cgbench', 'incline-bench', 'tricep-dips', 'px-tbar'],
+  senior: ['px-ohp', 'px-ohp-push', 'px-bbrow', 'px-cgbench', 'incline-bench', 'tricep-dips', 'px-lunge', 'px-abwheel', 'hanging-leg-raise', 'px-jumpkb', 'px-explosive'],
+};
+const poolFor = (f, t, role, blk) => {
+  const all = ((POOLS[f] || {})[role] || POOLS.balanced[role] || ROLE_IDS[role] || []).filter(id => !(NOT_FOR[t] || []).includes(id)), k = all.length ? blk % all.length : 0;
+  const turned = [...all.slice(k), ...all.slice(0, k)];   // start somewhere new each block
+  return f === 'prehab' && role === 'health' ? turned.slice(0, 4) : turned;   // lots of shoulder rows here: 4 of the 6 at a time, so they still change
+};
+// Seated option for a rotated row, by job
+const ROLE_ADAPT = {
+  leg: ['Seated leg extension', V.legext], hip: ['Seated or lying leg curl', ''], pull: ['Seated cable row', V.seatedrow], press: ['Seated DB press', V.seateddb],
+  health: ['Seated cable face pull', V.facepull], core: ['Seated Pallof press', V.pallof], biceps: ['Seated DB curl', V.dbcurl], triceps: ['Seated cable pushdown', V.pushdown], grip: ['Seated: squeeze a heavy dumbbell handle', ''],
+};
+const ALREADY_SEATED = ['px-seatedrow', 'px-seateddb', 'px-arnold', 'leg-extension', 'px-facepull', 'lat-pulldown-alt', 'preacher-curl'];
+const EX_CUE = {
+  'px-farmer': 'Stand tall, heavy dumbbells, slow steps · log seconds', 'px-abwheel': 'From the knees, only as far as your back stays flat', 'px-kbswing': 'Snap the hips, flat back, arms just guide it',
+  'px-ohp-push': 'Small dip, then drive the bar up fast', 'px-mbthrow': 'Light ball, every throw fast, full rest', 'px-mbslam': 'Light ball, every slam fast, full rest', 'inverted-row': 'Bend your knees to make it easier',
+  'px-trxrow': 'Walk your feet back to make it easier', 'press-ups': 'Hands on a bench to make it easier', 'hanging-leg-raise': 'Bent knees are fine, no swinging', 'tricep-dips': 'Only as deep as feels good on the shoulder',
+  'px-copenhagen': 'Log seconds · knee on the bench to make it easier', 'px-sideplank': 'Log seconds', 'px-pallof-hold': 'Log seconds', 'px-hang': 'Log seconds',
+};
+// count = how often each exercise has been used this season, week = exercises already in this week's other sessions
+function varyRows(rows, f, t, pi, ctx) {
+  rows.forEach((r, i) => {
+    const role = i >= 2 && !POWER_REPS[r.id] && ROLE_OF[r.id]; if (!role) return;   // main lifts, jumps and throws stay put
+    const cand = poolFor(f, t, role, pi).filter(id => !rows.some((x, j) => j !== i && x.id === id)); if (!cand.length) return;
+    const cost = id => (ctx.week.has(id) ? 100 : 0) + (ctx.last.has(id) ? 10 : 0) + (ctx.count[id] || 0);
+    const id = cand.reduce((a, b) => cost(b) < cost(a) ? b : a);
+    if (id !== r.id) { const ad = ALREADY_SEATED.includes(id) ? null : ROLE_ADAPT[role]; rows[i] = {...r, id, sx: swapSx(r.sx, id), name: '', note: EX_CUE[id] || '', adapt: ad ? ad[0].replace(/^Seated: /, '') : '', adaptV: ad ? ad[1] : undefined}; }
+    ctx.week.add(rows[i].id);   // so the next row in this session, and the week's other sessions, pick something else
+  });
+  return rows;
+}
+// Last check on every row: sets and reps that suit the exercise, whatever slot it landed in
+const POWER_REPS = {'px-jumpkb': '5', 'px-explosive': '5', 'px-mbthrow': '5', 'px-mbslam': '5', 'px-ohp-push': '5', 'px-kbswing': '8-10'};
+const MIN12 = ['px-bander', 'px-cuff', 'px-facepull', 'px-reardelt', 'px-bandpull', 'reverse-cable-fly', 'px-lateral', 'cable-lateral', 'px-calf', 'leg-extension', 'sa-cable-fly'];
+const MIN8 = ['px-woodchop', 'woodchoppers', 'px-pallof', 'px-deadbug', 'px-abwheel', 'hanging-leg-raise', 'press-ups', 'inverted-row', 'px-trxrow', 'px-glutebridge', 'px-pullthrough', 'db-pullover', 'cable-x-press'];
+const MIN6 = ['px-seateddb', 'px-inclinedb', 'px-arnold', 'px-sadbrow', 'meadow-row'];
+const MAX12 = ['px-deadbug', 'px-abwheel', 'hanging-leg-raise', 'inverted-row', 'px-trxrow', 'px-ohp', 'px-bbrow', 'px-cgbench', 'tricep-dips', 'px-trapbar', 'px-rdl', 'px-backsquat', 'px-slrdl'];
+function soundRow(r, pi) {
+  const m = String(r.sx || '').match(FX_RE); if (!m) return r;
+  const unit = m[6], hi = +(m[4] || m[3]), put = (reps, sets) => ({...r, sx: `${sets || m[1] + (m[2] ? '-' + m[2] : '')} x ${reps}${unit}`}), note = (x, s) => ({...x, note: s + (x.note ? ' · ' + x.note : '')});
+  if (SX_TIMED[r.id]) return m[5] ? r : put(SX_TIMED[r.id]);
+  const pr = POWER_REPS[r.id];
+  if (r.id === 'px-kbswing') return hi >= 8 && hi <= 12 ? r : put('8-10', '3');
+  if (pr) { if (hi <= +pr.split('-').pop()) return r; const x = put(pr, String(pi < 2 ? 3 : Math.min(4, +m[1]))); return /fast/i.test(r.note || '') ? x : note(x, 'Every rep fast, full rest'); }
+  if ((r.id === 'px-pullups' || r.id === 'px-wpullup') && hi > 8) { const x = put('8-10'); return /assist/i.test(r.name || '') ? x : {...x, name: 'Pull-ups (band-assisted if needed)', note: 'Use a band or the assisted machine so you finish every rep · log 0 added kg' + (/focus/.test(r.note || '') ? ' · ' + r.note.replace(/^.*?(\w[\w-]* focus)/, '$1') : '')}; }
+  if (MIN12.includes(r.id) && hi < 12) return put('12-15');
+  if (MIN8.includes(r.id) && hi < 8) return put('8-10');
+  if (MIN6.includes(r.id) && hi < 6) return put('6-8');
+  if (MAX12.includes(r.id) && hi > 12) return put('10-12');
+  return r;
+}
+// Injury-proof from week 9: lighter main lifts, higher reps, and a controlled exercise in place of every jump, slam, throw and finisher
+const PREHAB_FOR = {'px-jumpkb': ['px-hipthrust', '3 x 10-12'], 'px-explosive': ['px-latpd', '3 x 10-12'], 'px-mbthrow': ['px-woodchop', '3 x 10-12 /side'], 'px-ropes': ['px-farmer', '3 x 30-40s']};
+const PREHAB_MAIN = ['', '3 x 8-10', '3 x 8-10', '2 x 8-10', '3 x 10-12'];
+const PREHAB_NOTE = 'Injury-proof focus: light enough to leave 3-4 reps in the tank, 3 seconds down, pain-free range only';
+const PREHAB_DESC = ['Legs and hips, light and controlled', 'Back, lats and grip, light and controlled', 'Trunk, pressing and shoulders, light and controlled'];
+const FOCUS_REPS = {
+  prehab: ['3 × 10-12 · RPE 6-7 · 3-sec lowering', 'Main 3 × 8-10 · RPE 6-7 · no heavy sets', 'Main 3 × 8-10 · RPE 6-7 · no jumps or throws', 'Main 2 × 8-10 · RPE 6 · no jumps or throws', '3 × 10-12 · RPE 6-7'],
+};
+const FOUNDATION_LOGGED = '2027-01-02';   // weeks 1-8 sessions finished before this release keep their exact rows
+const loggedBefore36 = (pi, si) => Object.entries(S.workouts).some(([k, w]) => w && w.completed && (w.completedDate || '') < FOUNDATION_LOGGED && /^anaconda_w/.test(k) && k.endsWith(`_p${pi}_s${si}`));
 
 const FOCUS_ACC = {
   strength:  [['px-slrdl', 'px-hipthrust', 'px-stepup'], ['px-wpullup', 'px-bbrow', 'px-sadbrow'], ['px-cgbench', 'px-ohp', 'px-inclinedb']],
@@ -2332,7 +2459,7 @@ const FOCUS_ACC = {
 };
 const FOCUS_SAFE = {junior: {'px-wpullup': 'px-pullups', 'px-ohp': 'px-seateddb', 'px-bbrow': 'px-csrow', 'px-cgbench': 'px-pushdown'}, senior: {'px-wpullup': 'px-latpd', 'px-ohp': 'px-seateddb', 'px-bbrow': 'px-csrow', 'px-ohp-push': 'px-seateddb', 'px-jumpkb': 'px-stepup', 'px-explosive': 'px-sadbrow'}};
 function focusPick(rows, f, t, si, wave) {
-  const pool = FOCUS_ACC[f] && FOCUS_ACC[f][si % 3]; if (!pool) return rows;
+  const pool = FOCUS_ACC[f] && FOCUS_ACC[f][si % 3]; if (!pool) return rows;   // weeks 1-8 only
   const safe = FOCUS_SAFE[t] || {}, slots = rows.map((r, i) => i).filter(i => i >= 2 && !/s\b|s \//.test(String(rows[i].sx).replace(/^[^x]*x\s*/, '')) && rows[i].order !== 'P' && rows[i].order !== 'X');
   let used = 0;
   for (let j = 0; j < pool.length && used < 2 && slots.length; j++) {
@@ -2342,12 +2469,19 @@ function focusPick(rows, f, t, si, wave) {
   }
   return rows;
 }
-function focusRows(rows, t, si, pi, wave) {
+function focusRows(rows, t, si, pi, wave, blk, ctx) {
   wave = wave || 0;
-  const f = focusOf(); if (f === 'balanced') return rows;
-  const out = focusPick(rows.map(r => ({...r})), f, t, si, wave), add = (r, txt) => { r.note = (r.note ? r.note + ' · ' : '') + txt; };
+  const f = focusOf(), vary = blk >= VARY_FROM;
+  if (f === 'balanced') return vary && wave ? varyRows(rows.map(r => ({...r})), f, t, blk, ctx) : rows;
+  const base = rows.map(r => ({...r}));
+  if (f === 'prehab' && vary) base.forEach((r, i) => {
+    const sw = r.id === 'px-explosive' && base.some(x => x.id === 'px-latpd') ? ['px-seatedrow', '3 x 10-12'] : PREHAB_FOR[r.id];
+    if (sw) base[i] = {...r, id: sw[0], sx: sw[1], name: '', note: EX_CUE[sw[0]] || 'Smooth and controlled', adapt: r.adapt && /slam|throw|pass|ropes/i.test(r.adapt) ? '' : r.adapt};
+    else if (i >= 2 && ROLE_OF[r.id]) base[i].note = EX_CUE[r.id] || '';
+  });
+  const out = vary ? varyRows(base, f, t, blk, ctx) : focusPick(base, f, t, si, wave), add = (r, txt) => { r.note = (r.note ? r.note + ' · ' : '') + txt; };
   const isMain = r => { const m = String(r.sx).match(FX_RE); return m && !m[5] && !TRACK_POWER.includes(r.id); };
-  const mains = out.filter(isMain).slice(0, 2), std = t === 'standard';
+  const mains = (vary ? out.filter((r, i) => isMain(r) && (i < 2 || !ROLE_OF[r.id])) : out.filter(isMain)).slice(0, 2), std = t === 'standard';
   const setSx = (r, sets, reps) => { const m = String(r.sx).match(FX_RE); r.sx = `${sets} x ${reps}${m[6]}`; };
   const next = (r, at) => { const m = String(r.sx).match(FX_RE); return {m, sets: +m[1], hi: +(m[4] || m[3]), reps: m[3] + (m[4] ? '-' + m[4] : '')}; };
   if (f === 'strength') mains.forEach((r, i) => { const x = next(r);
@@ -2356,16 +2490,25 @@ function focusRows(rows, t, si, pi, wave) {
   if (f === 'power') {
     const pw = out.find(r => TRACK_POWER.includes(r.id));
     if (pw) { const m = String(pw.sx).match(FX_RE); if (m) pw.sx = `${Math.min(4, +m[1] + 1)} x ${m[3]}${m[4] ? '-' + m[4] : ''}${m[6]}`; add(pw, 'Power focus: an extra set, full rest'); }
-    else if (!out.some(r => TRACK_POWER.includes(r.id))) out.push({order: 'P', id: ['px-jumpkb', 'px-explosive', 'px-mbthrow'][(si + wave) % 3], sx: (t === 'junior' ? '3 x 5' : '4 x 3') + (si % 3 === 2 ? ' /side' : ''), note: 'Power focus: do this one first, straight after the warm-up, while you are fresh. Every rep fast' + (t === 'junior' ? ', light ball or bodyweight' : '')});
+    if (!out.slice(0, 2).some(r => TRACK_POWER.includes(r.id)) && (vary || !pw)) { const opts = (vary ? [['px-jumpkb', 'px-kbswing'], ['px-explosive', 'px-mbslam'], ['px-mbthrow']][si % 3] : [['px-jumpkb', 'px-explosive', 'px-mbthrow'][(si + wave) % 3]]).filter(x => !(vary && NOT_FOR[t] || []).includes(x) && !out.some(r => r.id === x)), id = opts[wave % opts.length];
+      if (id) out.push({order: 'P', id, sx: (id === 'px-kbswing' ? '3 x 8-10' : t === 'junior' ? '3 x 5' : '4 x 3') + (id === 'px-mbthrow' ? ' /side' : ''), name: t === 'senior' ? ({'px-jumpkb': 'Kettlebell swing', 'px-explosive': 'Med ball slam'})[id] || '' : '', note: 'Power focus: do this one first, straight after the warm-up, while you are fresh. Every rep fast' + (t === 'junior' ? ', light ball or bodyweight' : '')}); }
     if (mains[0]) { const x = next(mains[0]); if (std && pi > 0 && x.hi > 5) setSx(mains[0], x.sets, '3-5'); add(mains[0], 'Power focus: about 70-80%, move it fast, stop when the speed drops'); }
   }
   if (f === 'endurance') out.forEach((r, i) => { const m = String(r.sx).match(FX_RE); if (!m || m[5]) return; const hi = +(m[4] || m[3]);
     r.sx = `${Math.max(2, Math.min(3, +m[1]))} x ${TRACK_POWER.includes(r.id) ? m[3] + (m[4] ? '-' + m[4] : '') : hi <= 6 ? '10-12' : hi <= 10 ? '12-15' : '15-20'}${m[6]}`;
     if (i === 0) add(r, 'Endurance focus: 45-60 s rest, keep moving'); });
   if (f === 'prehab') {
-    mains.forEach(r => add(r, 'Injury-proof focus: RPE 7 at most, perfect form'));
-    const pick = [['px-sideplank', 'px-pallof-hold', 'px-copenhagen'], ['px-bander', 'px-cuff', 'px-hang'], ['px-facepull', 'px-reardelt', 'px-deadbug']][si % 3].slice(), rr = wave % pick.length, ord = [...pick.slice(rr), ...pick.slice(0, rr)], id = ord.find(x => !out.some(r => r.id === x)) || ord[0];
-    out.push({order: 'X', id, sx: /plank|hold/.test(id) ? '2 x 30s /side' : '2 x 15', note: 'Injury-proof extra: back, shoulder and wrist health'});
+    if (vary) out.forEach((r, i) => { if (ROLE_OF[r.id] && !(i < 2)) return; r.note = PREHAB_NOTE; const m = String(r.sx).match(FX_RE); if (m && !m[5]) r.sx = `${PREHAB_MAIN[pi]}${m[6]}`; });
+    else mains.forEach(r => add(r, 'Injury-proof focus: RPE 7 at most, perfect form'));
+    if (vary) {
+      const pool = poolFor(f, t, si % 3 === 0 ? 'core' : 'health', blk).filter(x => !out.some(r => r.id === x));
+      const cost = x => (ctx.week.has(x) ? 100 : 0) + (ctx.last.has(x) ? 10 : 0) + (ctx.count[x] || 0), id = pool.reduce((a, b) => cost(b) < cost(a) ? b : a);
+      ctx.week.add(id); out.push({order: 'X', id, sx: swapSx('2 x 12-15', id), note: 'Injury-proof extra: back, shoulder and wrist health'});
+      out.forEach(r => { const m = String(r.sx).match(FX_RE); if (m && !m[5] && +(m[3]) < 8) r.sx = `${m[1]} x 8-10${m[6]}`; });
+      return out;
+    }
+    const pick = [['px-sideplank', 'px-pallof-hold', 'px-copenhagen'], ['px-bander', 'px-cuff', 'px-hang'], ['px-facepull', 'px-reardelt', 'px-deadbug']][si % 3].slice(), rr = wave % pick.length, ord = [...pick.slice(rr), ...pick.slice(0, rr)], id = ord.find(x => !out.some(r => r.id === x)) || (loggedBefore36(blk, si) ? ord[0] : ['px-deadbug', 'px-pallof', 'px-sideplank'].find(x => !out.some(r => r.id === x)));
+    out.push({order: 'X', id, sx: /plank|hold|copenhagen/.test(id) ? '2 x 30s /side' : id === 'px-hang' ? '2 x 20-30s' : /deadbug|pallof/.test(id) ? '2 x 8-10 /side' : '2 x 15', note: 'Injury-proof extra: back, shoulder and wrist health'});
   }
   return out;
 }
@@ -2376,7 +2519,7 @@ const FOCUS_DAY = {
   endurance: ['Strength endurance circuit', '3 rounds, 45 s rest between moves', [['px-goblet', '3 x 15'], ['px-seatedrow', '3 x 15'], ['px-stepup', '3 x 12 /leg'], ['px-inclinedb', '3 x 15'], ['px-woodchop', '3 x 12 /side'], ['px-deadbug', '3 x 10 /side']]],
   prehab:    ['Prehab and mobility', 'Back, shoulders, wrists and hips', [['px-bander', '3 x 15'], ['px-facepull', '3 x 15'], ['px-cuff', '3 x 12'], ['px-slrdl', '3 x 8 /leg'], ['px-copenhagen', '3 x 20s /side'], ['px-pallof-hold', '3 x 20s /side'], ['px-hang', '3 x 20-30s']]],
 };
-const FD_SWAP = {junior: {'px-bench': 'px-dbbench', 'px-wpullup': 'px-pullups', 'px-ohp-push': 'px-seateddb'}, senior: {'px-bench': 'px-dbbench', 'px-wpullup': 'px-latpd', 'px-bbrow': 'px-csrow', 'px-ohp-push': 'px-seateddb', 'px-trapbar': 'px-legpress', 'px-jumpkb': 'px-jumpkb'}};
+const FD_SWAP = {junior: {'px-bench': 'px-dbbench', 'px-wpullup': 'px-pullups', 'px-ohp-push': 'px-seateddb'}, senior: {'px-bench': 'px-dbbench', 'px-wpullup': 'px-latpd', 'px-bbrow': 'px-csrow', 'px-ohp-push': 'px-seateddb', 'px-trapbar': 'px-legpress', 'px-jumpkb': 'px-kbswing', 'px-explosive': 'px-mbslam'}};
 function gymCount() { const c = S.commit; return c && c.mode === 'own' ? c.gym : 3; }
 
 // Fit a gym session to the time you have: keep the main lifts and focus extras first; 30 min = 4 exercises at most 3 sets
@@ -2387,16 +2530,18 @@ function fitGym(rx) {
     const chosen = new Set(rx.map((r, i) => [pri(r, i), i]).sort((a, b) => a[0] - b[0]).slice(0, max).map(x => x[1])); keep = rx.filter((r, i) => chosen.has(i)); }
   return mins <= 30 ? keep.map(r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 3 ? {...r, sx: r.sx.replace(/^\d+/, '3')} : r; }) : keep;
 }
-function deriveSessions(ph, pi, t, gl) {
+function deriveSessions(ph, pi, t, gl, ctx) {
   const b = ph.base, n = gymCount(), letters = 'ABCDEFGHIJ';
   const extra = i => b[i].rx.filter(r => r.order === 'P' || r.order === 'X');
-  const mk = (name, desc, rows) => { rows = fitGym(rows); const rx = rows.map((r, i) => ({...r, order: i < 9 && /^[A-Z]\d?$/.test(r.order) && rows.findIndex(x => x.order === r.order) === i ? r.order : letters[i]})); return {name, desc, rx, exercises: rx.map(r => r.id)}; };
+  const mk = (name, desc, rows) => { rows = fitGym(rows.filter((r, i) => (pi < VARY_FROM && loggedBefore36(pi, +name.match(/\d+/)[0] - 1)) || rows.findIndex(x => x.id === r.id) === i)); const rx = rows.map((r, i) => ({...r, order: i < 9 && /^[A-Z]\d?$/.test(r.order) && rows.findIndex(x => x.order === r.order) === i ? r.order : letters[i]})); return {name, desc, rx, exercises: rx.map(r => r.id)}; };
   if (n === 1) return [mk('Session 1: Full body', `Drive, pull and press in one session${ph.cue ? ' · ' + ph.cue : ''}`, [...b[0].rx.slice(0, 3), ...b[1].rx.slice(0, 2), ...b[2].rx.slice(0, 2), ...[...extra(0), ...extra(1), ...extra(2)].slice(0, 1)])];
   if (n === 2) return [mk('Session 1: Drive + Press', `Legs, hips and pressing${ph.cue ? ' · ' + ph.cue : ''}`, [...b[0].rx.slice(0, 4), ...b[2].rx.slice(0, 2), ...extra(0)]), mk('Session 2: Pull + Rotate', `Back, grip and trunk rotation${ph.cue ? ' · ' + ph.cue : ''}`, [...b[1].rx.slice(0, 4), ...b[2].rx.slice(2, 4), ...[...extra(1), ...extra(2)].slice(0, 1)])];
   const keepOrder = se => { const rx = fitGym(se.rx); return {...se, rx, exercises: rx.map(r => r.id)}; };
   if (n < 4) return b.map(keepOrder);
-  const [nm, desc, rows0] = FOCUS_DAY[focusOf()], sw = FD_SWAP[t] || {}, rows = rotRows(rows0.map(([id, sx]) => ({id, sx})), ph.wave || 0).map(r => [r.id, r.sx]);
-  const fr = rows.map(([id, sx], i) => levelRow(t === 'standard' ? {order: letters[i], id: sw[id] || id, sx, note: ''} : (r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 4 ? {...r, sx: r.sx.replace(/^\d+/, '4')} : r; })(trackRow(t, {order: letters[i], id: sw[id] || id, sx, note: ''}, pi, 9)), gl));
+  const [nm, desc, rows0] = FOCUS_DAY[focusOf()], sw = FD_SWAP[t] || {}, f4 = focusOf(), par = ph.parent ?? pi,
+    rows = (pi < VARY_FROM ? rotRows(rows0.map(([id, sx]) => ({id, sx})), ph.wave || 0) : varyRows(rows0.map(([id, sx]) => ({id: sw[id] || id, sx})), f4, t, pi, ctx)).map(r => { const m = String(r.sx).match(FX_RE), lift = m && !m[5] && !TRACK_POWER.includes(r.id);
+      return [r.id, lift && par === 0 && +(m[4] || m[3]) <= 6 ? `3 x 8-10${m[6]}` : m && par === 3 && +m[1] > 3 ? r.sx.replace(/^\d+/, '3') : r.sx]; });   // no heavy day in Foundation, fewer sets in race season
+  const fr = rows.map(([id, sx], i) => levelRow(t === 'standard' ? {order: letters[i], id: sw[id] || id, sx, note: EX_CUE[id] || ''} : (r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 4 ? {...r, sx: r.sx.replace(/^\d+/, '4')} : r; })(trackRow(t, {order: letters[i], id: sw[id] || id, sx, note: EX_CUE[id] || ''}, pi, 9)), gl)).map(r => soundRow(r, pi));
   const fr2 = fitGym(fr);
   return [...b.map(keepOrder), {name: `Session 4: ${nm}`, desc: `${desc}${ph.cue ? ' · ' + ph.cue : ''}`, rx: fr2, exercises: fr2.map(r => r.id)}];
 }
@@ -2427,10 +2572,16 @@ function trackDeloads() {
 }
 function applyTrack() {
   const t = TRACKS[S.track] ? S.track : 'standard', gl = levelOf('gym');
+  const f = focusOf(), glx = f === 'prehab' && gl === 'challenge' ? 'std' : gl, count = {}, c4 = {}; let last = new Set(), last4 = new Set();   // no extra heavy set on Injury-proof
   PREMS_PLAN.phases.forEach((ph, pi) => {
-    ph.reps = t === 'standard' ? ph.repsStd : TRACK_REPS[t][ph.parent ?? pi];
-    (ph.base || (ph.base = ph.sessions.slice())).forEach((s, si) => { s.rx = focusRows(s.rxStd.map(r => t === 'standard' ? {...r} : trackRow(t, r, ph.parent ?? pi, si)), t, si, ph.parent ?? pi, ph.wave || 0).map(r => levelRow(r, gl)); s.exercises = s.rx.map(r => r.id); });
-    ph.sessions = deriveSessions(ph, pi, t, gl);
+    const par = ph.parent ?? pi, ctx = {count, last, week: new Set()};
+    ph.reps = (pi >= VARY_FROM && FOCUS_REPS[f]) ? FOCUS_REPS[f][par] : t === 'standard' ? ph.repsStd : TRACK_REPS[t][par];
+    (ph.base || (ph.base = ph.sessions.slice())).forEach((s, si) => { s.rx = focusRows(s.rxStd.map(r => t === 'standard' ? {...r} : trackRow(t, r, ph.parent ?? pi, si)), t, si, par, ph.wave || 0, pi, ctx).map(r => soundRow(levelRow(r, glx), pi)); s.exercises = s.rx.map(r => r.id); s.exercises.forEach(id => ctx.week.add(id));
+      if (!s.descStd) s.descStd = s.desc; s.desc = f === 'prehab' && pi >= VARY_FROM ? PREHAB_DESC[si] : s.descStd; });
+    last = new Set(ph.base.flatMap(s => s.exercises)); last.forEach(id => { count[id] = (count[id] || 0) + 1; });
+    // Session 4 keeps its own tally, so going from 3 to 4 sessions a week never changes the first three
+    ph.sessions = deriveSessions(ph, pi, t, glx, {count: c4, last: last4, week: new Set(last)});
+    last4 = new Set((ph.sessions[3] || {exercises: []}).exercises); last4.forEach(id => { c4[id] = (c4[id] || 0) + 1; });
   });
   Object.entries(TRAINING).forEach(([key, pl]) => { const lv = levelOf(key); pl.blocks.forEach(b => b.weeks.forEach(w => w.s.forEach(x => { x[1] = fitRx(levelRx(focusRx(trackRx(x.std, t), x[0], key), lv, x[0]), x[0]); }))); });
   applyTrackLifts();
@@ -2600,7 +2751,7 @@ function planEx(plan, pi, si, ei) {
   const alt = [];
   if (row.adapt && !NOADAPT.test(row.adapt)) alt.push({name: 'Seated: ' + row.adapt, v: row.adaptV, adapt: true});
   (base.alt || []).forEach(a => alt.push(a));
-  return {...base, name: row.name || base.name, alt, log: base.log || 'kg', bw: false, row};
+  return {...base, name: row.name || base.name, alt, log: base.log || (base.bw ? 'bw' : 'kg'), bw: false, row};
 }
 
 function curWeek() {
@@ -6106,7 +6257,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (6) · Anaconda Vault 3.5 · Club week in the planner';
+const APP_VERSION = '1 Jan 2027 (7) · Anaconda Vault 3.6 · Gym plans tuned, more exercises';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
