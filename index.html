@@ -1390,6 +1390,15 @@ const PX_LIST = [
   {id:'px-slrdl-step',name:'Single-leg RDL or step-ups',muscle:'Legs',video:V.slrdl,approx:'B-stance RDL shown — swap to Step-ups for the step-up video',alt:[A('Step-ups',V.stepup),A('Romanian deadlift',V.rdl)]},
   {id:'px-ohp-push',name:'Overhead press or push press',muscle:'Shoulders',video:V.ohp,alt:[A('Seated DB press',V.seateddb),A('SA landmine press',V.landmine)]},
 ];
+// Opening lifts added in 3.11 so every plan can start differently. Same videos as the swap lists.
+PX_LIST.push(
+  {id:'px-dbsquat',name:'Dumbbell squat',muscle:'Legs',video:YT('1_E77qhMpkE'),alt:[A('Goblet squat',V.goblet),A('Leg press',V.legpress)]},
+  {id:'px-sumo',name:'Sumo squat',muscle:'Legs',video:'https://www.youtube.com/shorts/wsaQ8Z7TZJY',alt:[A('Goblet squat',V.goblet),A('Leg press',V.legpress)]},
+  {id:'px-hack',name:'Hack squat',muscle:'Legs',video:V.hack,alt:[A('Leg press',V.legpress),A('Goblet squat',V.goblet)]},
+  {id:'px-kbdeadlift',name:'Kettlebell deadlift',muscle:'Power',video:V.kbdeadlift,alt:[A('Romanian deadlift',V.rdl),A('Cable pull-through',V.pullthrough)]},
+  {id:'px-chestmachine',name:'Chest press machine',muscle:'Chest',video:V.chestmachine,alt:[A('DB bench press',V.dbbench),A('Press ups',V.pressup)]},
+  {id:'px-assisted',name:'Assisted pull-up machine',muscle:'Back',video:V.assisted,log:'bw',alt:[A('Lat pulldown',V.latpd)]},
+);
 const PX = Object.fromEntries(PX_LIST.map(e => [e.id, e]));
 
 // Row: order, exercise, sets x reps, note, seated/adapted alternative (text), adapted video, display name override
@@ -1591,7 +1600,7 @@ const RACES = [
 const PREMS_GUIDE = [
   ['Why this plan','Written for Notts Anaconda. A dragon boat 200 m is about half aerobic and a 500 m about two-thirds, so the water and erg build your engine while the gym builds force, speed and a body that copes with a season. Every session is named after part of the stroke: Drive (legs push the footrest), Pull (catch and pull) and Rotate (trunk rotation and shoulders).'],
   ['The season','Your Week 1 is the day you first opened the app, so everyone trains at their own pace. You can change it in You › Your training. Foundation (wk 1-8) → Strength (9-20) → Power (21-30) → Race Season (31-42) → Recharge (43-52). Training with a buddy? Set the same start date and gym focus and you will follow the same weeks.'],
-  ['Order','Letters show the order. Do every set of one exercise, resting between sets, then move on to the next. P is a power move: do it first. Only the Endurance plan has supersets, marked with the same letter and a number (C1/C2): do C1, rest about 45 s, do C2, rest, repeat.'],
+  ['Order','Letters show the order. Do every set of one exercise, resting between sets, then move on to the next. In the Power plan the jump, swing or throw comes first, while you are fresh. Only the Endurance plan has supersets, marked with the same letter and a number (C1/C2): do C1, rest about 45 s, do C2, rest, repeat.'],
   ['Logging','Log the weight for every set. For timed holds and the race-pace finisher, log seconds; for pull-ups, log added kg (0 = bodyweight).'],
   ['Light weeks','Weeks 4, 8, 12 … 40, 48, plus 42 and 43 (the end of Race Season and the start of Recharge). Do all the sets at about 60% of your normal weights. Weeks 51-52 are the light retest.'],
   ['Progression','When you hit the top of the rep range on all sets, add about 2.5-5% next session. RPE keeps it fair for everyone: the same plan works for a first-season paddler and a 10-year veteran.'],
@@ -1600,7 +1609,8 @@ const PREMS_GUIDE = [
   ['Stay on the water','The most common dragon boat injuries are the lower back, shoulder and wrist. That is why hinges, anti-rotation core, face pulls, rotator cuff and grip work appear all year. Pain that is sharp or lasts into the next day: stop that exercise and tell a coach.'],
   ['Race weeks','Racing at the weekend? Do Drive and Pull early in the week and skip Rotate. Nothing heavy in the 48 hours before a race.'],
   ['Session structure','Warm-up 8 min (band pull-aparts, hip hinges, thoracic rotations, 2 light sets of the first lift), then the exercises in order. Rest 2-3 min after heavy lifts and power moves, 60-90 s after everything else; the rest timer sets this for you. Endurance rests are shorter: 45-60 s.'],
-  ['Training groups','Pick yours in Profile → Your training. Junior (under 18): technique first, main lifts 8-10 reps at RPE 6-7, light power work, bodyweight pull-ups, DB pressing; under 16s lift only with adult supervision. Standard (18-49): the programme as written. Senior (50+): joint-friendly choices (leg press, goblet squat, lat pulldown, DB bench, kettlebell swings), 6-8 reps at RPE 7, and a light week every 3rd week. Paddle and erg sessions scale too: juniors cap steady sessions at 60 min and do about 3/4 of the intervals, seniors cap at 70 min and do one interval fewer.'],
+  ['Your exercises','Your gym focus, age group and gym experience each change the exercises, starting with the main lifts of the very first workout. Main lifts stay the same through Foundation (wk 1-8), then move on to the next set from week 9. Supporting exercises change every 3-5 weeks. If you change your focus part-way, workouts you have already logged keep their own exercises and weights.'],
+  ['Training groups','Pick yours in Profile → Your training. Junior (under 18): technique first, main lifts 8-10 reps at RPE 6-7, light power work, simpler lifts such as goblet squats, assisted pull-ups and DB pressing; under 16s lift only with adult supervision. Standard (18-49): the full programme. Senior (50+): joint-friendly choices (leg press, hack squat, lat pulldown, DB bench, kettlebell swings), 6-8 reps at RPE 7, and a light week every 3rd week. Paddle and erg sessions scale too: juniors cap steady sessions at 60 min and do about 3/4 of the intervals, seniors cap at 70 min and do one interval fewer.'],
   ['Recovery by age','Juniors: 8-10 hours of sleep, eat within an hour of training, and never train through pain while growing. Seniors: 48 hours between gym sessions, a 10-12 minute warm-up, and the light weeks are part of the plan, not optional. Everyone: one full rest day a week.'],
   ['Seated / adapted','For anyone with a walking disability or limited leg function: seated or supported swaps for standing, single-leg and jumping exercises. Tap the swap button on any exercise. Check the final list with a physio or adaptive-sport coach.'],
   ['Safety','New to lifting? Ask a coach to check your technique in the first weeks. Under 16? Adult supervision only, and only if your gym allows the weights area. Adjust or skip anything that aggravates an injury.'],
@@ -2082,7 +2092,7 @@ function cleanLayout(o) {
   Object.entries(o).forEach(([pi, a]) => {
     if (!/^\d{1,2}$/.test(pi) || !Array.isArray(a) || !a.length) return;
     out[pi] = a.slice(0, 6).map((x, i) => ({name: txt((x && x.name) || `Session ${i + 1}`), desc: txt((x && x.desc) || ''), rx: (x && Array.isArray(x.rx) ? x.rx : []).filter(q => isObj(q) && typeof q.id === 'string').slice(0, 20).map(q => {
-      const row = {}; ['order', 'id', 'sx', 'name', 'note', 'adapt'].forEach(k => { if (typeof q[k] === 'string') row[k] = txt(q[k]); });
+      const row = {}; ['order', 'id', 'sx', 'name', 'note', 'adapt', 'main'].forEach(k => { if (typeof q[k] === 'string') row[k] = txt(q[k]); });
       if (typeof q.adaptV === 'string' && /^(https:\/\/[^\s"'<>]+)?$/.test(q.adaptV)) row.adaptV = q.adaptV;
       return row; })}));
   });
@@ -2107,6 +2117,8 @@ function cleanWorkouts(o) {
       if (isObj(e) && Array.isArray(e.sets)) ex[ei] = {...e, sets: e.sets.map(x => { if (!isObj(x)) return {}; const o = {...x}; if ('w' in o) o.w = cleanNum(o.w, 'w'); if ('r' in o) o.r = cleanNum(o.r, 'r'); return o; })};
     });
     out[k] = {...v, exercises: ex};
+    const ss = isObj(v.ses) && cleanLayout({0: [v.ses]}); delete out[k].ses;
+    if (ss && ss[0][0].rx.length) { out[k].ses = ss[0][0]; const sw = {}; Object.entries(isObj(v.ses.sw) ? v.ses.sw : {}).forEach(([i, n]) => { if (/^\d{1,2}$/.test(i) && typeof n === 'string') sw[i] = n.slice(0, 120); }); out[k].ses.sw = sw; }
     if ('notes' in v) out[k].notes = typeof v.notes === 'string' ? v.notes.slice(0, 1000) : '';
     if ('fed' in v) out[k].fed = v.fed !== false;
     delete out[k].food;
@@ -2256,6 +2268,83 @@ const ROT = {
   'px-landmine': ['px-seateddb', 'px-inclinedb', 'px-landmine'], 'px-woodchop': ['px-mbthrow', 'px-pallof', 'px-woodchop'], 'px-bander': ['px-cuff', 'px-facepull'], 'px-cuff': ['px-bander', 'px-reardelt'],
   'px-deadbug': ['px-sideplank', 'px-pallof-hold'], 'px-sideplank': ['px-deadbug', 'px-copenhagen'], 'px-calf': ['px-stepup', 'px-calf'], 'px-pushdown': ['px-cgbench', 'px-pushdown'], 'px-ropes': ['px-explosive', 'px-ropes'],
 };
+// ── Opening lifts (3.11). The two main lifts of Drive | Pull | Rotate for every gym focus, age group and gym experience
+// (three lines each: new to it / some experience / experienced), so plans differ from the very first exercise.
+// early = Foundation (weeks 1-8), late = Strength to Recharge. Standard + Balanced + some experience = the programme as written.
+// New lifters start on supported or simple lifts, juniors on technique lifts, seniors on joint-friendly ones.
+const OPENERS = {
+  standard: {
+    balanced: {early: ['dbsquat kbdeadlift|latpd seatedrow|chestmachine landmine', 'goblet rdl|latpd benchpull|dbbench landmine', 'backsquat rdl|pullups benchpull|inclinedb landmine'],
+               late: ['hack trapbar|assisted benchpull|dbbench landmine', 'backsquat trapbar|pullups benchpull|bench landmine', 'backsquat deadlift|wpullup benchpull|bench ohp']},
+    strength: {early: ['legpress trapbar|assisted csrow|dbbench seateddb', 'trapbar backsquat|pullups bbrow|bench ohp', 'deadlift backsquat|wpullup tbar|bench ohp'],
+               late: ['trapbar backsquat|latpd bbrow|bench seateddb', 'trapbar backsquat|wpullup bbrow|bench ohp', 'deadlift backsquat|wpullup tbar|bench ohp']},
+    power: {early: ['goblet hipthrust|sadbrow lat-pulldown-alt|inclinedb arnold', 'backsquat hipthrust|tbar lat-pulldown-alt|inclinedb ohp-push', 'trapbar hipthrust|bbrow lat-pulldown-alt|incline-bench ohp-push'],
+            late: ['goblet hipthrust|sadbrow assisted|inclinedb landmine', 'backsquat hipthrust|tbar pullups|bench ohp-push', 'trapbar hipthrust|bbrow wpullup|incline-bench ohp-push']},
+    endurance: {early: ['stepup pullthrough|trxrow paddlepull|press-ups lateral', 'lunge pullthrough|seatedrow assisted|press-ups seateddb', 'split hipthrust|inverted-row latpd|tricep-dips seateddb'],
+                late: ['legpress pullthrough|trxrow paddlepull|chestmachine lateral', 'lunge hipthrust|seatedrow assisted|press-ups seateddb', 'split pullthrough|inverted-row latpd|inclinedb seateddb']},
+    prehab: {early: ['sumo glutebridge|kcablerow latpd|cable-x-press cable-lateral', 'split glutebridge|csrow paddlepull|cable-x-press landmine', 'hack slrdl|meadow-row assisted|dbbench landmine'],
+             late: ['sllegpress glutebridge|kcablerow latpd|cable-x-press landmine', 'legpress hipthrust|csrow paddlepull|dbbench landmine', 'hack rdl|meadow-row assisted|cable-x-press landmine']},
+  },
+  junior: {
+    balanced: {early: ['dbsquat glutebridge|assisted seatedrow|press-ups landmine', 'sumo rdl|assisted csrow|press-ups seateddb', 'goblet kbdeadlift|pullups benchpull|dbbench landmine'],
+               late: ['goblet rdl|assisted csrow|dbbench landmine', 'backsquat rdl|pullups benchpull|dbbench landmine', 'backsquat trapbar|pullups benchpull|dbbench seateddb']},
+    strength: {early: ['goblet kbdeadlift|latpd csrow|dbbench seateddb', 'kbdeadlift goblet|pullups sadbrow|dbbench arnold', 'trapbar backsquat|benchpull pullups|dbbench seateddb'],
+               late: ['trapbar goblet|latpd benchpull|dbbench seateddb', 'trapbar backsquat|benchpull pullups|dbbench seateddb', 'trapbar backsquat|benchpull pullups|inclinedb seateddb']},
+    power: {early: ['stepup hipthrust|sadbrow latpd|inclinedb lateral', 'goblet hipthrust|trxrow lat-pulldown-alt|inclinedb landmine', 'dbsquat hipthrust|sadbrow pullups|inclinedb landmine'],
+            late: ['goblet hipthrust|sadbrow assisted|inclinedb landmine', 'hack hipthrust|sadbrow pullups|inclinedb landmine', 'backsquat hipthrust|csrow pullups|inclinedb landmine']},
+    endurance: {early: ['lunge pullthrough|seatedrow lat-pulldown-alt|chestmachine lateral', 'stepup hipthrust|inverted-row assisted|cable-x-press seateddb', 'lunge hipthrust|trxrow assisted|press-ups seateddb'],
+                late: ['stepup pullthrough|trxrow latpd|press-ups lateral', 'lunge pullthrough|seatedrow assisted|press-ups seateddb', 'split hipthrust|inverted-row assisted|press-ups arnold']},
+    prehab: {early: ['split glutebridge|kcablerow latpd|cable-x-press landmine', 'sllegpress glutebridge|kcablerow paddlepull|chestmachine landmine', 'split slrdl|csrow paddlepull|cable-x-press landmine'],
+             late: ['split glutebridge|kcablerow latpd|cable-x-press landmine', 'sllegpress glutebridge|csrow latpd|chestmachine landmine', 'legpress slrdl|kcablerow assisted|cable-x-press landmine']},
+  },
+  senior: {
+    balanced: {early: ['legpress glutebridge|latpd seatedrow|chestmachine landmine', 'dbsquat rdl|latpd csrow|inclinedb landmine', 'goblet trapbar|latpd benchpull|dbbench landmine'],
+               late: ['legpress rdl|latpd seatedrow|chestmachine landmine', 'legpress trapbar|latpd benchpull|dbbench landmine', 'goblet trapbar|assisted benchpull|dbbench landmine']},
+    strength: {early: ['dbsquat kbdeadlift|lat-pulldown-alt csrow|dbbench seateddb', 'hack trapbar|lat-pulldown-alt benchpull|dbbench seateddb', 'trapbar hack|assisted benchpull|dbbench seateddb'],
+               late: ['hack kbdeadlift|lat-pulldown-alt csrow|dbbench seateddb', 'trapbar hack|lat-pulldown-alt benchpull|dbbench seateddb', 'trapbar hack|assisted benchpull|dbbench seateddb']},
+    power: {early: ['goblet hipthrust|sadbrow latpd|inclinedb landmine', 'goblet pullthrough|sadbrow assisted|cable-x-press landmine', 'hack hipthrust|sadbrow lat-pulldown-alt|inclinedb landmine'],
+            late: ['goblet hipthrust|sadbrow latpd|inclinedb landmine', 'hack hipthrust|sadbrow latpd|inclinedb landmine', 'hack pullthrough|sadbrow assisted|inclinedb landmine']},
+    endurance: {early: ['split pullthrough|trxrow latpd|cable-x-press lateral', 'sllegpress hipthrust|seatedrow latpd|press-ups lateral', 'stepup pullthrough|trxrow lat-pulldown-alt|press-ups seateddb'],
+                late: ['stepup pullthrough|trxrow latpd|cable-x-press lateral', 'sllegpress hipthrust|seatedrow latpd|press-ups lateral', 'split hipthrust|seatedrow lat-pulldown-alt|press-ups seateddb']},
+    prehab: {early: ['stepup glutebridge|paddlepull seatedrow|press-ups landmine', 'sumo glutebridge|kcablerow latpd|chestmachine landmine', 'sllegpress rdl|csrow paddlepull|cable-x-press landmine'],
+             late: ['sllegpress glutebridge|kcablerow latpd|press-ups landmine', 'split glutebridge|csrow paddlepull|chestmachine landmine', 'legpress slrdl|csrow paddlepull|cable-x-press landmine']},
+  },
+};
+const openId = s => /^(press-ups|inverted-row|meadow-row|lat-pulldown-alt|cable-lateral|cable-x-press|incline-bench|tricep-dips|deadlift)$/.test(s) ? s : 'px-' + s;
+const ROWS_H = ['seatedrow', 'benchpull', 'csrow', 'bbrow', 'tbar', 'sadbrow', 'trxrow', 'inverted-row', 'kcablerow', 'meadow-row'].map(openId);
+// 0 = new to the gym or just getting started, 1 = some experience, 2 = experienced
+const gymTier = () => { const p = S.prof; if (!p) return 1; const x = (p.exp || {}).gym; return x === 'new' || p.fit === 1 ? 0 : x === 'exp' ? 2 : 1; };
+const asWritten = () => S.track === 'standard' && gymTier() === 1;
+const whoOffset = t => [2, 0, 1][gymTier()] + (t === 'junior' ? 3 : t === 'senior' ? 4 : 0) + Object.keys(GYM_FOCUS).indexOf(focusOf());   // other supporting exercises for another age, experience or focus
+// First weeks are not the place for these if you are new to the gym
+const NOT_NEW = ['px-abwheel', 'hanging-leg-raise', 'tricep-dips', 'px-cgbench', 'px-bbrow', 'px-ohp', 'px-ohp-push', 'px-copenhagen', 'px-slrdl', 'incline-bench', 'px-tbar', 'px-jumpkb', 'px-explosive'];
+const FD_NEW = {'px-bench': 'px-dbbench', 'px-wpullup': 'px-assisted', 'px-bbrow': 'px-csrow', 'px-ohp-push': 'px-landmine', 'px-jumpkb': 'px-kbswing', 'px-explosive': 'px-mbslam'};
+function openersFor(t, f, par) { return OPENERS[t][f][par ? 'late' : 'early'][gymTier()].split('|').map(x => x.split(' ').map(openId)); }
+const openersText = f => openersFor(TRACKS[S.track] ? S.track : 'standard', f, PREMS_PLAN.phases[phaseForWeek(PREMS_PLAN, curWeekOf(PREMS_PLAN))].parent || 0).map(p => ex(p[0]).name.toLowerCase().replace(/^(db|trx)\b/, m => m.toUpperCase()).replace('t-bar', 'T-bar').replace(' x press', ' X press')).join(', ');
+const OPEN_CUE = {
+  'px-trapbar': 'Push the floor away, flat back', 'deadlift': 'Bar close, flat back, push the floor away', 'px-kbdeadlift': 'Kettlebell between your feet, hinge, flat back', 'px-backsquat': 'Brace, sit between your hips, drive up', 'px-dbsquat': 'Dumbbells at your sides, chest up', 'px-goblet': 'Drive the floor away',
+  'px-sumo': 'Wide feet, knees out over your toes', 'px-hack': 'Back flat on the pad, full foot down', 'px-legpress': 'Lower back stays on the pad', 'px-sllegpress': 'Start on your weaker leg', 'px-split': 'Start on your weaker leg', 'px-lunge': 'Long steps, chest up', 'px-stepup': 'Push through the top foot, no bounce',
+  'px-rdl': 'Hinge, flat back: protects the lower back', 'px-slrdl': 'Hold a support, start on your weaker leg', 'px-hipthrust': 'Squeeze at the top, ribs down', 'px-glutebridge': 'Squeeze at the top for 2 seconds', 'px-pullthrough': 'Hips back, then squeeze through',
+  'px-assisted': 'Use enough help to finish every rep · log reps', 'px-latpd': 'Long reach, like the catch', 'lat-pulldown-alt': 'Close grip, long reach', 'px-paddlepull': 'Reach long, pull past the hip', 'px-benchpull': "The paddler's lift", 'px-bbrow': 'Flat back, pull to the belly button', 'px-tbar': 'Chest up, pull to the ribs',
+  'px-pullups': 'Use a band if you need it · log added kg (0 = bodyweight)', 'px-wpullup': 'Log added kg (0 = bodyweight)', 'px-trxrow': 'Walk your feet back to make it easier', 'inverted-row': 'Bend your knees to make it easier', 'px-sadbrow': 'Both sides equal', 'px-kcablerow': 'Rotate as you pull · both sides',
+  'press-ups': 'Hands on a bench to make it easier', 'tricep-dips': 'Only as deep as feels good on the shoulder', 'px-bench': 'Shoulder blades back, feet planted', 'px-ohp': 'Squeeze your glutes, press straight up', 'px-ohp-push': 'Small dip, then drive the bar up fast', 'px-landmine': 'Shoulder-friendly press',
+};
+const NO_SEAT = /legpress|hack|latpd|lat-pulldown|paddlepull|seatedrow|seateddb|arnold|bench|chestmachine|inclinedb/;
+// Put the openers in: same rows, sets and reps as written, other lifts. Every main lift is marked (main) for the charts and rest timer.
+function openRows(rows, std, open, si, ph) {
+  if (!open) return rows;
+  const is = (i, ids) => ids.includes(std[i].id), pair = open[si], back = std.filter((_, i) => is(i, ['px-latpd', 'px-pullups', 'px-wpullup', 'px-benchpull'])).length; let n = 0;
+  return rows.map((r, i) => {
+    let id = null, role = 'leg';
+    if (si === 0) { if (is(i, ['px-goblet', 'px-backsquat'])) id = pair[0]; else if (is(i, ['px-rdl', 'px-trapbar'])) { id = pair[1]; role = 'hip'; } }
+    else if (si === 1) { role = 'pull'; if (is(i, ['px-latpd', 'px-pullups', 'px-wpullup', 'px-benchpull'])) id = back > 1 ? pair[n++] : pair.find(x => ROWS_H.includes(x)); }
+    else { role = 'press'; if (is(i, ['px-dbbench', 'px-bench'])) id = pair[0]; else if (i === 1 && is(i, ['px-landmine'])) id = pair[1]; }
+    if (!id) return r;
+    if (id === r.id) return {...r, main: '1'};
+    const ad = NO_SEAT.test(id) ? null : ROLE_ADAPT[role], rpe = (r.note.match(/RPE \d(?:-\d)?/) || [''])[0];
+    return {...r, id, main: '1', name: '', sx: swapSx(r.sx, id), note: [`${ph.cue}: ${ph.how}`, rpe, OPEN_CUE[id] || ''].filter(Boolean).join(' · '), adapt: ad ? ad[0] : 'Already seated or supported', adaptV: ad ? ad[1] : ''};
+  });
+}
 // learn from the written plan whether an exercise is per leg / arm / side and whether it is timed
 const SX_UNIT = {}, SX_TIMED = {'px-sideplank': '20-30s', 'px-pallof-hold': '20-30s', 'px-copenhagen': '15-20s', 'px-hang': '20-30s', 'px-ropes': '30s'};
 PHASES5.forEach(ph => ph.sessions.forEach(se => se.rxStd.forEach(r => { const m = String(r.sx).match(/\/(leg|arm|side)\s*$/); if (m && !SX_UNIT[r.id]) SX_UNIT[r.id] = m[1]; })));
@@ -2285,15 +2374,6 @@ PREMS_PLAN.phases = PHASES5.flatMap((ph, P) => WAVE_SPLIT[P].map(([a, b], k) => 
     sessions: ph.sessions.map(se => { const rx = rotRows(se.rxStd, P ? 0 : k).map((r, i) => i < 2 && !TRACK_POWER.includes(r.id) ? {...r, note: `${cue}: ${how}${r.note ? ' · ' + r.note : ''}`} : r);
       return {...se, desc: `${se.desc} · ${cue}`, rxStd: rx, rx: rx.map(r => ({...r})), exercises: rx.map(r => r.id)}; })};
 }));
-let STD_MAIN_LIFTS = null;   // set once MAIN_LIFTS exists (further down the page)
-const SENIOR_MAIN_LIFTS = [
-  {name:'Leg press', ids:['px-legpress']}, {name:'Trap bar deadlift', ids:['px-trapbar','px-deadlift']}, {name:'DB bench press', ids:['px-dbbench']},
-  {name:'Prone bench pull', ids:['px-benchpull']}, {name:'Lat pulldown', ids:['px-latpd']},
-];
-const JUNIOR_MAIN_LIFTS = [
-  {name:'Back squat', ids:['px-backsquat']}, {name:'Trap bar deadlift', ids:['px-trapbar','px-deadlift']}, {name:'DB bench press', ids:['px-dbbench']},
-  {name:'Prone bench pull', ids:['px-benchpull']}, {name:'Pull-up', ids:['px-pullups','px-wpullup'], added:true},
-];
 // Paddle / erg: juniors cap steady sessions at 60 min and do about 3/4 of the intervals; seniors cap at 70 min and do one interval fewer (4+)
 function trackRx(rx, track) {
   if (track === 'standard' || typeof rx !== 'string') return rx;
@@ -2362,7 +2442,7 @@ const GYM_FOCUS = {
   strength:  {icon: '🏋️', name: 'Strength', sub: 'Heavier main lifts, fewer reps and longer rest. For more pull on the paddle.'},
   power:     {icon: '⚡', name: 'Power', sub: 'Explosive jumps, throws and fast lifts. For starts and 200 m sprints.'},
   endurance: {icon: '🔁', name: 'Endurance', sub: 'More reps, shorter rest and supersets. For 500 m, 2 km and the pursuit races.'},
-  prehab:    {icon: '🛡️', name: 'Injury-proof', sub: 'Lighter main lifts at 8-12 reps, no jumps or throws from week 9, and extra back, shoulder and wrist work. For anyone with niggles or coming back.'},
+  prehab:    {icon: '🛡️', name: 'Injury-proof', sub: 'Lighter main lifts at 8-12 reps, no jumps or throws, and extra back, shoulder and wrist work. For anyone with niggles or coming back.'},
 };
 const focusOf = () => (S.prof && GYM_FOCUS[S.prof.focus]) ? S.prof.focus : 'balanced';
 const FX_RE = /^(\d+)(?:-(\d+))?\s*x\s*(\d+)(?:-(\d+))?(s?)(.*)$/i;
@@ -2373,6 +2453,8 @@ const FX_RE = /^(\d+)(?:-(\d+))?\s*x\s*(\d+)(?:-(\d+))?(s?)(.*)$/i;
 // Left out on purpose: loaded sit-ups and crunches, Russian twists and the Jefferson curl (they bend or twist a loaded lower back,
 // the most common dragon boat injury), the dumbbell snatch (its video shows a kettlebell swing), shrugs and the Smith kneeling press.
 const VARY_FROM = 2;
+let VARY_ALL = true;   // 3.11: every block varies, from week 1. false = the plan as it was up to 3.10, only used to label workouts logged before 3.11 (stampOld)
+const varied = blk => VARY_ALL || blk >= VARY_FROM;
 const ROLE_IDS = {
   leg: ['px-split', 'px-lunge', 'px-stepup', 'px-slrdl', 'px-slrdl-step', 'px-sllegpress'],
   hip: ['px-hipthrust', 'px-pullthrough', 'px-glutebridge', 'px-calf', 'px-kbswing', 'leg-extension'],
@@ -2419,7 +2501,7 @@ const NOT_FOR = {
   senior: ['px-ohp', 'px-ohp-push', 'px-bbrow', 'px-cgbench', 'incline-bench', 'tricep-dips', 'px-lunge', 'px-abwheel', 'hanging-leg-raise', 'px-jumpkb', 'px-explosive'],
 };
 const poolFor = (f, t, role, blk) => {
-  const all = ((POOLS[f] || {})[role] || POOLS.balanced[role] || ROLE_IDS[role] || []).filter(id => !(NOT_FOR[t] || []).includes(id)), k = all.length ? blk % all.length : 0;
+  const all = ((POOLS[f] || {})[role] || POOLS.balanced[role] || ROLE_IDS[role] || []).filter(id => !(NOT_FOR[t] || []).includes(id) && !(VARY_ALL && gymTier() === 0 && blk < 5 && NOT_NEW.includes(id))), k = all.length ? (blk + (VARY_ALL ? whoOffset(t) : 0)) % all.length : 0;
   const turned = [...all.slice(k), ...all.slice(0, k)];   // start somewhere new each block
   return f === 'prehab' && role === 'health' ? turned.slice(0, 4) : turned;   // lots of shoulder rows here: 4 of the 6 at a time, so they still change
 };
@@ -2469,7 +2551,7 @@ function soundRow(r, pi) {
 }
 // Injury-proof from week 9: lighter main lifts, higher reps, and a controlled exercise in place of every jump, slam, throw and finisher
 const PREHAB_FOR = {'px-jumpkb': ['px-hipthrust', '3 x 10-12'], 'px-explosive': ['px-latpd', '3 x 10-12'], 'px-mbthrow': ['px-woodchop', '3 x 10-12 /side'], 'px-ropes': ['px-farmer', '3 x 30-40s']};
-const PREHAB_MAIN = ['', '3 x 8-10', '3 x 8-10', '2 x 8-10', '3 x 10-12'];
+const PREHAB_MAIN = ['3 x 10-12', '3 x 8-10', '3 x 8-10', '2 x 8-10', '3 x 10-12'];
 const PREHAB_NOTE = 'Injury-proof focus: light enough to leave 3-4 reps in the tank, 3 seconds down, pain-free range only';
 const PREHAB_DESC = ['Legs and hips, light and controlled', 'Back, lats and grip, light and controlled', 'Trunk, pressing and shoulders, light and controlled'];
 const FOCUS_REPS = {
@@ -2498,8 +2580,8 @@ function focusPick(rows, f, t, si, wave) {
 }
 function focusRows(rows, t, si, pi, wave, blk, ctx) {
   wave = wave || 0;
-  const f = focusOf(), vary = blk >= VARY_FROM;
-  if (f === 'balanced') return vary && wave ? varyRows(rows.map(r => ({...r})), f, t, blk, ctx) : rows;
+  const f = focusOf(), vary = varied(blk);
+  if (f === 'balanced') return (VARY_ALL ? wave || !asWritten() : vary && wave) ? varyRows(rows.map(r => ({...r})), f, t, blk, ctx) : rows;
   const base = rows.map(r => ({...r}));
   if (f === 'prehab' && vary) base.forEach((r, i) => {
     const sw = r.id === 'px-explosive' && base.some(x => x.id === 'px-latpd') ? ['px-seatedrow', '3 x 10-12'] : PREHAB_FOR[r.id];
@@ -2517,10 +2599,11 @@ function focusRows(rows, t, si, pi, wave, blk, ctx) {
   if (f === 'power') {
     const pw = out.find(r => TRACK_POWER.includes(r.id));
     if (pw) { const m = String(pw.sx).match(FX_RE); if (m) pw.sx = `${Math.min(4, +m[1] + 1)} x ${m[3]}${m[4] ? '-' + m[4] : ''}${m[6]}`; add(pw, 'Power focus: an extra set, full rest'); }
-    if (!out.slice(0, 2).some(r => TRACK_POWER.includes(r.id)) && (vary || !pw)) { const opts = (vary ? [['px-jumpkb', 'px-kbswing'], ['px-explosive', 'px-mbslam'], ['px-mbthrow']][si % 3] : [['px-jumpkb', 'px-explosive', 'px-mbthrow'][(si + wave) % 3]]).filter(x => !(vary && NOT_FOR[t] || []).includes(x) && !out.some(r => r.id === x)), id = opts[wave % opts.length];
-      if (id) out.push({order: 'P', id, sx: (id === 'px-kbswing' ? '3 x 8-10' : t === 'junior' ? '3 x 5' : '4 x 3') + (id === 'px-mbthrow' ? ' /side' : ''), name: t === 'senior' ? ({'px-jumpkb': 'Kettlebell swing', 'px-explosive': 'Med ball slam'})[id] || '' : '', note: 'Power focus: do this one first, straight after the warm-up, while you are fresh. Every rep fast' + (t === 'junior' ? ', light ball or bodyweight' : '')}); }
+    if (!(VARY_ALL ? out.slice(0, 1) : out.slice(0, 2)).some(r => TRACK_POWER.includes(r.id)) && (vary || !pw)) { const opts = (VARY_ALL && gymTier() === 0 && blk < 5 ? [['px-kbswing'], ['px-mbslam'], ['px-mbthrow']][si % 3] : vary ? [['px-jumpkb', 'px-kbswing'], ['px-explosive', 'px-mbslam'], ['px-mbthrow']][si % 3] : [['px-jumpkb', 'px-explosive', 'px-mbthrow'][(si + wave) % 3]]).filter(x => !(vary && NOT_FOR[t] || []).includes(x) && !out.some(r => r.id === x)), id = opts[wave % opts.length];
+      if (id) out.push({order: 'P', id, sx: (id === 'px-kbswing' ? '3 x 8-10' : t === 'junior' || (VARY_ALL && pi === 0) ? '3 x 5' : '4 x 3') + (id === 'px-mbthrow' ? ' /side' : ''), name: t === 'senior' ? ({'px-jumpkb': 'Kettlebell swing', 'px-explosive': 'Med ball slam'})[id] || '' : '', note: 'Power focus: do this one first, straight after the warm-up, while you are fresh. Every rep fast' + (t === 'junior' ? ', light ball or bodyweight' : '')}); }
     if (mains[0]) { const x = next(mains[0]); if (std && pi > 0 && x.hi > 5) setSx(mains[0], x.sets, '3-5'); add(mains[0], 'Power focus: about 70-80%, move it fast, stop when the speed drops'); }
   }
+  if (f === 'endurance' && VARY_ALL) out.forEach((r, i) => { const s = {'px-jumpkb': 'px-kbswing', 'px-explosive': 'px-mbslam'}[r.id]; if (s) out[i] = {...r, id: s, name: '', note: EX_CUE[s], adapt: r.adapt}; });
   if (f === 'endurance') out.forEach((r, i) => { const m = String(r.sx).match(FX_RE); if (!m || m[5]) return; const hi = +(m[4] || m[3]);
     r.sx = `${Math.max(2, Math.min(3, +m[1]))} x ${TRACK_POWER.includes(r.id) ? m[3] + (m[4] ? '-' + m[4] : '') : hi <= 6 ? '10-12' : hi <= 10 ? '12-15' : '15-20'}${m[6]}`;
     if (i === 0) add(r, 'Endurance focus: 45-60 s rest, keep moving'); });
@@ -2558,11 +2641,13 @@ function fitGym(rx) {
   return mins <= 30 ? keep.map(r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 3 ? {...r, sx: r.sx.replace(/^\d+/, '3')} : r; }) : keep;
 }
 // Supersets are for the Endurance focus only (3.8). Every other plan is straight sets: one exercise at a time, lettered A, B, C...
-// Endurance keeps a pair only when both halves are still there (a shorter session can trim one). P = the power move to do first.
+// Endurance keeps a pair only when both halves are still there (a shorter session can trim one). The power move goes first.
 function orderRows(rx) {
   const pairs = focusOf() === 'endurance'; let n = 0;
+  if (VARY_ALL) rx = [...rx.filter(r => r.order === 'P'), ...rx.filter(r => r.order !== 'P')].map(r => r.order === 'P' ? {...r, order: 'P0'} : r);   // the power move opens the session
   return rx.map((r, i) => {
     if (r.order === 'P') return r;
+    if (r.order === 'P0') return {...r, order: 'ABCDEFGHIJ'[n++]};
     const L = String(r.order)[0], d = String(r.order).slice(1), mate = k => rx[k] && String(rx[k].order)[0] === L && /\d/.test(rx[k].order);
     if (pairs && d === '1' && mate(i + 1)) return {...r, order: 'ABCDEFGHIJ'[n] + '1'};
     if (pairs && d === '2' && mate(i - 1)) return {...r, order: 'ABCDEFGHIJ'[n++] + '2'};
@@ -2576,19 +2661,19 @@ function restFor(r, i) {
   if (r.id === 'px-ropes') return 30;
   if (focusOf() === 'endurance' && !TRACK_POWER.includes(r.id)) return 60;
   if (TRACK_POWER.includes(r.id)) return 120;
-  if (!role || i < 2) return m && m[5] ? 60 : hi <= 6 ? 150 : hi <= 8 ? 120 : 90;
+  if (r.main ? true : !role || i < 2) return m && m[5] ? 60 : hi <= 6 ? 150 : hi <= 8 ? 120 : 90;
   return ['leg', 'hip', 'pull', 'press'].includes(role) ? 75 : 60;
 }
 function deriveSessions(ph, pi, t, gl, ctx) {
   const b = ph.base, n = gymCount(), letters = 'ABCDEFGHIJ';
   const extra = i => b[i].rx.filter(r => r.order === 'P' || r.order === 'X');
-  const mk = (name, desc, rows) => { rows = fitGym(rows.filter((r, i) => (pi < VARY_FROM && loggedBefore36(pi, +name.match(/\d+/)[0] - 1)) || rows.findIndex(x => x.id === r.id) === i)); const rx = rows.map((r, i) => ({...r, order: i < 9 && /^[A-Z]\d?$/.test(r.order) && rows.findIndex(x => x.order === r.order) === i ? r.order : letters[i]})); return {name, desc, rx, exercises: rx.map(r => r.id)}; };
+  const mk = (name, desc, rows) => { rows = fitGym(rows.filter((r, i) => (!varied(pi) && loggedBefore36(pi, +name.match(/\d+/)[0] - 1)) || rows.findIndex(x => x.id === r.id) === i)); const rx = rows.map((r, i) => ({...r, order: i < 9 && /^[A-Z]\d?$/.test(r.order) && rows.findIndex(x => x.order === r.order) === i ? r.order : letters[i]})); return {name, desc, rx, exercises: rx.map(r => r.id)}; };
   if (n === 1) return [mk('Session 1: Full body', `Drive, pull and press in one session${ph.cue ? ' · ' + ph.cue : ''}`, [...b[0].rx.slice(0, 3), ...b[1].rx.slice(0, 2), ...b[2].rx.slice(0, 2), ...[...extra(0), ...extra(1), ...extra(2)].slice(0, 1)])];
   if (n === 2) return [mk('Session 1: Drive + Press', `Legs, hips and pressing${ph.cue ? ' · ' + ph.cue : ''}`, [...b[0].rx.slice(0, 4), ...b[2].rx.slice(0, 2), ...extra(0)]), mk('Session 2: Pull + Rotate', `Back, grip and trunk rotation${ph.cue ? ' · ' + ph.cue : ''}`, [...b[1].rx.slice(0, 4), ...b[2].rx.slice(2, 4), ...[...extra(1), ...extra(2)].slice(0, 1)])];
   const keepOrder = se => { const rx = fitGym(se.rx); return {...se, rx, exercises: rx.map(r => r.id)}; };
   if (n < 4) return b.map(keepOrder);
-  const [nm, desc, rows0] = FOCUS_DAY[focusOf()], sw = FD_SWAP[t] || {}, f4 = focusOf(), par = ph.parent ?? pi,
-    rows = (pi < VARY_FROM ? rotRows(rows0.map(([id, sx]) => ({id, sx})), ph.wave || 0) : varyRows(rows0.map(([id, sx]) => ({id: sw[id] || id, sx})), f4, t, pi, ctx)).map(r => { const m = String(r.sx).match(FX_RE), lift = m && !m[5] && !TRACK_POWER.includes(r.id);
+  const [nm, desc, rows0] = FOCUS_DAY[focusOf()], sw = VARY_ALL && gymTier() === 0 ? {...FD_NEW, ...(FD_SWAP[t] || {})} : FD_SWAP[t] || {}, f4 = focusOf(), par = ph.parent ?? pi,
+    rows = (!varied(pi) ? rotRows(rows0.map(([id, sx]) => ({id, sx})), ph.wave || 0) : varyRows(rows0.map(([id, sx]) => ({id: sw[id] || id, sx})), f4, t, pi, ctx)).map(r => { const m = String(r.sx).match(FX_RE), lift = m && !m[5] && !TRACK_POWER.includes(r.id);
       return [r.id, lift && par === 0 && +(m[4] || m[3]) <= 6 ? `3 x 8-10${m[6]}` : m && par === 3 && +m[1] > 3 ? r.sx.replace(/^\d+/, '3') : r.sx]; });   // no heavy day in Foundation, fewer sets in race season
   const fr = rows.map(([id, sx], i) => levelRow(t === 'standard' ? {order: letters[i], id: sw[id] || id, sx, note: EX_CUE[id] || ''} : (r => { const m = String(r.sx).match(FX_RE); return m && +m[1] > 4 ? {...r, sx: r.sx.replace(/^\d+/, '4')} : r; })(trackRow(t, {order: letters[i], id: sw[id] || id, sx, note: EX_CUE[id] || ''}, pi, 9)), gl)).map(r => soundRow(r, pi));
   const fr2 = fitGym(fr);
@@ -2624,28 +2709,25 @@ function applyTrack() {
   const f = focusOf(), glx = f === 'prehab' && gl === 'challenge' ? 'std' : gl, count = {}, c4 = {}; let last = new Set(), last4 = new Set();   // no extra heavy set on Injury-proof
   PREMS_PLAN.phases.forEach((ph, pi) => {
     const par = ph.parent ?? pi, ctx = {count, last, week: new Set()};
-    ph.reps = (pi >= VARY_FROM && FOCUS_REPS[f]) ? FOCUS_REPS[f][par] : t === 'standard' ? ph.repsStd : TRACK_REPS[t][par];
-    (ph.base || (ph.base = ph.sessions.slice())).forEach((s, si) => { s.rx = focusRows(s.rxStd.map(r => t === 'standard' ? {...r} : trackRow(t, r, ph.parent ?? pi, si)), t, si, par, ph.wave || 0, pi, ctx).map(r => soundRow(levelRow(r, glx), pi)); s.exercises = s.rx.map(r => r.id); s.exercises.forEach(id => ctx.week.add(id));
-      if (!s.descStd) s.descStd = s.desc; s.desc = f === 'prehab' && pi >= VARY_FROM ? PREHAB_DESC[si] : s.descStd; });
+    ph.reps = (varied(pi) && FOCUS_REPS[f]) ? FOCUS_REPS[f][par] : t === 'standard' ? ph.repsStd : TRACK_REPS[t][par];
+    const open = VARY_ALL ? openersFor(t, f, par) : null; if (open) open.flat().forEach(id => ctx.week.add(id));   // supporting work avoids the week's main lifts
+    (ph.base || (ph.base = ph.sessions.slice())).forEach((s, si) => { s.rx = focusRows(openRows(s.rxStd.map(r => t === 'standard' ? {...r} : trackRow(t, r, ph.parent ?? pi, si)), s.rxStd, open, si, ph), t, si, par, ph.wave || 0, pi, ctx).map(r => soundRow(levelRow(r, glx), pi)); s.exercises = s.rx.map(r => r.id); s.exercises.forEach(id => ctx.week.add(id));
+      if (!s.descStd) s.descStd = s.desc; s.desc = f === 'prehab' && varied(pi) ? PREHAB_DESC[si] : s.descStd; });
     last = new Set(ph.base.flatMap(s => s.exercises)); last.forEach(id => { count[id] = (count[id] || 0) + 1; });
     // Session 4 keeps its own tally, so going from 3 to 4 sessions a week never changes the first three
     ph.sessions = deriveSessions(ph, pi, t, glx, {count: c4, last: last4, week: new Set(last)});
-    ph.sessions = ph.sessions.map(s => ({...s, rx: orderRows(s.rx)}));
+    ph.sessions = ph.sessions.map(s => { const rx = orderRows(s.rx); return {...s, rx, exercises: rx.map(r => r.id)}; });
     if (!ph.descStd) ph.descStd = ph.desc;
-    ph.desc = f === 'prehab' && pi >= VARY_FROM ? `Injury-proof version, weeks ${ph.weeks}: light main lifts for 8-12 reps, 3 seconds down, pain-free range only. No heavy sets, jumps or throws, plus extra back, shoulder and trunk work.` : ph.descStd;
+    ph.desc = f === 'prehab' && varied(pi) ? `Injury-proof version, weeks ${ph.weeks}: light main lifts for 8-12 reps, 3 seconds down, pain-free range only. No heavy sets, jumps or throws, plus extra back, shoulder and trunk work.` : ph.descStd;
     last4 = new Set((ph.sessions[3] || {exercises: []}).exercises); last4.forEach(id => { c4[id] = (c4[id] || 0) + 1; });
   });
   Object.entries(TRAINING).forEach(([key, pl]) => { const lv = levelOf(key); pl.blocks.forEach(b => b.weeks.forEach(w => w.s.forEach(x => { x[1] = fitRx(levelRx(focusRx(trackRx(x.std, t), x[0], key), lv, x[0]), x[0]); }))); });
-  applyTrackLifts();
-}
-function applyTrackLifts() {
-  if (!STD_MAIN_LIFTS) return;
-  MAIN_LIFTS.splice(0, MAIN_LIFTS.length, ...(S.track === 'senior' ? SENIOR_MAIN_LIFTS : S.track === 'junior' ? JUNIOR_MAIN_LIFTS : STD_MAIN_LIFTS));
+ 
 }
 function setTrack(t, quiet) {
   if (!TRACKS[t] || t === S.track) return;
   const logged = Object.keys(S.workouts).some(k => k.startsWith('anaconda_w') && S.workouts[k].completed);
-  if (!quiet && logged && !confirm(`Switch to the ${TRACKS[t].name} plan?\n\n${TRACKS[t].blurb}\n\nYour logged workouts stay where they are. From now on the sessions, sets and reps follow the ${TRACKS[t].name} plan, so the first week may compare against different exercises.`)) return;
+  if (!quiet && logged && !confirm(`Switch to the ${TRACKS[t].name} plan?\n\n${TRACKS[t].blurb}\n\nYour logged workouts stay where they are. From now on the sessions, sets and reps follow the ${TRACKS[t].name} plan, so some exercises will change.`)) return;
   S.track = t; store.set('gv_track', t); applyTrack();
   if (!quiet) showCopyToast(`${TRACKS[t].icon} ${TRACKS[t].name} plan on`, 'ok');
   render();
@@ -2797,7 +2879,7 @@ function removePlan() {
   // Age, fitness and experience stay filled in as a starting point; the focus and the build-in weeks start again
   if (S.prof) { S.prof = cleanProfile({...S.prof, focus: 'balanced', since: isoLocal(new Date())}); store.set('gv_profile', JSON.stringify(S.prof)); }
   S.premsStart = PREMS_PLAN.startDate = freshStart(); S.activePlanId = 'anaconda'; S.phaseIdx = 0; S.sessionIdx = 0; S.startOpen = false;
-  applyTrack(); applyTrackLifts(); save();
+  applyTrack(); save();
   S.tab = 'home'; openSetup(true);
   showCopyToast('Plan removed · now set up your new one', 'ok');
 }
@@ -2805,6 +2887,33 @@ const allPlans = () => [PREMS_PLAN, ...S.customPlans, ...seasonPlans()];
 const getAllPlans = allPlans;
 const activePlan = () => allPlans().find(p => p.id === S.activePlanId) || PREMS_PLAN;
 const esc = s => String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+
+// Every logged workout keeps its own copy of the session (w.ses = {name, desc, rx: [rows], sw: {row: swap}}), so changing focus, age,
+// experience or session length never renames what was lifted. Sets are still stored by row position, which that copy explains.
+const wktStarted = w => !!w && (w.completed || Object.values(w.exercises || {}).some(hasSets));
+// The plan as it was for this workout (id and dates unchanged, that one session swapped for the workout's own copy)
+function planFor(key, plan) {
+  const m = key.match(/^(.+)_w\d+_p(\d+)_s(\d+)$/); if (!m) return plan;
+  const p = plan || getAllPlans().find(x => x.id === m[1]), w = S.workouts[key], pi = +m[2];
+  if (!p || p.type !== 'featured' || !p.phases[pi] || !w || !w.ses || !wktStarted(w)) return p;
+  const phases = p.phases.slice(), sessions = phases[pi].sessions.slice(); sessions[+m[3]] = {...w.ses, exercises: w.ses.rx.map(r => r.id)}; phases[pi] = {...phases[pi], sessions};
+  return {...p, phases, sesSw: w.ses.sw || {}};
+}
+const wktPlan = () => { const p = activePlan(); return planFor(wKey(p.id, S.week, S.phaseIdx, S.sessionIdx), p); };
+// Call just before the first set (or the finish) is saved
+function stampSes(key, plan) {
+  const w = S.workouts[key], m = key.match(/_p(\d+)_s(\d+)$/); if (!w || !m || !plan || plan.type !== 'featured' || (w.ses && wktStarted(w))) return;
+  const pi = +m[1], si = +m[2], s = plan.phases[pi] && plan.phases[pi].sessions[si]; if (!s || !s.rx) return;
+  const l = cleanLayout({0: [s]}); if (!l) return;
+  w.ses = l[0][0]; w.ses.sw = {}; s.rx.forEach((_, ei) => { const x = S.swaps[`${plan.id}_p${pi}_s${si}_e${ei}`]; if (x) w.ses.sw[ei] = x; });
+}
+// Workouts logged before 3.11 have no copy yet: rebuild the plan exactly as it was up to 3.10, once, and label them from that
+function stampOld() {
+  const old = Object.keys(S.workouts).filter(k => /^anaconda(-s\d+)?_w/.test(k) && !S.workouts[k].ses && wktStarted(S.workouts[k])); if (!old.length) return;
+  VARY_ALL = false; applyTrack();
+  const plans = getAllPlans(); old.forEach(k => stampSes(k, plans.find(p => p.id === k.replace(/_w\d+_p\d+_s\d+$/, ''))));
+  VARY_ALL = true; applyTrack(); store.set('gv_workouts', JSON.stringify(S.workouts));
+}
 
 function planSessions(plan, pi) {
   if (plan.type === 'featured') return plan.phases[pi].sessions;
@@ -2865,8 +2974,8 @@ function planEx(plan, pi, si, ei) {
   return {...base, name: row.name || base.name, alt, log: base.log || (base.bw ? 'bw' : 'kg'), bw: false, row};
 }
 
-function curWeek() {
-  const plan = activePlan();
+const curWeek = () => curWeekOf(activePlan());
+function curWeekOf(plan) {
   const startISO = isISODate(plan.startDate) ? (plan.id === 'anaconda' ? weekAnchor(plan.startDate) : plan.startDate) : mondayISO();
   const [y, m, d] = startISO.split('-').map(Number);
   const now = new Date();
@@ -2889,7 +2998,7 @@ function totalVol() {
 function effectiveEx(plan, pi, si, ei) {
   const base = planEx(plan, pi, si, ei);
   const sk = `${plan.id}_p${pi}_s${si}_e${ei}`;
-  const swap = S.swaps[sk];
+  const swap = plan.sesSw ? plan.sesSw[ei] : S.swaps[sk];
   if (swap) {
     const alt = (base.alt || []).find(a => a.name === swap);
     if (alt) return {...base, name: alt.name, video: alt.v, approx: '', swapped: true, adaptSel: !!alt.adapt};
@@ -3308,11 +3417,19 @@ const hasSets = e => e && (e.sets || []).some(x => x && (x.w || x.r));
 
 // Most recent earlier week (same phase, same session) where anything was logged
 // Deload weeks are lifted at ~60%, so "last time" means the last normal week (a deload is only used if there's nothing else)
+// An earlier week's sets, lined up by exercise name with the rows of the workout on screen (the rows can differ if the plan changed)
+function sameExercises(plan, w) {
+  const pi = S.phaseIdx, si = S.sessionIdx, key = wKey(plan.id, w, pi, si), wk = S.workouts[key]; if (!wk) return {exercises: {}, completed: false};
+  if (plan.type !== 'featured') return wk;
+  const was = planFor(key), nm = (p, ei) => effectiveEx(p, pi, si, ei).name, rows = ((planSessions(was, pi)[si] || {}).exercises || []).map((_, ei) => nm(was, ei)), exercises = {};
+  (planSessions(plan, pi)[si].exercises || []).forEach((_, ei) => { const j = rows.indexOf(nm(plan, ei)); if (j >= 0 && (wk.exercises || {})[j]) exercises[ei] = wk.exercises[j]; });
+  return {...wk, exercises};
+}
 function prevWorkout(plan) {
   let fallback = null;
   for (let w = S.week - 1; w >= 1; w--) {
     if (plan.type === 'featured' && phaseForWeek(plan, w) !== S.phaseIdx) break;
-    const wk = getWkt(plan.id, w, S.phaseIdx, S.sessionIdx);
+    const wk = sameExercises(plan, w);
     if (Object.values(wk.exercises || {}).some(hasSets)) { if (weekType(plan, w) !== 'deload') return {...wk, week: w}; if (!fallback) fallback = {...wk, week: w}; }
   }
   return fallback;
@@ -3323,7 +3440,7 @@ function lastSets(plan, ei) {
   let fallback = null;
   for (let w = S.week - 1; w >= 1; w--) {
     if (plan.type === 'featured' && phaseForWeek(plan, w) !== S.phaseIdx) break;
-    const e = (getWkt(plan.id, w, S.phaseIdx, S.sessionIdx).exercises || {})[ei];
+    const e = (sameExercises(plan, w).exercises || {})[ei];
     if (hasSets(e)) { if (weekType(plan, w) !== 'deload') return {week: w, sets: e.sets}; if (!fallback) fallback = {week: w, sets: e.sets, deload: true}; }
   }
   return fallback;
@@ -3366,7 +3483,7 @@ function dlRx(sx) {
   return h(`${m[1]} set${m[1] === '1' ? '' : 's'} of ${r}${unit}${each}`);
 }
 function tplWorkout() {
-  const plan = activePlan();
+  const plan = wktPlan();
   const sessions = planSessions(plan, S.phaseIdx);
   const session = sessions[S.sessionIdx];
   const phase = plan.type === 'featured' ? plan.phases[S.phaseIdx] : {name: 'Training'};
@@ -3520,9 +3637,10 @@ function dlTick(btn, ei, si) {
   rIn.value = v; setVal(ei, si, 'r', v, rIn);
 }
 function setVal(ei, si, field, val, el) {
-  const plan = activePlan();
+  const plan = wktPlan();
   const key = wKey(plan.id, S.week, S.phaseIdx, S.sessionIdx);
   if (!S.workouts[key]) S.workouts[key] = {exercises: {}, completed: false};
+  stampSes(key, plan);
   if (!S.workouts[key].exercises[ei]) S.workouts[key].exercises[ei] = {sets: []};
   if (!S.workouts[key].exercises[ei].sets[si]) S.workouts[key].exercises[ei].sets[si] = {};
   const set = S.workouts[key].exercises[ei].sets[si];
@@ -3554,6 +3672,8 @@ function doSwap(ei, altName) {
   const plan = activePlan();
   const sk = `${plan.id}_p${S.phaseIdx}_s${S.sessionIdx}_e${ei}`;
   if (altName) S.swaps[sk] = altName; else delete S.swaps[sk];
+  const w = S.workouts[wKey(plan.id, S.week, S.phaseIdx, S.sessionIdx)];   // and in this workout's own copy, if it has started
+  if (w && w.ses && wktStarted(w)) { w.ses.sw = w.ses.sw || {}; if (altName) w.ses.sw[ei] = altName; else delete w.ses.sw[ei]; }
   S.swapOpen = null; save(); render();
 }
 
@@ -3793,7 +3913,7 @@ function topSet(sets, byReps) {
 }
 // PBs (better than your best ever) and "beat last time" (better than the most recent time) for one workout
 function exerciseProgress(plan, pi, si, key) {
-  const wkt = S.workouts[key], session = planSessions(plan, pi)[si];
+  plan = planFor(key, plan); const wkt = S.workouts[key], session = planSessions(plan, pi)[si];
   const when = wkt.completedDate || '', km = key.match(/_w(\d+)_p\d+_s\d+$/), curDeload = km && weekType(plan, +km[1]) === 'deload';
   let pbs = 0, beats = 0;
   (session.exercises || []).forEach((exId, ei) => {
@@ -3807,7 +3927,7 @@ function exerciseProgress(plan, pi, si, key) {
     Object.entries(S.workouts).forEach(([k, w]) => {
       if (k === key || !w.completed || !w.exercises || (w.completedDate || '') > when) return;
       const m = k.match(/^(.+)_w(\d+)_p(\d+)_s(\d+)$/);
-      const p = m && getAllPlans().find(pl => pl.id === m[1]);
+      const p = m && planFor(k);
       const ses = p && planSessions(p, +m[3])[+m[4]];
       if (!ses) return;
       Object.entries(w.exercises).forEach(([e2, x]) => {
@@ -3832,7 +3952,7 @@ function wktFoodBase(key) {
   if (!w || !w.completed || !m) return {sub: 0, week: 0, parts: [], prems: false};
   const sig = (w.completedDate || '') + '|' + JSON.stringify(w.exercises).length;
   if (_foodMemo[key] && _foodMemo[key].sig === sig) return _foodMemo[key].v;
-  const plan = getAllPlans().find(pl => pl.id === m[1]);
+  const plan = planFor(key);
   const pi = +m[3], si = +m[4], wk = +m[2];
   let sets = 0, need = 0, prog = {pbs: 0, beats: 0};
   if (plan && planSessions(plan, pi)[si]) {
@@ -4121,7 +4241,7 @@ function sessionPBs(plan, pi, si, key) {
   const wkt = S.workouts[key];
   if (!wkt || !wkt.exercises) return [];
   const when = wkt.completedDate || '';
-  const session = planSessions(plan, pi)[si];
+  plan = planFor(key, plan); const session = planSessions(plan, pi)[si];
   const out = [];
   (session.exercises || []).forEach((exId, ei) => {
     const d = wkt.exercises[ei];
@@ -4138,7 +4258,7 @@ function sessionPBs(plan, pi, si, key) {
       if (k === key || !w.completed || !w.exercises || (w.completedDate || '') > when) return;
       const m = k.match(/^(.+)_w(\d+)_p(\d+)_s(\d+)$/);
       if (!m) return;
-      const p = getAllPlans().find(pl => pl.id === m[1]);
+      const p = planFor(k);
       const ses = p && planSessions(p, +m[3])[+m[4]];
       if (!ses) return;
       Object.entries(w.exercises).forEach(([e2, x]) => {
@@ -4165,7 +4285,7 @@ function workoutFun(plan, pi, si, key) {
   // Trophy finds (every 3rd gym session is legendary): from the ledger, so the card matches the Trophy Cabinet
   const L = wkt.completed ? trLedger().w[key] : null, legendary = !!(L && L.legendary);
   const cmp = (L && L.cmp) || funCompare(vol, key, legendary), bonus = L && L.bonus ? {...L.bonus} : null;
-  if (bonus) { try { const ex = planEx(plan, pi, si, bonus.set.ei); bonus.exName = ex && ex.name; } catch (e) {} }
+  if (bonus) { try { const ex = effectiveEx(planFor(key, plan), pi, si, bonus.set.ei); bonus.exName = ex && ex.name; } catch (e) {} }
   const r = {vol, legendary, cmp, bonus, found: !!(L && L.cmp), pbs: sessionPBs(plan, pi, si, key),
           food: wkt.fed === false ? (feedPlan().items.find(x => x.key === key) || feedPlan().locked.find(x => x.key === key) || wktFood(key)) : {total: typeof wkt.food === 'number' ? wkt.food : wktFood(key).total, parts: wktFood(key).parts},
           fed: wkt.fed !== false, stage: dragonStage(dragonFood())};
@@ -4399,7 +4519,7 @@ async function drawTrumpCard(o) {
   return new Promise(res => c.toBlob(b => res(b), 'image/png'));
 }
 async function makeShareCard() {
-  const plan = activePlan(), key = wKey(plan.id, S.week, S.phaseIdx, S.sessionIdx);
+  const plan = wktPlan(), key = wKey(plan.id, S.week, S.phaseIdx, S.sessionIdx);
   const session = planSessions(plan, S.phaseIdx)[S.sessionIdx];
   const wkt = S.workouts[key] || {};
   const f = workoutFun(plan, S.phaseIdx, S.sessionIdx, key);
@@ -4464,6 +4584,7 @@ function completeWkt() {
   // Keep the original finish date when a workout is opened and marked complete again, so it keeps its
   // place in the week (3rd workout = legendary), its PBs and the daily food limit
   if (!S.workouts[key].completed || !S.workouts[key].completedDate) S.workouts[key].completedDate = new Date().toISOString();
+  stampSes(key, plan);
   S.workouts[key].completed = true;
   // New food waits to be fed (a workout that was already fed isn't fed twice)
   if (S.workouts[key].fed !== true) { S.workouts[key].fed = false; delete S.workouts[key].food; }
@@ -4524,7 +4645,7 @@ function buildExportText(plan, session, wkt, prevWkt) {
 }
 
 function tplComplete() {
-  const plan = activePlan();
+  const plan = wktPlan();
   const session = planSessions(plan, S.phaseIdx)[S.sessionIdx];
   const key = wKey(plan.id, S.week, S.phaseIdx, S.sessionIdx);
   const wkt = S.workouts[key] || {exercises: {}};
@@ -4613,9 +4734,9 @@ const SHARE_DONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 // Notes typed on the completion screen: saved with the workout and added to the copy text
 let _notesTimer = null;
 function setWktNotes(val) {
-  const plan = activePlan();
+  const plan = wktPlan();
   const key = wKey(plan.id, S.week, S.phaseIdx, S.sessionIdx);
-  if (!S.workouts[key]) S.workouts[key] = {exercises: {}, completed: true};
+  if (!S.workouts[key]) { S.workouts[key] = {exercises: {}}; stampSes(key, plan); S.workouts[key].completed = true; }
   S.workouts[key].notes = String(val || '').slice(0, 1000);
   const session = planSessions(plan, S.phaseIdx)[S.sessionIdx];
   _exportText = buildExportText(plan, session, S.workouts[key], weekType(plan, S.week) === 'deload' ? null : prevWorkout(plan));
@@ -5304,31 +5425,23 @@ function saveAbPlan(idx) {
 
 // ═══════════════ PROGRESS ═══════════════
 // ═══════════════ MAIN LIFT CHARTS ═══════════════
-const MAIN_LIFTS = [
-  {name:'Back squat', ids:['px-backsquat']},
-  {name:'Trap bar deadlift', ids:['px-trapbar','px-deadlift']},
-  {name:'Bench press', ids:['px-bench']},
-  {name:'Prone bench pull', ids:['px-benchpull']},
-  {name:'Pull-up', ids:['px-pullups','px-wpullup'], added:true},
-];
-STD_MAIN_LIFTS = MAIN_LIFTS.slice(); applyTrackLifts();
-
-// Heaviest logged set per week for each main lift (completed Anaconda sessions, not swapped)
+// Each plan has its own main lifts (openersFor), so the charts show the ones in your current block first, then any others you have logged
+const LIFT_JOIN = {'px-wpullup': 'px-pullups', 'px-deadlift': 'px-trapbar'};
+// Heaviest logged set per week for each main lift (completed Anaconda sessions, not swapped); most reps for bodyweight ones
 function mainLiftData() {
-  const out = MAIN_LIFTS.map(l => ({...l, byWeek: {}}));
+  const out = [], add = id => { id = LIFT_JOIN[id] || id; let l = out.find(x => x.id === id); if (!l) { const e = ex(id); l = {id, name: id === 'px-pullups' ? 'Pull-up' : e.name, added: e.log === 'added', reps: e.log === 'bw' || !!e.bw, byWeek: {}}; out.push(l); } return l; };
+  planSessions(PREMS_PLAN, phaseForWeek(PREMS_PLAN, curWeekOf(PREMS_PLAN))).slice(0, 3).forEach(s => s.rx.forEach(r => { if (r.main) add(r.id); }));
   Object.entries(S.workouts).forEach(([k, wkt]) => {
     const m = k.match(/^anaconda_w(\d+)_p(\d+)_s(\d+)$/);
     if (!m || !wkt.completed || !wkt.exercises) return;
-    const [, wn, pi, si] = m.map(Number);
-    const ses = (PREMS_PLAN.phases[pi] || {sessions: []}).sessions[si];
-    if (!ses) return;
+    const [, wn, pi, si] = m.map(Number), plan = planFor(k), ses = planSessions(plan, pi)[si];
+    if (!ses || !ses.rx) return;
     Object.entries(wkt.exercises).forEach(([ei, e]) => {
-      const id = ses.exercises[+ei];
-      const lift = out.find(l => l.ids.includes(id));
-      if (!lift || effectiveEx(PREMS_PLAN, pi, si, +ei).swapped) return;
+      const r = ses.rx[+ei]; if (!r || (!r.main && !out.some(l => l.id === (LIFT_JOIN[r.id] || r.id))) || effectiveEx(plan, pi, si, +ei).swapped) return;
+      const lift = add(r.id);
       (e.sets || []).forEach(x => {
-        if (!x || !x.r || x.w === undefined || x.w === '') return;
-        const w = +x.w;
+        if (!x || !x.r || (!lift.reps && (x.w === undefined || x.w === ''))) return;
+        const w = lift.reps ? +x.r : +x.w;
         if (lift.byWeek[wn] === undefined || w > lift.byWeek[wn]) lift.byWeek[wn] = w;
       });
     });
@@ -5342,7 +5455,7 @@ function mainLiftData() {
 // missed weeks as a dashed gap, last 12 weeks by default with a Full season switch.
 const LIFT_WINDOW = 12;
 function tplLiftChart(l, idx) {
-  const kg = v => `${l.added ? '+' : ''}${Math.round(v * 10) / 10} kg`;
+  const kg = v => `${l.added ? '+' : ''}${Math.round(v * 10) / 10} ${l.reps ? 'reps' : 'kg'}`;
   const num = v => `${l.added ? '+' : ''}${Math.round(v * 10) / 10}`;
   if (!l.pts.length) return `<div class="lift-card"><div class="lift-name">${l.name}</div><div class="lift-empty">No sets logged yet</div></div>`;
   const plan = activePlan();
@@ -5373,7 +5486,7 @@ function tplLiftChart(l, idx) {
     if (missed) { dash += `M${Q} L${P} `; solid += ` M${P}`; } else solid += ` L${P}`;
   });
   const ch = last.v - first.v;
-  const chTxt = main.length > 1 ? `${ch > 0 ? '+' : ''}${Math.round(ch * 10) / 10} kg since wk ${first.w}` : `Week ${first.w}`;
+  const chTxt = main.length > 1 ? `${ch > 0 ? '+' : ''}${Math.round(ch * 10) / 10} ${l.reps ? 'reps' : 'kg'} since wk ${first.w}` : `Week ${first.w}`;
   const pts = JSON.stringify(vis.map(p => [p.w, p.v, +x(p.w).toFixed(1), isDl(p.w) ? 1 : 0]));
   const pct = (v, of) => (v / of * 100).toFixed(2);
   const dot = (p, cls) => `<span class="lift-dot${cls}" style="left:${pct(x(p.w), W)}%;top:${pct(y(p.v), H)}%"></span>`;
@@ -5383,7 +5496,7 @@ function tplLiftChart(l, idx) {
     <div class="lift-name">${l.name}</div>
     <div class="lift-val">${kg(last.v)}</div>
     <div class="lift-ch${ch > 0 ? ' up' : ch < 0 ? ' down' : ''}">${chTxt}</div>
-    <div class="lift-plot lift-plot2" data-pts='${pts}' data-added="${l.added ? 1 : 0}" onpointermove="liftHover(event,this)" onpointerdown="liftHover(event,this)" onpointerleave="liftHover(null,this)">
+    <div class="lift-plot lift-plot2" data-pts='${pts}' data-added="${l.added ? 1 : 0}" data-unit="${l.reps ? 'reps' : 'kg'}" onpointermove="liftHover(event,this)" onpointerdown="liftHover(event,this)" onpointerleave="liftHover(null,this)">
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${l.name}: heaviest set by week, from ${kg(first.v)} in week ${first.w} to ${kg(last.v)} in week ${last.w}, best ${kg(best.v)}">
         <line x1="0" x2="${W}" y1="${baseY}" y2="${baseY}" class="lift-base"/>
         ${light.map(p => `<line x1="${x(p.w).toFixed(1)}" x2="${x(p.w).toFixed(1)}" y1="${baseY - 5}" y2="${baseY}" class="lift-dltick" vector-effect="non-scaling-stroke"/>`).join('')}
@@ -5408,7 +5521,7 @@ function liftHover(ev, el) {
   let best = pts[0];
   pts.forEach(p => { if (Math.abs(p[2] - px) < Math.abs(best[2] - px)) best = p; });
   cross.setAttribute('x1', best[2]); cross.setAttribute('x2', best[2]); cross.style.display = '';
-  tip.textContent = `Wk ${best[0]} · ${el.dataset.added === '1' ? '+' : ''}${kg1(best[1])} kg${best[3] ? ' · light' : ''}`;
+  tip.textContent = `Wk ${best[0]} · ${el.dataset.added === '1' ? '+' : ''}${kg1(best[1])} ${el.dataset.unit || 'kg'}${best[3] ? ' · light' : ''}`;
   tip.style.display = 'block';
   const left = best[2] / 160 * 100;
   tip.style.left = `${Math.min(Math.max(left, 30), 70)}%`;
@@ -5424,7 +5537,7 @@ function tplMainLifts() {
     ${any ? `${long ? `<div class="lift-range" role="group" aria-label="Weeks shown"><button class="${full ? '' : 'on'}" onclick="S.liftRange='12';render()">Last 12 weeks</button><button class="${full ? 'on' : ''}" onclick="S.liftRange='full';render()">Full season</button></div>` : ''}
       <div class="lift-grid">${data.map(tplLiftChart).join('')}</div>
       <div class="lift-key"><span><i class="k-now"></i>Latest</span>${anyLight ? '<span><i class="k-dl"></i>Light week</span>' : ''}<span><i class="k-gap"></i>Missed</span></div>`
-      : `<div class="card"><p style="font-size:16px;color:var(--text-muted);line-height:1.5">These fill in from the Strength phase (week 9), when back squat, trap bar deadlift, bench press, bench pull and pull-ups start. Nothing extra to log — it uses your normal sets.</p></div>`}`;
+      : `<div class="card"><p style="font-size:16px;color:var(--text-muted);line-height:1.5">These fill in once you finish your first workout. They follow your own plan: ${data.slice(0, 6).map(l => h(l.name.toLowerCase())).join(', ')}. Nothing extra to log, it uses your normal sets.</p></div>`}`;
 }
 
 // Progress tabs: Gym · OC1 · Erg (only the training that's switched on)
@@ -5508,7 +5621,7 @@ function tplProgress() {
     const m = k.match(/^(.+)_w(\d+)_p(\d+)_s(\d+)$/);
     if (!m || !wkt.exercises) return;
     const [, planId, wn, pi, si] = m;
-    const p = getAllPlans().find(pl => pl.id === planId);
+    const p = planFor(k);
     if (!p) return;
     const sessions = planSessions(p, +pi);
     const session = sessions[+si];
@@ -5556,7 +5669,7 @@ function tplProgress() {
     const m = latestKey.match(/^(.+)_w(\d+)_p(\d+)_s(\d+)$/);
     if (m && latestWkt.exercises) {
       const [, planId, wn, pi, si] = m;
-      const p = getAllPlans().find(pl => pl.id === planId);
+      const p = planFor(latestKey);
       if (p) {
         const sessions = planSessions(p, +pi);
         const session = sessions[+si];
@@ -5595,7 +5708,7 @@ function tplProgress() {
     const m = latestKey.match(/^(.+)_w(\d+)_p(\d+)_s(\d+)$/);
     if (m && latestWkt.exercises) {
       const [, planId, wn, pi, si] = m;
-      const p = getAllPlans().find(pl => pl.id === planId);
+      const p = planFor(latestKey);
       if (p) {
         const sessions = planSessions(p, +pi);
         const session = sessions[+si];
@@ -5702,7 +5815,7 @@ function tplProgress() {
             const m = k.match(/^(.+)_w(\d+)_p(\d+)_s(\d+)$/);
             if (!m) return '';
             const [, planId, wn, pi, si] = m;
-            const p = getAllPlans().find(pl => pl.id === planId);
+            const p = planFor(k);
             if (!p) return '';
             const sessions = planSessions(p, +pi);
             const session = sessions[+si];
@@ -5969,7 +6082,7 @@ function tplSetup() {
 
 
 function setFocus(f) { abSet('focus', f); }
-const tplFocusPick = () => `<div class="fc-list">${Object.entries(GYM_FOCUS).map(([k, g]) => `<button type="button" class="fc-opt${focusOf() === k ? ' on' : ''}" onclick="setFocus('${k}')"><span class="fc-i">${g.icon}</span><span><b>${g.name}</b><small>${g.sub}</small></span></button>`).join('')}</div>`;
+const tplFocusPick = () => `<div class="fc-list">${Object.entries(GYM_FOCUS).map(([k, g]) => `<button type="button" class="fc-opt${focusOf() === k ? ' on' : ''}" onclick="setFocus('${k}')"><span class="fc-i">${g.icon}</span><span><b>${g.name}</b><small>${g.sub}</small><small class="fc-open">Main lifts now: ${openersText(k)}</small></span></button>`).join('')}</div>`;
 function focusSummary() {
   const f = focusOf(), n = gymCount(), ph = PREMS_PLAN.phases[phaseForWeek(PREMS_PLAN, Math.max(1, curWeek()))] || PREMS_PLAN.phases[0];
   return `<div class="fc-sum"><b>${GYM_FOCUS[f].icon} ${GYM_FOCUS[f].name} · ${n} session${n === 1 ? '' : 's'} a week</b>${ph.sessions.map(se => `<div class="fc-s"><span>${h(se.name.replace(/^Session \d+: /, ''))}</span>${se.rx.map(r => `${h(r.name || ex(r.id).name)} <i>${h(r.sx)}</i>`).join(' · ')}</div>`).join('')}<div class="mp-s" style="margin-top:4px">${h(ph.name)} phase shown. Each phase changes the exercises.</div></div>`;
@@ -5985,7 +6098,7 @@ function abSet(k, v, sec) {
   if (isBuild && !wasBuild) p.since = isoLocal(new Date());   // a fresh 4-week build-in
   S.prof = cleanProfile(p); store.set('gv_profile', JSON.stringify(S.prof));
   if (k === 'age' && S.prof.age) { const t = S.prof.age < 18 ? 'junior' : S.prof.age >= 50 ? 'senior' : 'standard'; if (t !== S.track) { S.track = t; store.set('gv_track', t); } }
-  applyTrack(); applyTrackLifts();
+  applyTrack();
   if (k !== 'age') { const sc = window.scrollY; render(); window.scrollTo(0, sc); }
 }
 function abAge(el) {
@@ -6194,7 +6307,7 @@ function exerciseHistory(name) {
     const m = k.match(/^(.+)_w(\d+)_p(\d+)_s(\d+)$/);
     if (!m) return;
     const [, planId, wn, pi, si] = m;
-    const p = getAllPlans().find(pl => pl.id === planId);
+    const p = planFor(k);
     const session = p && planSessions(p, +pi)[+si];
     if (!session) return;
     Object.entries(wkt.exercises).forEach(([ei, exData]) => {
@@ -6372,7 +6485,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (11) · Anaconda Vault 3.10 · Train at your own pace';
+const APP_VERSION = '1 Jan 2027 (12) · Anaconda Vault 3.11 · Every gym plan starts differently';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6573,7 +6686,7 @@ function glBeeps() {
 }
 // What's next in this workout: the first exercise with sets still to do
 function glNext() {
-  const plan = activePlan(), key = wKey(plan.id, S.week, S.phaseIdx, S.sessionIdx), wkt = S.workouts[key] || {exercises: {}};
+  const plan = wktPlan(), key = wKey(plan.id, S.week, S.phaseIdx, S.sessionIdx), wkt = S.workouts[key] || {exercises: {}};
   const session = planSessions(plan, S.phaseIdx)[S.sessionIdx]; if (!session) return null;
   const n = session.exercises.length;
   for (let ei = 0; ei < n; ei++) {
@@ -8456,7 +8569,7 @@ function gymSheets() {
   const sets = [['Date', 'Week', 'Session', 'Exercise', 'Set', 'Weight (kg)', 'Reps / secs', 'Logged as', 'Volume (kg)']];
   list.forEach(([k, w]) => {
     const m = k.match(/^(.*)_w(\d+)_p(\d+)_s(\d+)$/); if (!m) return;
-    const plan = allPlans().find(p => p.id === m[1]), wk = +m[2], pi = +m[3], si = +m[4];
+    const plan = planFor(k), wk = +m[2], pi = +m[3], si = +m[4];
     let session = null; try { session = plan ? planSessions(plan, pi)[si] : null; } catch (e) {}
     const sName = session ? session.name : `Session ${si + 1}`, date = dayOf(w.completedDate);
     const first = sets.length + 1; let nEx = 0, nSets = 0, reps = 0, vol = 0;
@@ -8613,7 +8726,7 @@ function plItem(k) {
   }
   m = k.match(PL_GYM_RE);
   if (m) {
-    const plan = getAllPlans().find(p => p.id === m[1]), ses = plan && planSessions(plan, +m[3])[+m[4]];
+    const plan = planFor(k), ses = plan && planSessions(plan, +m[3])[+m[4]];
     if (!ses) return null;
     const wk = S.workouts[k];
     return {key: k, type: 'gym', planId: m[1], w: +m[2], pi: +m[3], si: +m[4], color: '#33C35D', opt: false, test: false, desc: 'gym:' + m[4],
@@ -10109,6 +10222,7 @@ window.addEventListener('storage', e => {
   if (typeof cleanCommit === 'function') { S.commit = cleanCommit(clubUpgrade(readJSON('gv_commit', null, isObj))); applyTrack(); }
   if (typeof cleanFeedback === 'function') S.fb = cleanFeedback(readJSON('gv_feedback', {}, isObj));
   S.planner = cleanPlanner(readJSON('gv_planner', {}, isObj)); S.plSel = null;
+  stampOld();
   S.seenBlocks = cleanSeenBlocks(readJSON('gv_seen_blocks', {}, isObj));
   S.strands = initStrands(); applyStrandTargets(); S.trumpsOn = store.get('gv_trumps_on') === 'on'; S.trumps = cleanTrumps(readJSON('gv_trumps', {}, isObj)); S.collapsed = cleanCollapsed(readJSON('gv_collapsed', {}, isObj));
   const st = store.get('gv_prems_start'); if (isISODate(st)) { S.premsStart = st; PREMS_PLAN.startDate = st; }
@@ -10136,6 +10250,7 @@ function protectStorage() {
   } catch (e) {}
 }
 protectStorage();
+stampOld();
 // Offline: sw.js keeps a copy of the app so it opens with no signal (network first, so updates still arrive)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
