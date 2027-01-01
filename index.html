@@ -2798,6 +2798,8 @@ function tplWelcome() {
       <div class="input-group"><label class="input-label">Your name</label><input class="input" id="wName" type="text" placeholder="e.g. Darren" autocomplete="given-name" value="${h(S.name)}" oninput="wReady()" onkeydown="if(event.key==='Enter'&&this.value.trim())startApp()"></div>
       <button class="btn btn-primary" id="wGo" style="margin-top:4px${S.name.trim() ? '' : ';display:none'}" onclick="startApp()">Get started</button>
       <button class="btn btn-ghost" style="margin-top:8px" onclick="startApp(true)">Continue as guest</button>
+      ${ON_OLD_HOME ? `<a class="btn btn-ghost" style="margin-top:8px;text-decoration:none" href="${NEW_HOME}">New here? Use ${newHomeName}</a>`
+        : `<label class="btn btn-ghost" style="margin-top:8px" for="welcomeRestore">Restore from backup</label><input type="file" id="welcomeRestore" accept=".json,application/json" style="display:none" onchange="restoreData(this)">`}
     </div>
   </div>`;
 }
@@ -6095,7 +6097,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (4) · Anaconda Vault 3.3 · Week planner always shown';
+const APP_VERSION = '1 Jan 2027 (5) · Anaconda Vault 3.4 · New web address';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -7271,9 +7273,9 @@ function tplHub() {
     <div class="hx-body">
     ${extra}
     <button class="hx-other" onclick="openQuickLog()">Log something else</button>
-    ${tplInstall()}
+    ${tplMoved()}${tplInstall()}
     ${tplNewBlocks()}
-    ${backupDue() ? `<button class="backup-strip" onclick="backupData()"><span>${S.lastBackup ? `Last backup ${Math.floor((Date.now() - new Date(S.lastBackup)) / 86400000)} days ago` : 'Your log isn\'t backed up yet'}</span><b>Save now</b></button>` : ''}
+    ${backupDue() && !ON_OLD_HOME ? `<button class="backup-strip" onclick="backupData()"><span>${S.lastBackup ? `Last backup ${Math.floor((Date.now() - new Date(S.lastBackup)) / 86400000)} days ago` : 'Your log isn\'t backed up yet'}</span><b>Save now</b></button>` : ''}
     ${parts.length ? `<div class="hx-h2"><h2>This week</h2><span><b>${dn} of ${tot}</b> done</span></div>${days}
       <div class="hx-card hx-list">${rows}<button class="hx-li hx-plan" onclick="switchTab('train')"><span>See my week's plan</span>${I.chevron}</button></div>` : ''}
     ${lt ? `<div class="hx-h2"><h2>Latest</h2></div><div class="hx-card hx-latest">${artImg(lt.art, 'hx-art')}<div style="flex:1;min-width:0"><b>${h(lt.title)}</b><span>${h(lt.when)}${lt.sub ? ' · ' + h(lt.sub) : ''}</span></div></div>` : ''}
@@ -8747,7 +8749,19 @@ async function doInstall() {
   try { const r = await _installEvt.userChoice; if (r && r.outcome === 'accepted') showCopyToast('Anaconda Vault is on your home screen', 'ok'); } catch (e) {}
   _installEvt = null; render();
 }
+// ── New web address ── a phone keeps each address's log separately, so on the old address people save a backup and restore it on the new one
+const NEW_HOME = 'https://anaconda.inkroomsolutions.com/';
+const ON_OLD_HOME = location.hostname === 'dazthefoot.github.io';
+const newHomeName = NEW_HOME.replace(/^https:\/\/|\/$/g, '');
+function tplMoved() {
+  if (!ON_OLD_HOME) return '';
+  return `<div class="install-card"><div class="install-ic">🏠</div><div style="flex:1;min-width:0"><b>Anaconda Vault has a new address</b><div>Your log doesn't move by itself. Bring it with you:</div>
+    <ol style="margin:6px 0 10px;padding-left:20px"><li>Save a backup of your log.</li><li>Open <b>${newHomeName}</b> in ${IS_IOS ? 'Safari' : 'your browser'} and add it to your Home Screen.</li><li>Open it from there and tap <b>Restore from backup</b>.</li></ol>
+    <button class="btn btn-primary btn-sm" onclick="backupData()">1. Save my log</button>
+    <a class="btn btn-ghost btn-sm" style="margin-top:8px;text-decoration:none" href="${NEW_HOME}" target="_blank" rel="noopener">2. Open the new address</a></div></div>`;
+}
 function tplInstall() {
+  if (ON_OLD_HOME) return '';
   if (isStandalone() || installSnoozed() || location.protocol === 'file:') return '';
   let body;
   if (IS_IOS && IS_INAPP) body = `<b>Open Anaconda Vault in Safari</b><div>You're inside another app's browser. Tap ⋯ or the compass and choose <b>Open in Safari</b>, then add it to your Home Screen so your log is kept safe.</div>`;
