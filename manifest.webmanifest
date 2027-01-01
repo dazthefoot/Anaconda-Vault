@@ -1,7 +1,7 @@
 {
   "name": "Anaconda Vault · Notts Anaconda DBC",
   "short_name": "Anaconda Vault",
-  "description": "Gym, paddle and erg training for Notts Anaconda Dragon Boat Club",
+  "description": "Gym training for Notts Anaconda Dragon Boat Club",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
