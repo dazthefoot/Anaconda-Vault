@@ -1431,7 +1431,7 @@ PX_LIST.forEach(e => { PX[e.id] = e; });
 
 const PREMS_PLAN = {
   id:'anaconda', type:'featured', name:'Anaconda Strength Programme',
-  subtitle:'Built for the Notts Anaconda crew · Drive, Pull, Rotate · 3 × 45-min sessions a week · peaks for the National Finals at Holme Pierrepont',
+  subtitle:'Built for the Notts Anaconda crew · Drive, Pull, Rotate · 3 × 45-min sessions a week · 52 weeks at your own pace',
   color:'#0B3B2C', color2:'#12684A', weeks:52, sessionsPerWeek:3,
   phases:[
     {name:'Foundation', weeks:'1-8', focus:'Movement, tendons, both sides equal', reps:'3 × 10-12 · RPE 6-7 · 3-sec lowering', color:'#4CC9F0',
@@ -1590,10 +1590,10 @@ const RACES = [
 
 const PREMS_GUIDE = [
   ['Why this plan','Written for Notts Anaconda. A dragon boat 200 m is about half aerobic and a 500 m about two-thirds, so the water and erg build your engine while the gym builds force, speed and a body that copes with a season. Every session is named after part of the stroke: Drive (legs push the footrest), Pull (catch and pull) and Rotate (trunk rotation and shoulders).'],
-  ['The season','Your Week 1 is the day you first opened the app, and you can change it in You › Your training. Foundation (wk 1-8) → Strength (9-20, pursuit season) → Power (21-30, first regattas) → Race Season (31-42) → Recharge (43-52). On the club calendar (Week 1 on Mon 30 Nov 2026), week 42 is the National Finals at Holme Pierrepont, our home water. Start later and you will be at an earlier week when the Finals come round.'],
+  ['The season','Your Week 1 is the day you first opened the app, so everyone trains at their own pace. You can change it in You › Your training. Foundation (wk 1-8) → Strength (9-20) → Power (21-30) → Race Season (31-42) → Recharge (43-52). Training with a buddy? Set the same start date and gym focus and you will follow the same weeks.'],
   ['Order','Letters show the order. Do every set of one exercise, resting between sets, then move on to the next. P is a power move: do it first. Only the Endurance plan has supersets, marked with the same letter and a number (C1/C2): do C1, rest about 45 s, do C2, rest, repeat.'],
   ['Logging','Log the weight for every set. For timed holds and the race-pace finisher, log seconds; for pull-ups, log added kg (0 = bodyweight).'],
-  ['Light weeks','Weeks 4, 8, 12 … 40, 48, plus 42 and 43 (Finals week and the week after on the club calendar). Do all the sets at about 60% of your normal weights. Weeks 51-52 are the light retest.'],
+  ['Light weeks','Weeks 4, 8, 12 … 40, 48, plus 42 and 43 (the end of Race Season and the start of Recharge). Do all the sets at about 60% of your normal weights. Weeks 51-52 are the light retest.'],
   ['Progression','When you hit the top of the rep range on all sets, add about 2.5-5% next session. RPE keeps it fair for everyone: the same plan works for a first-season paddler and a 10-year veteran.'],
   ['RPE guide','RPE 6 = 4 reps left in the tank; 7 = 3 left; 8 = 2 left; 9 = 1 left. Never grind to failure.'],
   ['Both sides','You paddle on one side. In every single-arm or single-leg move start with your weaker side and match the reps on the other. It evens out the imbalance one-sided paddling builds.'],
@@ -2184,7 +2184,7 @@ PREMS_PLAN.startDate = S.premsStart;
 // Rows keep their positions, so logged sets stay in place. Exercise swaps below are by phase.session.order.
 const TRACKS = {
   junior:   {name: 'Junior',   age: 'Under 18', icon: '🌱', blurb: 'Technique first: 8-12 reps, light power work, bodyweight pulling. Under 16s lift with an adult.'},
-  standard: {name: 'Standard', age: '18-49',    icon: '🐉', blurb: 'The full Anaconda programme: heavy strength in spring, power for the regattas.'},
+  standard: {name: 'Standard', age: '18-49',    icon: '🐉', blurb: 'The full Anaconda programme: heavy strength first, then power and speed.'},
   senior:   {name: 'Senior',   age: '50+',      icon: '🛡️', blurb: 'Joint-friendly lifts, 6-8 reps at RPE 7, a light week every 3rd week (from week 4).'},
 };
 const TRACK_REPS = {
@@ -2244,7 +2244,7 @@ const WAVE_CUE = [
   [['Learn', '3-second lowering on every rep, own the position'], ['Control', 'pause 2 seconds at the bottom of the main lifts']],
   [['Build', 'add a little weight each week while the reps stay clean'], ['Heavy', 'one top set, then back-off sets about 10% lighter'], ['Peak', 'your heaviest sets of the phase, full rest between']],
   [['Fast', 'do the jump or throw first while you are fresh, take a full rest, then move the main lift fast'], ['Sharp', 'fewer reps, every one as fast as you can move it']],
-  [['Keep', 'short and crisp, leave 2 reps in the tank'], ['Maintain', 'hold your numbers, nothing new on race weeks'], ['Taper', 'fewer sets, same speed, arrive fresh for the Finals']],
+  [['Keep', 'short and crisp, leave 2 reps in the tank'], ['Maintain', 'hold your numbers, nothing new on race weeks'], ['Taper', 'fewer sets, same speed, finish the phase fresh']],
   [['Reset', 'one side at a time, even up your weak side'], ['Rebuild', 'back to steady 8-10s, then retest']],
 ];
 // Same movement, different exercise. Used for weeks 1-8 and Session 4 there; from week 9 see POOLS below.
@@ -2665,6 +2665,7 @@ function save() {
   store.set('gv_planner', JSON.stringify(S.planner));
   store.set('gv_plan', S.activePlanId);
   store.set('gv_prems_start', S.premsStart);
+  trFix();
 }
 
 function fmtDate(iso) {
@@ -2682,17 +2683,18 @@ function setPremsStart(v) {
     const wks = Math.abs(delta) === 1 ? '1 week' : `${Math.abs(delta)} weeks`;
     const ok = confirm(`You've logged ${logged.length} Anaconda workout${logged.length > 1 ? 's' : ''}.\n\nMove ${logged.length > 1 ? 'them' : 'it'} ${delta > 0 ? 'back' : 'forward'} ${wks} so ${logged.length > 1 ? 'they line' : 'it lines'} up with the new Week 1?\n\nOK = move workouts (recommended)\nCancel = leave workouts on their current week numbers`);
     if (ok) {
-      const next = {};
-      Object.entries(S.workouts).forEach(([k, val]) => {
-        const m = k.match(/^anaconda_w(\d+)_p(\d+)_s(\d+)$/);
-        if (!m) { next[k] = val; return; }
+      // Where each workout would go: only within the same phase (exercises change between phases), and never onto one that has to stay put
+      const to = {}, next = {};
+      Object.keys(S.workouts).forEach(k => {
+        const m = k.match(/^anaconda_w(\d+)_p(\d+)_s(\d+)$/); if (!m) return;
         const nw = +m[1] - delta, pi = +m[2];
-        // Only move within the same phase (exercises change between phases)
-        if (nw >= 1 && nw <= PREMS_PLAN.weeks && phaseForWeek(PREMS_PLAN, nw) === pi) {
-          const nk = `anaconda_w${nw}_p${pi}_s${m[3]}`;
-          if (!next[nk]) { next[nk] = val; moved++; return; }
-        }
-        next[k] = val; kept++;
+        to[k] = nw >= 1 && nw <= PREMS_PLAN.weeks && phaseForWeek(PREMS_PLAN, nw) === pi ? `anaconda_w${nw}_p${pi}_s${m[3]}` : k;
+      });
+      for (let again = true; again;) { again = false; Object.keys(to).forEach(k => { if (to[k] !== k && to[to[k]] === to[k]) { to[k] = k; again = true; } }); }
+      Object.entries(S.workouts).forEach(([k, val]) => {
+        const nk = to[k] || k;
+        if (nk !== k) { if (val.completed && !val.tk) val.tk = k; moved++; } else if (to[k]) kept++;
+        next[nk] = val;
       });
       S.workouts = next;
     }
@@ -2709,7 +2711,7 @@ function tplStartDate() {
       <input class="input" type="date" value="${S.premsStart}" onchange="setPremsStart(this.value)">
     </div>
     ${S.premsStart !== thisMon ? `<button class="btn btn-ghost btn-sm" style="width:100%" onclick="setPremsStart('${thisMon}')">Make this week Week 1</button>` : ''}
-    <p style="font-size:15px;color:var(--text-muted);line-height:1.5;margin-top:10px">Set to the day you first opened the app, unless you change it. Weeks change on a Monday; start on a Friday, Saturday or Sunday and Week 1 runs to the end of the next week. The club calendar started on Mon 30 Nov 2026: pick that date to train in step with it and reach week 42 at the National Finals.</p>
+    <p style="font-size:15px;color:var(--text-muted);line-height:1.5;margin-top:10px">Set to the day you first opened the app, unless you change it. Weeks change on a Monday; start on a Friday, Saturday or Sunday and Week 1 runs to the end of the next week. <br><br><b>Training with a buddy?</b> Set the same start date and you'll follow the same weeks.</p>
     <div class="season-row"><span>${seasonNo() > 1 ? `Season ${seasonNo()} · ${seasonNo() - 1} finished season${seasonNo() > 2 ? 's' : ''} kept in your history` : 'Season 1'}</span><button class="link-btn" onclick="startNewSeason()">Start a new season</button></div>
   </div>`;
 }
@@ -2905,7 +2907,7 @@ function fmtSet(eff, s, i) {
 
 function backupData() {
   const data = {app: 'Anaconda Vault', version: 1, savedAt: new Date().toISOString(),
-    workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, trophySeen: S.trophySeen, trophySets: S.trophySets, trophyMs: readJSON('gv_trophy_ms', [], Array.isArray), custom: S.custom, feedback: S.fb, commit: S.commit, profile: S.prof, clubLog: S.clubLog, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
+    workouts: S.workouts, cardio: S.cardio, onemin: S.onemin, trophySeen: S.trophySeen, trophySets: S.trophySets, trophyMs: readJSON('gv_trophy_ms', [], Array.isArray), trophyStart: store.get('gv_trophy_start') || '', custom: S.custom, feedback: S.fb, commit: S.commit, profile: S.prof, clubLog: S.clubLog, strands: S.strands, planner: S.planner, customPlans: S.customPlans, swaps: S.swaps, bodyweight: S.bodyweight, premsStart: S.premsStart, track: S.track,
     activePlanId: S.activePlanId, name: S.name, email: S.email, autoRest: S.autoRest, lockTimer: S.lockTimer, shareKg: S.shareKg, shareProg: S.shareProg, snakeSex: S.snakeSex, dragonName: S.dragonName, celebSound: S.celebSound, restSound: S.restSound, seenBlocks: S.seenBlocks, trumpsOn: S.trumpsOn, trumps: S.trumps, collapsed: S.collapsed, seasons: S.seasons, installSnooze: store.get('gv_install_snooze') || '', paddle: S.paddle, paddleRun: readJSON('gv_paddle_run', null, isObj)};
   const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
   // Share sheet on phones (Save to Files, Drive, email, WhatsApp): an iPhone home-screen app can get stuck on a plain download
@@ -2941,6 +2943,7 @@ function restoreData(input) {
     if (isObj(d.clubLog)) store.set('gv_club_log', JSON.stringify(cleanClubLog(d.clubLog)));
     store.set('gv_trophy_seen', JSON.stringify(cleanTrophySeen(d.trophySeen)));
     store.set('gv_trophy_sets', JSON.stringify(cleanTrophySets(d.trophySets)));
+    if (isISODate(d.trophyStart)) store.set('gv_trophy_start', d.trophyStart); else store.remove('gv_trophy_start');
     if (Array.isArray(d.trophyMs)) store.set('gv_trophy_ms', JSON.stringify(d.trophyMs.filter(x => typeof x === 'string').slice(0, 200)));
     if (isObj(d.feedback)) store.set('gv_feedback', JSON.stringify(cleanFeedback(d.feedback)));
     if (isObj(d.commit) && cleanCommit(d.commit)) store.set('gv_commit', JSON.stringify(cleanCommit(clubUpgrade(d.commit))));
@@ -3047,7 +3050,7 @@ function tplWelcome() {
   return `<div class="gb-stripe" style="position:fixed;top:0;left:0;right:0;z-index:5"></div><div class="welcome-hero">
     <div class="welcome-logo crest-ic" style="width:132px;height:132px;border-radius:24px!important;background-color:#000"></div>
     <h1>Anaconda Vault</h1>
-    <p>Notts Anaconda Dragon Boat Club. ${CARDIO_OPEN ? 'Gym, paddle and erg' : 'Your gym plan'} in one place, with a season that builds to the National Finals on our home water.</p>
+    <p>Notts Anaconda Dragon Boat Club. ${CARDIO_OPEN ? 'Gym, paddle and erg' : 'Your gym plan'} in one place. Start any day and train at your own pace.</p>
     <div style="width:100%;max-width:360px;margin:0 auto 24px">
       <div class="wf-item"><div class="wf-icon">${I.train}</div><p style="font-size:16px;font-weight:500;color:var(--text-primary)">Anaconda Strength Programme · built for our crew</p></div>
       <div class="wf-item"><div class="wf-icon">${I.plus}</div><p style="font-size:16px;font-weight:500;color:var(--text-primary)">Build custom plans with guided setup</p></div>
@@ -5930,17 +5933,17 @@ function tplSetup() {
   if (su.step === 0) return `<div class="page su-page">${back}${head('Your training plan', 'How much do you want to take on this season?')}
     <div class="card su-opt">
       <div class="su-k">🐉 Full Anaconda programme</div>
-      <p class="su-p">${CARDIO_OPEN ? 'Everything the squad does' : 'The squad\'s full gym programme'}, building to the National Finals${F.end ? ` in ${F.end}` : ''}. Make sure you can commit to this before you choose it:</p>
+      <p class="su-p">${CARDIO_OPEN ? 'Every gym, paddle and erg session' : 'Every session in the gym programme'}, starting at your own Week 1. Make sure you can commit to this before you choose it:</p>
       <ul class="su-list"><li><b>Gym:</b> ${F.gym.n} sessions a week, about ${F.gym.mins} min each</li>${F.oc1.n ? `<li><b>Paddle:</b> ${F.oc1.n} sessions a week, about ${F.oc1.mins} min each, plus optional extras</li>` : ''}
         ${F.erg.n ? `<li><b>Rowing erg:</b> ${F.erg.n} sessions a week, about ${F.erg.mins} min each</li>` : ''}${F.oc1.n ? '<li><b>1-minute paddle erg test</b> once a week</li>' : ''}
         <li>Plus club dragon boat sessions</li></ul>
-      <div class="su-total">About <b>${F.total} sessions</b> and <b>${F.hrs} hours</b> a week, for <b>${F.weeks} weeks</b> until the Finals. Lighter weeks are built in, and there are ${CARDIO_OPEN ? 'fitness tests along the way' : 'strength retests at the end'}.</div>
+      <div class="su-total">About <b>${F.total} sessions</b> and <b>${F.hrs} hours</b> a week, for <b>${PREMS_PLAN.weeks} weeks</b>. Lighter weeks are built in, and there are ${CARDIO_OPEN ? 'fitness tests along the way' : 'strength retests at the end'}.</div>
       <div class="su-q2" style="font-size:17px">Which days do you go to club dragon boat sessions? <small style="font-weight:600;color:var(--text-muted)">(the usual club days are ticked, change them if you need to)</small></div>${suClubDays()}${suCircuit()}${suFaff()}
       <label class="su-check"><input type="checkbox" ${su.full ? 'checked' : ''} onchange="S.su.full=this.checked;render()"> I can commit to this</label>
       <button class="btn btn-primary su-btn" ${su.full ? '' : 'disabled'} onclick="suFinish('full')">Choose the full programme</button></div>
     <div class="card su-opt">
       <div class="su-k">✏️ Build my own</div>
-      <p class="su-p">Answer ${suSteps().length} quick questions about how often you can train and how long you have. You get the same squad sessions, just the right amount for you. You can change it any time in Profile.</p>
+      <p class="su-p">Answer ${suSteps().length} quick questions about how often you can train and how long you have. You get sessions from the same programme, just the right amount for you. You can change it any time in Profile.</p>
       <button class="btn btn-primary su-btn" onclick="suGo(1)">Build my plan</button></div>
     ${su.first ? `<button class="btn btn-ghost su-skip" onclick="S.su=null;S.view='tab';render()">Decide later</button>` : ''}</div>`;
   const steps = suSteps().length, qn = suSteps().indexOf(su.step) + 1, prog = `<div class="su-prog"><span style="width:${qn / steps * 100}%"></span></div><div class="su-n">Question ${qn} of ${steps}</div>`;
@@ -5958,7 +5961,7 @@ function tplSetup() {
   return `<div class="page su-page">${back}${head('Your plan')}
     <div class="card"><ul class="su-list big">${su.club.length ? `<li><b>Club dragon boat</b> · ${su.club.map(d => SU_DAYS[d]).join(', ')}</li>` : ''}${su.gym ? `<li><b>Gym</b> · ${su.gym} a week</li>` : ''}${su.oc1 ? `<li><b>Paddle</b> · ${su.oc1} a week${su.onemin ? ' + the 1-minute test' : ''}</li>` : ''}${su.erg ? `<li><b>Rowing erg</b> · ${su.erg} a week</li>` : ''}</ul>
       <div class="su-total">${n ? `About <b>${n} session${n === 1 ? '' : 's'}</b> and <b>${commitLoad({mode: 'own', ...su}).hrs} hours</b> a week, ${su.mins} min a session${su.days.length ? `, on ${su.days.map(d => SU_DAYS[d]).join(', ')}` : ''}.${su.club.length ? ` Plus club dragon boat on ${su.club.map(d => SU_DAYS[d]).join(', ')}.` : ''}` : 'Pick at least one session a week.'}</div>
-      <p class="su-p">You get the squad's sessions for each week${CARDIO_OPEN ? ', tests first, so you can still compare your results with the crew' : ''}. Anything left over shows as "not in your plan": do it if you have time and it still feeds your anaconda.</p></div>
+      <p class="su-p">You get the programme's sessions for each week${CARDIO_OPEN ? ', tests first, so you can still compare your results with the crew' : ''}. Anything left over shows as "not in your plan": do it if you have time and it still feeds your anaconda.</p></div>
     <div class="su-nav"><button class="btn btn-primary su-btn" ${n ? '' : 'disabled'} onclick="suFinish('own')">Start my plan</button><button class="btn btn-ghost su-btn" onclick="suGo(1)">Change my answers</button></div></div>`;
 }
 
@@ -6369,7 +6372,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (10) · Anaconda Vault 3.9 · Your plan starts the day you first open the app';
+const APP_VERSION = '1 Jan 2027 (11) · Anaconda Vault 3.10 · Train at your own pace';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -6946,8 +6949,15 @@ S.trophySets = cleanTrophySets(readJSON('gv_trophy_sets', {}, isObj));
 const trophyN = n => n >= 10 ? String(Math.round(n)) : String(Math.round(n * 10) / 10);
 const placeDesc = t => t.kind === 'height' ? `${t.m.toLocaleString('en-GB')} m high` : `${fmtKm(t.m)} long`;
 const trThing = (kind, name) => kind === 'c' ? (FUN_LEGEND.find(t => t.one === name) || FUN_REAL.find(t => t.one === name)) : FUN_DIST.find(t => t.name === name);
-// Squad week and chapter of a date (week 1 = SQUAD_START). 
-const trWeek = iso => { if (!iso) return 0; const [y, m, d] = SQUAD_START.split('-').map(Number), t = new Date(dayOf(iso) + 'T12:00:00');
+// Chapters count from the athlete's own Week 1. Trophies are worked out again from the logs each time, so that date is fixed
+// (gv_trophy_start, in backup/restore) as soon as one workout is logged: changing the start date, a new plan or a new season never closes
+// a shelf or changes a trophy already won. With nothing logged yet it follows the start date.
+const trLogged = () => Object.values(S.workouts).some(w => w && w.completed) || Object.values(S.cardio).some(cDone);
+const trFirst = () => weekAnchor([S.premsStart, ...(S.seasons || []).map(x => x.start)].filter(isISODate).sort()[0] || SEASON_START);
+const trStart = () => { const v = store.get('gv_trophy_start'); return isISODate(v) && trLogged() ? v : trFirst(); };
+function trFix() { if (!trLogged()) store.remove('gv_trophy_start'); else if (!isISODate(store.get('gv_trophy_start'))) store.set('gv_trophy_start', trFirst()); }
+trFix();
+const trWeek = (iso, from) => { if (!iso) return 0; const [y, m, d] = (from || trStart()).split('-').map(Number), t = new Date(dayOf(iso) + 'T12:00:00');
   const days = Math.floor((Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - Date.UTC(y, m - 1, d)) / 86400000); return days < 0 ? 0 : Math.floor(days / 7) + 1; };
 // Every chapter was open while the app was being trialled: sessions from before the full release keep the trophies they found then.
 const TR_RELEASE = '2027-01-02';
@@ -6971,7 +6981,7 @@ function trLedger() {
   const ck = Object.entries(S.cardio).filter(([, e]) => cDone(e) && +e.dist > 0);
   const sig = wk.map(([k, w]) => k + w.completedDate + wktVolume(w)).join() + '|' + ck.map(([k, e]) => k + e.date + e.dist).join() ;
   if (_trLed && sig === _trLedSig) return _trLed;
-  const rows = [...wk.map(([k, w]) => ({k, t: w.completedDate, w})), ...ck.map(([k, e]) => ({k, t: e.date, e}))].sort((a, b) => (a.t + a.k).localeCompare(b.t + b.k));
+  const rows = [...wk.map(([k, w]) => ({k, sd: w.tk ? String(w.tk) : k.replace(/^anaconda-s\d+_/, 'anaconda_'), t: w.completedDate, w})), ...ck.map(([k, e]) => ({k, sd: k, t: e.date, e}))].sort((a, b) => (a.t + a.sd).localeCompare(b.t + b.sd));   // sd = the key it was logged under
   const got = new Set(), recent = [], out = {w: {}, c: {}};
   let gymN = 0;
   rows.forEach(r => {
@@ -6980,15 +6990,15 @@ function trLedger() {
       gymN++;
       const legendary = gymN % 3 === 0, LIST = legendary ? FUN_LEGEND : FUN_REAL, vol = wktVolume(r.w);
       const elig = LIST.filter(t => TR_CH[t.one] && TR_CH[t.one] <= ch);
-      const t = trPick(elig, vol, x => x.kg, r.k, x => got.has(x), recent, false);
+      const t = trPick(elig, vol, x => x.kg, r.sd, x => got.has(x), recent, false);
       const res = {legendary, vol};
       if (t) { got.add(t); recent.unshift(t); recent.length = Math.min(recent.length, 5); res.cmp = {t, n: vol / t.kg, legendary, ...trCmpText(t, vol / t.kg)}; }
       // Bonus find: one set (picked from the session) against the small creatures that are open
       const sets = [];
       Object.entries(r.w.exercises || {}).forEach(([ei, ex]) => (ex.sets || []).forEach(s => { const v = (+s.w || 0) * (+s.r || 0); if (v > 0) sets.push({ei: +ei, w: +s.w, r: +s.r, v}); }));
       if (sets.length) {
-        const s = sets[hashStr(r.k + '|bonus') % sets.length], small = elig.filter(x => x.kg <= 450);
-        const b = trPick(small, s.v, x => x.kg, r.k + '|small', x => got.has(x), [], small[0] === LIST[0]);
+        const s = sets[hashStr(r.sd + '|bonus') % sets.length], small = elig.filter(x => x.kg <= 450);
+        const b = trPick(small, s.v, x => x.kg, r.sd + '|small', x => got.has(x), [], small[0] === LIST[0]);
         if (b) { got.add(b); res.bonus = {t: b, n: s.v / b.kg, legendary, set: s, ...trCmpText(b, s.v / b.kg)}; }
       }
       out.w[r.k] = res;
@@ -7024,14 +7034,14 @@ function planMoments() {
     if (test) hit("Arthur's Seat", d);
     if ((m && m[1] === 'oc1' && w === 17 && +m[3] === 1) || +e.dist >= 8611) hit('K2', d);
     if ((test && w >= 51) || +e.dist >= 8849) hit('Mount Everest', d);
-    if (w === 42 || trWeek(e.date) === 42) hit('the Holme Pierrepont regatta lake', d);
+    if (w === 42 || trWeek(e.date, SQUAD_START) === 42) hit('the Holme Pierrepont regatta lake', d);
   });
   (S.onemin || []).forEach(x => hit("Arthur's Seat", x.d));
   Object.values(S.workouts).forEach(w => { if (!w.completed || !w.completedDate) return; const sw = trWeek(w.completedDate), d = dayOf(w.completedDate);
-    if (sw === 42) hit('the Holme Pierrepont regatta lake', d); if (sw >= 51 && sw <= 52) hit('Mount Everest', d); });
+    if (trWeek(w.completedDate, SQUAD_START) === 42) hit('the Holme Pierrepont regatta lake', d); if (sw >= 51 && sw <= 52) hit('Mount Everest', d); });
   Object.entries(S.clubLog || {}).forEach(([k, e]) => {
     if (PL_CLUB_RE.test(k)) hit('dragon boat', e.d);
-    if (trWeek(e.d) === 42) hit('the Holme Pierrepont regatta lake', e.d);
+    if (trWeek(e.d, SQUAD_START) === 42) hit('the Holme Pierrepont regatta lake', e.d);
   });
   return first;
 }
@@ -7208,9 +7218,9 @@ function tplTrophies(tabs) {
       <div class="tcb-trophy">🏆</div>
       <div><div class="tcb-big">${hundred.length}<span style="font-size:18px;color:var(--text-muted)"> / ${TR_ALL}</span></div><div class="tcb-sub">trophies found · ${setsDone} set${setsDone === 1 ? '' : 's'} complete${data['k:bridge'] ? ` · 🌉 ${data['k:bridge'].count}` : ''}</div></div>
     </div>
-    <div class="card tcb-chap"><div class="tcb-chap-n">Chapter ${chap.n} of 5 · ${chap.phase} · weeks ${chap.from}–${chap.to}</div>
+    <div class="card tcb-chap"><div class="tcb-chap-n">Chapter ${chap.n} of 5 · weeks ${chap.from}–${chap.to} of your training</div>
       <div class="tcb-chap-t">${h(chap.name)}</div>
-      <div class="tcb-chap-s">${openLeft ? `${openLeft} session find${openLeft === 1 ? '' : 's'} still to discover on the open shelves.` : 'Every open shelf is complete.'}${nextCh ? ` Chapter ${nextCh.n}, ${h(nextCh.name)}, opens ${shortDay(squadWeekStart(nextCh.from))}.` : ''}</div></div>
+      <div class="tcb-chap-s">${openLeft ? `${openLeft} session find${openLeft === 1 ? '' : 's'} still to discover on the open shelves.` : 'Every open shelf is complete.'}${nextCh ? ` Chapter ${nextCh.n}, ${h(nextCh.name)}, opens ${shortDay(addDays(trStart(), (nextCh.from - 1) * 7))}.` : ''}</div></div>
     ${ladders.length ? `<div class="card" style="padding:12px 14px">${ladders.join('<div style="height:12px"></div>')}</div>` : ''}
     ${nNew ? `<div class="tcb-newbar"><span>✨ <b>${nNew} new</b> ${nNew === 1 ? 'trophy' : 'trophies'} to reveal</span>${nNew > 1 ? `<button onclick="trophyRevealAll()">Reveal all</button>` : ''}</div>` : ''}
     ${!all.length ? `<div class="card" style="text-align:center;padding:24px 16px"><div style="font-size:38px">🥚</div><div style="font-weight:800;margin-top:6px">Your cabinet is empty</div>
@@ -7233,7 +7243,7 @@ function tplTrophies(tabs) {
       <div style="text-align:right;flex-shrink:0;margin-left:8px">${done ? `<div style="font-size:15px;font-weight:800;color:var(--green)">Complete</div><div style="font-size:14px;color:var(--text-muted);font-weight:700">+${SET_FOOD} food</div>`
         : `<div style="font-size:17px;font-weight:800">${got.length}<span style="color:var(--text-muted);font-size:15px"> / ${s.items.length}</span></div>`}</div>
     </div>`).join('')}</div>
-    <p style="font-size:16px;color:var(--text-muted);margin:8px 16px 0;line-height:1.45">Creatures and Legends can all be earned by following the 52-week plan, and Turning Up trophies come from training regularly and logging your club sessions, circuits and No Faff Fridays. Gym sessions win creatures (every 3rd gym session meets a legend) plus a bonus find for one set${CARDIO_OPEN ? '; paddle and erg sessions with a distance win mountains and lakes' : ''}. Each chapter opens a new shelf, and finds pick trophies you haven't got yet. The biggest creatures${CARDIO_OPEN ? ' and longest lakes come from your running totals, and a few land on fixed weeks of the squad calendar' : ' come from your running total'}.</p>
+    <p style="font-size:16px;color:var(--text-muted);margin:8px 16px 0;line-height:1.45">Creatures and Legends can all be earned by following the 52-week plan, and Turning Up trophies come from training regularly and logging your club sessions, circuits and No Faff Fridays. Gym sessions win creatures (every 3rd gym session meets a legend) plus a bonus find for one set${CARDIO_OPEN ? '; paddle and erg sessions with a distance win mountains and lakes' : ''}. Each chapter opens a new shelf, and finds pick trophies you haven't got yet. The biggest creatures${CARDIO_OPEN ? ' and longest lakes come from your running totals, and a few land on fixed weeks' : ' come from your running total'}.</p>
   </div>`;
 }
 // One trophy's card: picture, facts and a Share button
@@ -7366,14 +7376,14 @@ const seasonWeekNow = () => { const [y, m, d] = SEASON_START.split('-').map(Numb
 const daysUntil = iso => { const [y, m, d] = iso.split('-').map(Number), n = new Date(); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); };
 // Race calendar sheet: every race in the plan (tap the countdown tile on Today)
 function openRaces() {
-  const [y, m, d] = SEASON_START.split('-').map(Number), wkOf = iso => { const [a, b, c] = iso.split('-').map(Number); return Math.floor((Date.UTC(a, b - 1, c) - Date.UTC(y, m - 1, d)) / (7 * 86400000)) + 1; };
+  const [y, m, d] = weekAnchor(S.premsStart).split('-').map(Number), wkOf = iso => { const [a, b, c] = iso.split('-').map(Number), n = Math.floor((Date.UTC(a, b - 1, c) - Date.UTC(y, m - 1, d)) / (7 * 86400000)) + 1; return iso < S.premsStart || n > PREMS_PLAN.weeks ? '' : ` · your week ${Math.max(1, n)}`; };
   const nextR = RACES.find(r => daysUntil(r.end || r.d) >= 0);
   const fmt = r => { const o = {weekday: 'short', day: 'numeric', month: 'short'}, a = new Date(r.d + 'T00:00:00').toLocaleDateString('en-GB', o); return r.end ? `${a} – ${new Date(r.end + 'T00:00:00').toLocaleDateString('en-GB', o)}` : a; };
   const left = r => { const n = daysUntil(r.d), e = daysUntil(r.end || r.d); return e < 0 ? 'Done' : n <= 0 ? 'Race day' : n === 1 ? 'Tomorrow' : `${n} days`; };
-  trumpsSheet(`<div class="rc-sheet"><div class="rc-h">Race calendar</div><div class="rc-sub">Every race in the plan this season. The whole year builds to the National Finals on our home water.</div>
+  trumpsSheet(`<div class="rc-sheet"><div class="rc-h">Race calendar</div><div class="rc-sub">The club's races this season, and the week of your own plan each one falls in.</div>
     ${RACES.map(r => { const past = daysUntil(r.end || r.d) < 0; return `<div class="rc-row${r.main ? ' main' : ''}${past ? ' past' : ''}${r === nextR ? ' next' : ''}">
       <div class="rc-d"><b>${new Date(r.d + 'T00:00:00').getDate()}</b><span>${new Date(r.d + 'T00:00:00').toLocaleDateString('en-GB', {month: 'short'})}</span></div>
-      <div class="rc-m"><div class="rc-n">${r.main ? '🏆 ' : ''}${h(r.name)}${r === nextR && !r.main ? ' <i>Next</i>' : ''}</div><div class="rc-w">${h(r.where)} · ${h(r.dist)}</div><div class="rc-w">${fmt(r)} · season week ${wkOf(r.d)}</div></div>
+      <div class="rc-m"><div class="rc-n">${r.main ? '🏆 ' : ''}${h(r.name)}${r === nextR && !r.main ? ' <i>Next</i>' : ''}</div><div class="rc-w">${h(r.where)} · ${h(r.dist)}</div><div class="rc-w">${fmt(r)}${S.activePlanId === 'anaconda' ? wkOf(r.d) : ''}</div></div>
       <div class="rc-l">${left(r)}</div></div>`; }).join('')}
     <button class="btn btn-ghost" style="margin-top:14px" onclick="closeExChart()">Close</button></div>`);
 }
