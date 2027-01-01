@@ -1435,7 +1435,7 @@ const PREMS_PLAN = {
   color:'#0B3B2C', color2:'#12684A', weeks:52, sessionsPerWeek:3,
   phases:[
     {name:'Foundation', weeks:'1-8', focus:'Movement, tendons, both sides equal', reps:'3 × 10-12 · RPE 6-7 · 3-sec lowering', color:'#4CC9F0',
-     desc:'Winter foundation (Dec-Jan). Learn the lifts, load the tendons and even up your paddling side with your off side. 3 x 10-12 at RPE 6-7, 3-second lowering. Week 4 is Christmas: a light week.',
+     desc:'Learn the lifts, load the tendons and even up your paddling side with your off side. 3 x 10-12 at RPE 6-7, 3-second lowering. Week 4 is a light week.',
      sessions:[
       {name:'Session 1: Drive', desc:'Legs & hips: the footrest push', rows:[
         R('A','px-goblet','3 x 10-12','Drive the floor away', 'Leg press, or supported sit-to-stand to a bench', V.legpress),
@@ -1463,7 +1463,7 @@ const PREMS_PLAN = {
       ]},
     ]},
     {name:'Strength', weeks:'9-20', focus:'Raw force for the catch', reps:'Main 4 × 4-6 · RPE 8 · Acc 3 × 8-10', color:'#33C35D',
-     desc:'Raw force (Feb to mid-Apr, the Henley pursuit season). Main lifts 4 x 4-6 at RPE 8, rest 2-3 min; accessories 3 x 8-10. Add 2.5-5% when you hit the top of the range on every set.',
+     desc:'Raw force. Main lifts 4 x 4-6 at RPE 8, rest 2-3 min; accessories 3 x 8-10. Add 2.5-5% when you hit the top of the range on every set.',
      sessions:[
       {name:'Session 1: Drive', desc:'Legs & hips: the footrest push', rows:[
         R('A','px-backsquat','4 x 4-6','RPE 8', 'Leg press or supported sit-to-stand, loaded', V.legpress),
@@ -1490,7 +1490,7 @@ const PREMS_PLAN = {
       ]},
     ]},
     {name:'Power', weeks:'21-30', focus:'Fast, explosive strokes', reps:'Power 3 × 5 · Main 3 × 3-5 · RPE 7-8 · race-pace finisher', color:'#F2E205',
-     desc:'Speed (mid-Apr to June, the first sprint regattas). Power move first (3 x 5, full rest, every rep fast), then main lift 3 x 3-5 at RPE 7-8, then short accessories. The Pull session ends with a race-pace finisher: 30 s hard, 30 s easy.',
+     desc:'Speed. Power move first (3 x 5, full rest, every rep fast), then main lift 3 x 3-5 at RPE 7-8, then short accessories. The Pull session ends with a race-pace finisher: 30 s hard, 30 s easy.',
      sessions:[
       {name:'Session 1: Drive', desc:'Explosive legs & hips', rows:[
         R('A','px-jumpkb','3 x 5','Explosive, full rest', 'Seated med ball chest pass or slam', V.mbslam),
@@ -1515,7 +1515,7 @@ const PREMS_PLAN = {
       ]},
     ]},
     {name:'Race Season', weeks:'31-42', focus:'Stay sharp without fatigue', reps:'Power 3 × 5 · Main 2-3 × 3 · RPE 7 · short sessions', color:'#FF8A3D',
-     desc:'Racing (July to the National Finals). Short, sharp sessions (about 35 min): one power move, main lifts 2-3 x 3 at RPE 7, shoulder work. Race at the weekend? Skip Session 3 that week. Week 42 is Finals week: very light.',
+     desc:'Race season. Short, sharp sessions (about 35 min): one power move, main lifts 2-3 x 3 at RPE 7, shoulder work. Race at the weekend? Skip Session 3 that week. Week 42 is very light.',
      sessions:[
       {name:'Session 1: Drive', desc:'Short & sharp: legs', rows:[
         R('A','px-jumpkb','3 x 5','Explosive, full rest', 'Seated med ball chest pass or slam', V.mbslam),
@@ -1537,7 +1537,7 @@ const PREMS_PLAN = {
       ]},
     ]},
     {name:'Recharge', weeks:'43-52', focus:'Rebuild, then retest', reps:'3 × 6-8 · RPE 7 · Wk 51-52 retest', color:'#B18CFF',
-     desc:'After the Finals (late Sep to Nov). Week 43 is an easy week. Then rebuild muscle and fix anything the season exposed: 3 x 6-8 at RPE 7. Weeks 51-52: light retest of the main lifts ready for next season.',
+     desc:'After race season. Week 43 is an easy week. Then rebuild muscle and fix anything the season exposed: 3 x 6-8 at RPE 7. Weeks 51-52: light retest of the main lifts ready for next season.',
      sessions:[
       {name:'Session 1: Drive', desc:'Legs & hips', rows:[
         R('A','px-backsquat','3 x 6-8','RPE 7', 'Leg press or supported sit-to-stand, loaded', V.legpress),
@@ -1568,7 +1568,7 @@ const PREMS_PLAN = {
 // Keep the app's existing shape: session.exercises = ids, session.rx = prescription rows
 PREMS_PLAN.phases.forEach(ph => ph.sessions.forEach(s => { s.rx = s.rows; s.exercises = s.rows.map(r => r.id); delete s.rows; }));
 
-// Week 1 for the whole squad, so week 42 is National Finals week. Athletes can still move their own Week 1.
+// Week 1 of the club calendar (week 42 = National Finals week). Each athlete's own Week 1 is S.premsStart.
 const SEASON_START = '2026-11-30';
 // Light weeks: every 4th week, Finals week (42) and the week after (43). Retest: 51-52.
 const ANACONDA_DELOADS = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 42, 43, 48];
@@ -1590,10 +1590,10 @@ const RACES = [
 
 const PREMS_GUIDE = [
   ['Why this plan','Written for Notts Anaconda. A dragon boat 200 m is about half aerobic and a 500 m about two-thirds, so the water and erg build your engine while the gym builds force, speed and a body that copes with a season. Every session is named after part of the stroke: Drive (legs push the footrest), Pull (catch and pull) and Rotate (trunk rotation and shoulders).'],
-  ['The season','Week 1 is Mon 30 Nov 2026 for the whole squad. Foundation (wk 1-8) → Strength (9-20, pursuit season) → Power (21-30, first regattas) → Race Season (31-42) → Recharge (43-52). Week 42 is the National Finals at Holme Pierrepont, our home water.'],
+  ['The season','Your Week 1 is the day you first opened the app, and you can change it in You › Your training. Foundation (wk 1-8) → Strength (9-20, pursuit season) → Power (21-30, first regattas) → Race Season (31-42) → Recharge (43-52). On the club calendar (Week 1 on Mon 30 Nov 2026), week 42 is the National Finals at Holme Pierrepont, our home water. Start later and you will be at an earlier week when the Finals come round.'],
   ['Order','Letters show the order. Do every set of one exercise, resting between sets, then move on to the next. P is a power move: do it first. Only the Endurance plan has supersets, marked with the same letter and a number (C1/C2): do C1, rest about 45 s, do C2, rest, repeat.'],
   ['Logging','Log the weight for every set. For timed holds and the race-pace finisher, log seconds; for pull-ups, log added kg (0 = bodyweight).'],
-  ['Light weeks','Weeks 4 (Christmas), 8, 12 … 40, 48, plus 42 (Finals week) and 43 (rest after the Finals). Do all the sets at about 60% of your normal weights. Weeks 51-52 are the light retest.'],
+  ['Light weeks','Weeks 4, 8, 12 … 40, 48, plus 42 and 43 (Finals week and the week after on the club calendar). Do all the sets at about 60% of your normal weights. Weeks 51-52 are the light retest.'],
   ['Progression','When you hit the top of the rep range on all sets, add about 2.5-5% next session. RPE keeps it fair for everyone: the same plan works for a first-season paddler and a 10-year veteran.'],
   ['RPE guide','RPE 6 = 4 reps left in the tank; 7 = 3 left; 8 = 2 left; 9 = 1 left. Never grind to failure.'],
   ['Both sides','You paddle on one side. In every single-arm or single-leg move start with your weaker side and match the reps on the other. It evens out the imbalance one-sided paddling builds.'],
@@ -2132,7 +2132,19 @@ const h = v => String(v === undefined || v === null ? '' : v).replace(/&/g,'&amp
 // ═══════════════ STATE ═══════════════
 function isoLocal(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function mondayISO() { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return isoLocal(d); }
-if (!isISODate(store.get('gv_prems_start'))) store.set('gv_prems_start', SEASON_START);
+// Week 1 is the day the app is first opened on this device (from 3.9). Before that everyone got the club calendar (SEASON_START): anyone
+// already past the welcome screen keeps what they have; a phone that only ever saw the welcome screen starts today.
+{ const v = store.get('gv_prems_start'), used = !!store.get('gv_seen') || Object.keys(readJSON('gv_workouts', {}, isObj)).length > 0;
+  if (!isISODate(v)) store.set('gv_prems_start', used ? SEASON_START : isoLocal(new Date())); else if (!used && v === SEASON_START) store.set('gv_prems_start', isoLocal(new Date())); }
+// The week planner runs Monday to Sunday, so the gym programme's weeks change on a Monday too, whatever day it started: the Monday Week 1
+// is counted from. Started Mon-Thu: that week is Week 1. Fri-Sun: Week 1 also takes in the whole of the next week.
+// Dates before 1 Jan 2027 keep the old count (7 days from the exact date), so nobody already training changes week.
+const WEEKS_FROM_MON = '2027-01-01';
+function weekAnchor(iso) {
+  if (!isISODate(iso) || iso < WEEKS_FROM_MON) return iso;
+  const [y, m, d] = iso.split('-').map(Number), x = new Date(y, m - 1, d), g = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() + (g <= 3 ? -g : 7 - g)); return isoLocal(x);
+}
 let S = {
   tab: store.get('gv_seen') ? 'home' : 'welcome',
   view: 'tab',
@@ -2173,7 +2185,7 @@ PREMS_PLAN.startDate = S.premsStart;
 const TRACKS = {
   junior:   {name: 'Junior',   age: 'Under 18', icon: '🌱', blurb: 'Technique first: 8-12 reps, light power work, bodyweight pulling. Under 16s lift with an adult.'},
   standard: {name: 'Standard', age: '18-49',    icon: '🐉', blurb: 'The full Anaconda programme: heavy strength in spring, power for the regattas.'},
-  senior:   {name: 'Senior',   age: '50+',      icon: '🛡️', blurb: 'Joint-friendly lifts, 6-8 reps at RPE 7, a light week every 3rd week (from Christmas).'},
+  senior:   {name: 'Senior',   age: '50+',      icon: '🛡️', blurb: 'Joint-friendly lifts, 6-8 reps at RPE 7, a light week every 3rd week (from week 4).'},
 };
 const TRACK_REPS = {
   junior: ['2-3 × 10-12 · RPE 6 · technique first', 'Main 3 × 8-10 · RPE 6-7 · technique first', 'Power 3 × 5 (light) · Main 3 × 8-10 · RPE 6-7', 'Power 3 × 5 (light) · Main 2-3 × 8 · RPE 6-7', '3 × 8-10 · RPE 6-7 · Wk 51-52 technique check'],
@@ -2662,7 +2674,7 @@ function fmtDate(iso) {
 // Change the Week 1 date. Logged Anaconda workouts can move with it so they stay on the dates they were done.
 function setPremsStart(v) {
   if (!isISODate(v) || v === S.premsStart) return;
-  const utc = x => { const [a, b, c] = x.split('-').map(Number); return Date.UTC(a, b - 1, c); };
+  const utc = x => { const [a, b, c] = weekAnchor(x).split('-').map(Number); return Date.UTC(a, b - 1, c); };
   const delta = Math.round((utc(v) - (isISODate(S.premsStart) ? utc(S.premsStart) : utc(v))) / (7 * 86400000));
   const logged = Object.keys(S.workouts).filter(k => k.startsWith('anaconda_w'));
   let moved = 0, kept = 0;
@@ -2697,7 +2709,7 @@ function tplStartDate() {
       <input class="input" type="date" value="${S.premsStart}" onchange="setPremsStart(this.value)">
     </div>
     ${S.premsStart !== thisMon ? `<button class="btn btn-ghost btn-sm" style="width:100%" onclick="setPremsStart('${thisMon}')">Make this week Week 1</button>` : ''}
-    <p style="font-size:15px;color:var(--text-muted);line-height:1.5;margin-top:10px">Weeks count on from this date. Tip: set it so Phase 3 (Power, weeks 25-36) lands about 8-12 weeks before your main racing season.</p>
+    <p style="font-size:15px;color:var(--text-muted);line-height:1.5;margin-top:10px">Set to the day you first opened the app, unless you change it. Weeks change on a Monday; start on a Friday, Saturday or Sunday and Week 1 runs to the end of the next week. The club calendar started on Mon 30 Nov 2026: pick that date to train in step with it and reach week 42 at the National Finals.</p>
     <div class="season-row"><span>${seasonNo() > 1 ? `Season ${seasonNo()} · ${seasonNo() - 1} finished season${seasonNo() > 2 ? 's' : ''} kept in your history` : 'Season 1'}</span><button class="link-btn" onclick="startNewSeason()">Start a new season</button></div>
   </div>`;
 }
@@ -2746,10 +2758,10 @@ function startNewSeason() {
 }
 // ── Remove the training plan and set up a new one (You > Your training plan). Asks once more in a sheet first.
 // Goes: the plan's answers, this week's and later planned sessions, exercise swaps. Stays: everything logged, PBs, trophies, cards, the anaconda.
-// The new plan joins the club calendar like a new member's would (this week becomes Week 1 once that calendar has run out).
-const freshStart = () => seasonWeekNow() > PREMS_PLAN.weeks ? mondayISO() : SEASON_START;
+// The new plan starts today at Week 1, like a new member's.
+const freshStart = () => isoLocal(new Date());
 function askRemovePlan() {
-  const done = Object.values(S.workouts).filter(w => w.completed).length, open = Object.entries(S.workouts).filter(([k, w]) => k.startsWith('anaconda_') && !w.completed && Object.values(w.exercises || {}).some(hasSets)).length, wk = Math.max(1, seasonWeekNow() > PREMS_PLAN.weeks ? 1 : seasonWeekNow());
+  const done = Object.values(S.workouts).filter(w => w.completed).length, open = Object.entries(S.workouts).filter(([k, w]) => k.startsWith('anaconda_') && !w.completed && Object.values(w.exercises || {}).some(hasSets)).length;
   closeExChart(true);
   const m = document.createElement('div');
   m.id = 'exChartModal';
@@ -2762,7 +2774,7 @@ function askRemovePlan() {
     <ul class="su-list"><li>Your sessions a week, training days, club days, session length and gym focus</li><li>Planned sessions you haven't done yet</li><li>Exercise swaps you've made</li>${open ? `<li>${open === 1 ? 'A workout' : `${open} workouts`} you started but didn't finish</li>` : ''}</ul>
     <div class="su-q2" style="font-size:17px">What stays</div>
     <ul class="su-list"><li>${done ? `Your ${done} logged workout${done === 1 ? '' : 's'}` : 'Everything you log'}, history and personal bests</li><li>Your trophies, Trumps cards and anaconda</li></ul>
-    <p class="su-p">Your main lift charts start again. The new plan picks up at week ${wk} of the club season, in step with the squad.</p>
+    <p class="su-p">Your main lift charts start again. The new plan starts today at Week 1. You can change the start date afterwards.</p>
     <button class="btn" style="width:100%;margin-top:6px;background:var(--red);color:#fff" onclick="removePlan()">Yes, remove my plan</button>
     <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="closeExChart()">Keep my plan</button>
   </div>`;
@@ -2853,7 +2865,7 @@ function planEx(plan, pi, si, ei) {
 
 function curWeek() {
   const plan = activePlan();
-  const startISO = isISODate(plan.startDate) ? plan.startDate : mondayISO();
+  const startISO = isISODate(plan.startDate) ? (plan.id === 'anaconda' ? weekAnchor(plan.startDate) : plan.startDate) : mondayISO();
   const [y, m, d] = startISO.split('-').map(Number);
   const now = new Date();
   const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
@@ -2940,7 +2952,7 @@ function restoreData(input) {
     store.set('gv_planner', JSON.stringify(cleanPlanner(isObj(d.planner) ? d.planner : {})));
     if (TRACKS[d.track]) store.set('gv_track', d.track);
     if (typeof d.lockTimer === 'boolean') store.set('gv_lock_timer', d.lockTimer ? 'on' : 'off');
-    if (isISODate(d.premsStart)) store.set('gv_prems_start', d.premsStart);
+    store.set('gv_prems_start', isISODate(d.premsStart) ? d.premsStart : SEASON_START);
     store.set('gv_seasons', JSON.stringify(cleanSeasons(d.seasons)));
     if (isObj(d.paddle)) store.set('gv_paddle', JSON.stringify(cleanPaddle(d.paddle)));
     if (isObj(d.paddleRun) && d.paddleRun.goEpoch) store.set('gv_paddle_run', JSON.stringify(d.paddleRun));
@@ -3873,7 +3885,7 @@ function realWeekAt(when) {
 // Current week of any plan (from its own start date)
 function planWeekNow(plan) {
   if (!plan) return Infinity;
-  const startISO = isISODate(plan.startDate) ? plan.startDate : null;
+  const startISO = isISODate(plan.startDate) ? (plan.id === 'anaconda' ? weekAnchor(plan.startDate) : plan.startDate) : null;
   if (!startISO) return Infinity;
   const [y, m, d] = startISO.split('-').map(Number), now = new Date();
   const days = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
@@ -6357,7 +6369,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (9) · Anaconda Vault 3.8 · Straight sets, supersets only in Endurance';
+const APP_VERSION = '1 Jan 2027 (10) · Anaconda Vault 3.9 · Your plan starts the day you first open the app';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
@@ -7677,7 +7689,7 @@ function omSave() {
   const m = Math.round(+String(document.getElementById('omM').value).replace(/[^\d.]/g, '')), r = Math.round(+document.getElementById('omR').value || 0), old0 = S.omKey && omForKey(S.omKey), d = OM.phase !== 'done' && old0 ? old0.d : isoLocal(new Date());
   if (!(m >= 20 && m <= 1500)) { showCopyToast('Enter the metres from the erg screen (for example 285)'); return; }
   if (!isISODate(d)) { showCopyToast('Pick the date of the test'); return; }
-  const prev = omBest(), w = (() => { const n = Math.floor((new Date(d + 'T00:00:00') - new Date(S.premsStart + 'T00:00:00')) / 6048e5) + 1; return n > 0 ? n : 0; })();
+  const prev = omBest(), w = (() => { const n = Math.floor((new Date(d + 'T00:00:00') - new Date(weekAnchor(S.premsStart) + 'T00:00:00')) / 6048e5) + 1; return n > 0 ? n : 0; })();
   const sel = omSel(), sideBest = omBestSide(sel.sd);
   const pk = S.omKey || '', old = pk && omForKey(pk), pb = !!(sideBest && m > sideBest.m && (!old || sideBest.id !== old.id));
   const f = old ? old.f : omFoodFor(pk, d, pb);
