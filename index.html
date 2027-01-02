@@ -1312,7 +1312,7 @@ const EX_LIB = [
   {id:'hanging-leg-raise',name:'Hanging leg raises',muscle:'Core',bw:true,video:'https://www.youtube.com/shorts/m0x7J09VwwE',alt:[{name:'Decline leg raise',v:'https://www.youtube.com/shorts/XZWjgZi8Afo'},{name:'Lying leg raise',v:'https://www.youtube.com/shorts/zVC2NpYXPaU'},{name:'Ab wheel rollout',v:'https://www.youtube.com/shorts/kISuoI7QCYk'}]},
   {id:'seated-crunch',name:'Seated crunch',muscle:'Core',video:'https://www.youtube.com/shorts/b6ONE9Rfgl8',alt:[{name:'Cable crunch',v:'https://www.youtube.com/shorts/b6ONE9Rfgl8'},{name:'Decline crunch',v:'https://www.youtube.com/shorts/UJK7MjgcGig'},{name:'Hanging knee raise',v:'https://www.youtube.com/shorts/m0x7J09VwwE'}]},
   {id:'deadlift',name:'Deadlift',muscle:'Power',video:'https://www.youtube.com/shorts/xNwpvDuZJ3k',alt:[{name:'Romanian deadlift',v:'https://www.youtube.com/shorts/up0sPrYCTkI'},{name:'Trap bar deadlift',v:'https://www.youtube.com/shorts/v-SrIcAp3vM'},{name:'Kettlebell deadlift',v:'https://www.youtube.com/shorts/1KY_4fs1yns'}]},
-  {id:'db-snatch',name:'Alt dumbbell snatch',muscle:'Power',video:'https://www.youtube.com/shorts/hMyw1RVsYRY',alt:[{name:'Kettlebell swing',v:'https://www.youtube.com/shorts/hMyw1RVsYRY'},{name:'Dumbbell high pull',v:'https://www.youtube.com/shorts/lsoyA7cWwMc'},{name:'Power clean',v:'https://www.youtube.com/watch?v=e8TpDdMYq4Y'}]},
+  {id:'db-snatch',name:'Alt dumbbell snatch',muscle:'Power',video:'https://www.youtube.com/shorts/hMyw1RVsYRY',alt:[{name:'Kettlebell swing',v:'https://www.youtube.com/shorts/3lMRRqyTuK8'},{name:'Dumbbell high pull',v:'https://www.youtube.com/shorts/lsoyA7cWwMc'},{name:'Power clean',v:'https://www.youtube.com/watch?v=e8TpDdMYq4Y'}]},
   {id:'kb-jefferson',name:'KB Jefferson curl',muscle:'Power',video:'https://www.youtube.com/shorts/jJ7_r-sFdIs',alt:[{name:'Romanian deadlift',v:'https://www.youtube.com/shorts/Wou9zVQrAfs'},{name:'Seated good morning',v:'https://www.youtube.com/shorts/GdpH2Z-Iw_8'},{name:'Cable pull-through',v:'https://www.youtube.com/shorts/SuTI-n84ezA'}]},
   {id:'reverse-cable-fly',name:'Reverse cable fly',muscle:'Power',video:'https://www.youtube.com/shorts/xswhV6zJaxY',alt:[{name:'Dumbbell rear delt fly',v:'https://www.youtube.com/shorts/LsT-bR_zxLo'},{name:'Face pull',v:'https://www.youtube.com/shorts/IeOqdw9WI90'},{name:'Band pull-apart',v:'https://www.youtube.com/shorts/SuvO4TBwSu4'}]},
 ];
@@ -1336,7 +1336,7 @@ const V = {
   assisted:YT('owMowIRkyvQ'), dbbentrow:YT('yHqqGd0tXcw'), seatedrow:YT('8QuMq1GMMng'), tbar:YT('8pR3JoZ0iBU'), benchpull:YT('t7IaKAlEMms'),   /* barbell bench pull = seal row */
   meadow:YT('Znp_ryCZ94k'), hammer:YT('VuEclXR7sZY'), cgbench:YT('6zWoAllRufg'), dips:YT('_HxxBada6Jw'),
   bench:YT('hWbUlkb5Ms4'), ohp:YT('zoN5EH50Dro'), reardelt:YT('LsT-bR_zxLo'), revcable:YT('xswhV6zJaxY'),
-  kbswing:YT('hMyw1RVsYRY'), mbslam:YT('reIpHeafMuc'), stepup:YT('PzDbmqL6qo8'), bandpull:YT('SuvO4TBwSu4'),
+  kbswing:YT('3lMRRqyTuK8'), mbslam:YT('reIpHeafMuc'), stepup:YT('PzDbmqL6qo8'), bandpull:YT('SuvO4TBwSu4'),
   sideplank:YT('xe2MXatLTUw'), lyingleg:YT('zVC2NpYXPaU'),
   csrow:YT('2ByilQ4NaAs'), bander:YT('7DqYesMRkzU'),
   copenhagen:YT('kXTHTV6--Bo'), slrdl:YT('aQ5mUYB2BkY'), deadbug:YT('DqLL45uk2Tk'), mbthrow:YT('02c2YLgF8iE'),
@@ -2971,7 +2971,8 @@ function planEx(plan, pi, si, ei) {
   const alt = [];
   if (row.adapt && !NOADAPT.test(row.adapt)) alt.push({name: 'Seated: ' + row.adapt, v: row.adaptV, adapt: true});
   (base.alt || []).forEach(a => alt.push(a));
-  return {...base, name: row.name || base.name, alt, log: base.log || (base.bw ? 'bw' : 'kg'), bw: false, row};
+  const video = row.name === 'Kettlebell swing' ? V.kbswing : base.video;   // seniors' swing uses the jump squat slot
+  return {...base, video, name: row.name || base.name, alt, log: base.log || (base.bw ? 'bw' : 'kg'), bw: false, row};
 }
 
 const curWeek = () => curWeekOf(activePlan());
@@ -6485,7 +6486,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '1 Jan 2027 (13) · Anaconda Vault 3.12 · Nottinghamshire creatures';
+const APP_VERSION = '2 Jan 2027 · Anaconda Vault 3.12.1 · new kettlebell swing video';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
