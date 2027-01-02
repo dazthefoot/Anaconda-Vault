@@ -1306,7 +1306,7 @@ const EX_LIB = [
   {id:'tricep-dips',name:'Tricep dips',muscle:'Triceps',bw:true,video:'https://www.youtube.com/shorts/_HxxBada6Jw',alt:[{name:'Tricep pushdown',v:'https://www.youtube.com/shorts/EPn02tZL68U'},{name:'Overhead DB extension',v:'https://www.youtube.com/shorts/b_r_LW4HEcM'},{name:'Close-grip press-up',v:'https://www.youtube.com/shorts/CZT3gEobyOo'}]},
   {id:'woodchoppers',name:'Woodchoppers',muscle:'Core',video:'https://www.youtube.com/shorts/tlR_3RWEcw8',alt:[{name:'Medicine ball slam',v:'https://www.youtube.com/shorts/reIpHeafMuc'},{name:'Pallof press',v:'https://www.youtube.com/shorts/99evyH71IWs'},{name:'Dumbbell woodchop',v:'https://www.youtube.com/shorts/4nJzVKX3UUY'}]},
   {id:'kneeling-woodchop',name:'Kneeling woodchop',muscle:'Core',video:'https://www.youtube.com/shorts/_SmqD9QfP7Y',alt:[{name:'Standing DB woodchop',v:'https://www.youtube.com/shorts/uzjEiPokMmY'},{name:'Medicine ball slam',v:'https://www.youtube.com/shorts/reIpHeafMuc'},{name:'Pallof press',v:'https://www.youtube.com/shorts/99evyH71IWs'}]},
-  {id:'russian-twist',name:'Russian twist',muscle:'Core',video:'https://www.youtube.com/shorts/vq1FICbQC4Q',alt:[{name:'Cable oblique crunch',v:'https://www.youtube.com/shorts/K2m0jj6RfYg'},{name:'Side plank',v:'https://www.youtube.com/shorts/xe2MXatLTUw'},{name:'Dumbbell side bend',v:'https://www.youtube.com/shorts/44DazvtgpGE'}]},
+  {id:'russian-twist',name:'Russian twist',muscle:'Core',video:'https://www.youtube.com/shorts/vq1FICbQC4Q',alt:[{name:'Cable oblique crunch',v:'https://www.youtube.com/shorts/K2m0jj6RfYg'},{name:'Side plank',v:'https://www.youtube.com/shorts/Ye7G1wQCMgk'},{name:'Dumbbell side bend',v:'https://www.youtube.com/shorts/44DazvtgpGE'}]},
   {id:'decline-situp',name:'Decline weighted sit up',muscle:'Core',video:'https://www.youtube.com/shorts/KkofWeLhSuo',alt:[{name:'Cable crunch',v:'https://www.youtube.com/shorts/K2m0jj6RfYg'},{name:'Ab wheel rollout',v:'https://www.youtube.com/shorts/kISuoI7QCYk'},{name:'Weighted hanging knee raise',v:'https://www.youtube.com/shorts/gBgLJQkNzjQ'}]},
   {id:'banded-situps',name:'Banded sit ups',muscle:'Core',video:'https://www.youtube.com/shorts/YzZJLyJlpJc',alt:[{name:'Cable crunch',v:'https://www.youtube.com/shorts/K2m0jj6RfYg'},{name:'Decline sit-up',v:'https://www.youtube.com/shorts/D_6tXVmq_nM'},{name:'Hanging knee raise',v:'https://www.youtube.com/shorts/m0x7J09VwwE'}]},
   {id:'hanging-leg-raise',name:'Hanging leg raises',muscle:'Core',bw:true,video:'https://www.youtube.com/shorts/m0x7J09VwwE',alt:[{name:'Decline leg raise',v:'https://www.youtube.com/shorts/XZWjgZi8Afo'},{name:'Lying leg raise',v:'https://www.youtube.com/shorts/zVC2NpYXPaU'},{name:'Ab wheel rollout',v:'https://www.youtube.com/shorts/kISuoI7QCYk'}]},
@@ -1337,7 +1337,7 @@ const V = {
   meadow:YT('Znp_ryCZ94k'), hammer:YT('VuEclXR7sZY'), cgbench:YT('6zWoAllRufg'), dips:YT('_HxxBada6Jw'),
   bench:YT('hWbUlkb5Ms4'), ohp:YT('zoN5EH50Dro'), reardelt:YT('LsT-bR_zxLo'), revcable:YT('xswhV6zJaxY'),
   kbswing:YT('3lMRRqyTuK8'), mbslam:YT('reIpHeafMuc'), stepup:YT('PzDbmqL6qo8'), bandpull:YT('SuvO4TBwSu4'),
-  sideplank:YT('xe2MXatLTUw'), lyingleg:YT('zVC2NpYXPaU'),
+  sideplank:YT('Ye7G1wQCMgk'), lyingleg:YT('zVC2NpYXPaU'),
   csrow:YT('2ByilQ4NaAs'), bander:YT('7DqYesMRkzU'),
   copenhagen:YT('kXTHTV6--Bo'), slrdl:YT('aQ5mUYB2BkY'), deadbug:YT('DqLL45uk2Tk'), mbthrow:YT('02c2YLgF8iE'),
 };
@@ -6486,7 +6486,7 @@ function profToggle(id) { const PO = S.profOpen || (S.profOpen = {}); PO[id] = !
 function openProfileGroup(id) { S.profOpen = {...(S.profOpen || {}), [id]: true}; switchTab('profile'); setTimeout(() => { const e = document.getElementById('pg-' + id); e && e.scrollIntoView({block: 'start'}); }, 50); }
 
 // Shown at the bottom of Profile: which copy of the app this phone is running (change on every release)
-const APP_VERSION = '2 Jan 2027 · Anaconda Vault 3.12.1 · new kettlebell swing video';
+const APP_VERSION = '2 Jan 2027 (2) · Anaconda Vault 3.12.2 · new side plank video';
 
 // ═══════════════ USEFUL LINKS ═══════════════
 const LINK_GROUPS = [
